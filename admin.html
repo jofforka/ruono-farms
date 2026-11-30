@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Runo Farms Admin</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="runo-layout.css">
+  <link rel="stylesheet" href="commerce.css">
+</head>
+<body>
+  <main class="runo-shell commerce-page">
+    <a href="index.html">Runo Farms storefront</a>
+    <h1>Runo Farms Admin</h1>
+    <form class="commerce-panel" id="admin-login">
+      <label>Admin access token<input id="admin-token" type="password" required autocomplete="off"></label>
+      <button class="runo-button">Open dashboard</button>
+    </form>
+    <p id="admin-status" role="status"></p>
+    <div id="dashboard" hidden>
+      <div class="runo-actions">
+        <button type="button" class="runo-button runo-button-secondary" id="show-catalogue">Catalogue and hampers</button>
+        <button type="button" class="runo-button runo-button-secondary" id="show-orders">Orders and packing lists</button>
+        <button type="button" class="runo-button runo-button-secondary" id="admin-logout">Sign out</button>
+      </div>
+      <div id="admin-catalogue">
+        <section class="commerce-panel">
+          <h2>Batch import</h2>
+          <p>Load a complete catalogue JSON file into the dashboard. Review the displayed data, then save the batch. Enter money in kobo.</p>
+          <label>Catalogue JSON <input type="file" accept=".json,application/json" id="catalogue-import"></label>
+        </section>
+        <form id="catalogue-form">
+          <div id="catalogue-editor"></div>
+          <button class="runo-button" type="submit">Save catalogue</button>
+        </form>
+      </div>
+      <section id="admin-orders" hidden><h2>Orders</h2><div id="order-list"></div></section>
+    </div>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+:root {
+  --green: #126447;
+  --green2: #184838;
+  --gold: #dfa951;
+  --cream: #fafcfa;
+  --soft: #eef5ef;
+  --dark: #192e25;
+  --muted: #506258;
+  --border: #dbe6df;
+  --white: #fff;
+}
+body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--cream); color: var(--dark); }
+.runo-shell { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+.runo-skip { position: fixed; left: 1rem; top: .5rem; z-index: 10000; padding: .8rem; background: white; transform: translateY(-160%); }
+.runo-skip:focus { transform: none; }
+.runo-header { position: sticky; top: 0; z-index: 110; background: #fffffff5; border-bottom: 1px solid var(--border); }
+.runo-header-inner { display: flex; align-items: center; gap: 26px; min-height: 72px; }
+.runo-brand { display: inline-flex; align-items: center; gap: 8px; color: inherit; white-space: nowrap; font-size: 1.08rem; text-decoration: none; font-weight: 800; }
+.runo-brand img { border-radius: 11px; }
+.runo-search { display: flex; flex: 1; gap: 10px; align-items: center; min-width: 0; max-width: 420px; padding: 0 12px; background: #f0f5f1; border: 1px solid var(--border); border-radius: 12px; color: var(--green); }
+.runo-search svg { flex: none; }
+.runo-search input { min-width: 0; width: 100%; height: 42px; padding: 0; border: 0; background: transparent; color: var(--dark); font: inherit; }
+.runo-desktop-nav { margin-left: auto; justify-content: flex-end; gap: 3px; }
+.runo-desktop-nav a { display: flex; align-items: center; gap: 5px; padding: 9px 10px; border-radius: 10px; color: var(--dark); white-space: nowrap; }
+.runo-desktop-nav a[aria-current], .runo-desktop-nav a:hover { color: var(--green); background: var(--soft); }
+.runo-count { padding: 2px 5px; border-radius: 999px; background: var(--green); color: white; font-size: .68rem; font-weight: 750; }
+.runo-count[hidden], .runo-mobile-nav { display: none; }
+.runo-home { padding-block: 28px 0; }
+.runo-hero { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; min-height: 385px; overflow: hidden; border: 1px solid var(--border); border-radius: 26px; background: #eef5ef; }
+.runo-hero-copy { padding: clamp(25px, 5vw, 62px); }
+.runo-location { margin: 0 0 16px; color: var(--green2); font-size: .9rem; font-weight: 700; }
+.runo-location span { color: var(--green); margin-right: 5px; }
+.runo-hero h1 { margin: 0; font-size: clamp(2.45rem, 5.4vw, 4.15rem); font-weight: 800; line-height: 1.02; letter-spacing: -.06em; }
+.runo-hero h1 + p { max-width: 36ch; margin: 19px 0 25px; color: var(--muted); line-height: 1.6; font-size: 1rem; }
+.runo-hero-image { position: relative; height: 100%; min-height: 325px; background: #e2e9dc; }
+.runo-hero-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; inset: 0; }
+.runo-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+.runo-button { display: inline-flex; align-items: center; justify-content: center; min-height: 45px; padding: .55rem 1rem; color: white; background: var(--green); border: 1px solid var(--green); border-radius: 11px; text-decoration: none; font-weight: 740; text-align: center; }
+.runo-button:hover { background: var(--green2); color: white; }
+.runo-button-secondary { background: #fff; color: var(--green2); border-color: var(--border); }
+.runo-home-section { margin-top: 38px; }
+.runo-section-head { display:flex; align-items:baseline; justify-content:space-between; gap: 16px; margin-bottom: 14px; }
+.runo-section-head h2, .runo-support h2 { margin: 0; letter-spacing: -.035em; font-size: clamp(1.4rem, 3vw, 2rem); }
+.runo-section-head a { color: var(--green); font-weight: 750; white-space: nowrap; }
+.runo-collections { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap: 10px; }
+.runo-collection { display: flex; flex-direction: column; align-items: center; gap: 9px; justify-content: center; background: white; border: 1px solid var(--border); padding: 13px 6px; border-radius: 14px; text-align: center; text-decoration: none; color: var(--dark); font-size: .88rem; font-weight: 720; }
+.runo-collection span { overflow-wrap: anywhere; }
+.runo-collection:hover { border-color: var(--green); }
+.runo-collection img { width: clamp(45px, 8vw, 75px); height: clamp(45px, 8vw, 75px); border-radius: 50%; object-fit: cover; }
+.runo-home .productGrid { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%),1fr)); gap: 13px; }
+.runo-support { display:flex; align-items:center; justify-content:space-between; gap: 17px; background: var(--soft); border: 1px solid var(--border); margin-top: 34px; border-radius: 18px; padding: clamp(18px, 3vw, 33px); }
+.runo-support p { margin: .3rem 0 0; color: var(--muted); }
+.runo-browse { padding-top: 21px; }
+.runo-browse h1 { margin: 0 0 13px; letter-spacing: -.035em; }
+.runo-browse .shopSection { margin: 0; padding: 0; max-width: none; }
+.runo-browse .stickyShopTools { position: static; box-shadow: none; }
+.runo-browse .productGrid .card, .runo-home .productGrid .card { border-color: var(--border); border-radius: 15px; box-shadow: none; }
+.runo-footer { background: #103328; color: #edf8ef; margin-top: 48px; padding: 34px 0; text-align: left; }
+.runo-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 24px; }
+.runo-footer-grid > div { display: flex; flex-direction: column; gap: 8px; }
+.runo-footer-grid p { margin: 0; }
+.runo-footer-grid a { color: inherit; }
+.runo-home ~ .floatingCartBtn, .runo-browse ~ .floatingCartBtn { display: none; }
+:focus-visible { outline: 2px solid #a75316; outline-offset: 3px; }
+@media (max-width: 740px) {
+  body { padding-bottom: calc(67px + env(safe-area-inset-bottom)); }
+  .runo-shell { width: min(100% - 26px, 1180px); }
+  .runo-header-inner { min-height: 60px; gap: 10px; }
+  .runo-brand img { width: 33px; height: 33px; }
+  .runo-search input { font-size: .86rem; }
+  .runo-desktop-nav { display: none; }
+  .runo-mobile-nav { position: fixed; z-index: 150; bottom: 0; inset-inline: 0; display:grid; grid-template-columns: repeat(5,minmax(0,1fr)); background: white; border-top:1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); gap: 0; }
+  .runo-mobile-nav a { position: relative; min-height: 48px; color: #3b554a; display:flex; align-items:center; flex-direction:column; justify-content:center; gap:4px; font-size: .72rem; border-radius:10px; }
+  .runo-mobile-nav a[aria-current] { background: var(--soft); color: var(--green); }
+  .runo-mobile-nav .runo-count { position: absolute; left: calc(50% + 8px); top: 0; }
+  .runo-home { padding-top: 13px; }
+  .runo-hero { grid-template-columns: 1fr; min-height: 0; }
+  .runo-hero-copy { padding: 25px 20px; }
+  .runo-hero-image { min-height: 190px; max-height: 280px; aspect-ratio: 2 / 1; }
+  .runo-hero h1 { font-size: clamp(2.1rem, 9vw, 3.2rem); }
+  .runo-collections { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .runo-home .productGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .runo-home-section { margin-top: 23px; }
+  .runo-support { align-items: start; flex-direction: column; }
+  .runo-footer-grid { grid-template-columns: 1fr 1fr; }
+  .runo-footer-grid > div:first-child { grid-column: 1 / -1; }
+}
+
+.productGrid .runo-stock-status { display: block !important; line-height: 1.35; overflow-wrap: anywhere; }

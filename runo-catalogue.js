@@ -1,1347 +1,3037 @@
-export const catalogue = [
-  {
-    "id": "runo-1",
-    "name": "Cow Head",
-    "category": "meat",
-    "price": 80000,
-    "packSize": "each",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcow-head%2F1785590665749_Cow-head.jpg?alt=media&token=94534274-6cf3-44ef-8e34-39b937d83324",
-    "description": "Fresh cow head.",
-    "isFeatured": true,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-2",
-    "name": "Fresh Chicken",
-    "category": "poultry",
-    "price": 5000,
-    "packSize": "1.5kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1786704726935%2F1786705794178_chicken.jpg?alt=media&token=edd4ae11-8723-4c8d-b190-2109fc57233e",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": true,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Portion (1kg)",
-        "price": 5000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Quarter Carton",
-        "price": 12000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Half",
-        "price": 24000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Carton (10kg)",
-        "price": 48000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-3",
-    "name": "Goat Meat",
-    "category": "meat",
-    "price": 7500,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1785587665290%2F1785587739076_goat-meat-2.jpg?alt=media&token=1033aa0f-dd2c-4b72-a805-17b656217140",
-    "description": "Mature Goat, freshly processed and hygienically packaged",
-    "isFeatured": true,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Portion (1kg)",
-        "price": 7500,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Portion (1kg) Deboned",
-        "price": 9000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Goat Assorted",
-        "price": 8000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Goat Head",
-        "price": 8000,
-        "stock": 99
-      },
-      {
-        "id": "5",
-        "name": "Quarter Goat (2.3kg)",
-        "price": 18000,
-        "stock": 99
-      },
-      {
-        "id": "6",
-        "name": "Half Goat (5kg)",
-        "price": 35000,
-        "stock": 99
-      },
-      {
-        "id": "7",
-        "name": "Medium Goat (10-11kg)",
-        "price": 70000,
-        "stock": 99
-      },
-      {
-        "id": "8",
-        "name": "Big Goat (12kg)",
-        "price": 80000,
-        "stock": 99
-      },
-      {
-        "id": "9",
-        "name": "Jumbo Goat (15kg)",
-        "price": 100000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-4",
-    "name": "Titus Fish",
-    "category": "fish",
-    "price": 11500,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1786706220875%2F1786706220875_titus.jpg?alt=media&token=5bdf3245-5ed2-43fc-8015-d05d1b103ba2",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": true,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Portion (1kg)",
-        "price": 11500,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "8 Persons to a Carton (2.5kg)",
-        "price": 28500,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "4 Persons to a Carton (5kg)",
-        "price": 56000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Half Carton (10kg)",
-        "price": 112000,
-        "stock": 99
-      },
-      {
-        "id": "5",
-        "name": "Carton (20kg)",
-        "price": 220000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-5",
-    "name": "Turkey Wings",
-    "category": "poultry",
-    "price": 11000,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790592108908%2F1790592108908_turkey.jpg?alt=media&token=67b92ed8-dfbc-460f-8339-5d30ef62b188",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": true,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Portion (1kg)",
-        "price": 11000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Quarter Carton (2.5kg)",
-        "price": 27250,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Half Carton (5kg)",
-        "price": 54500,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Carton (10kg)",
-        "price": 109000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-6",
-    "name": "Antelope",
-    "category": "dried",
-    "price": 85000,
-    "packSize": "Standard",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791832334840%2F1791832334840_ruono-logo.jpg?alt=media&token=bde38486-c556-47c4-a0b2-50b08d6bd195",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-7",
-    "name": "Assorted (2kg)",
-    "category": "meat",
-    "price": 13000,
-    "packSize": "2kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcut-assorted%2F1785589800915_assorted.jpg?alt=media&token=4dae09a2-040a-442e-800c-b03c82a1b58d",
-    "description": "Assorted meat cuts.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-8",
-    "name": "Boneless (3kg)",
-    "category": "meat",
-    "price": 22500,
-    "packSize": "3kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcut-boneless%2F1785589640217_torso.jpg?alt=media&token=37fe6a79-3c71-47fa-8691-bde89e8a77e5",
-    "description": "Clean boneless meat cuts.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-9",
-    "name": "Brisket Bones (2kg)",
-    "category": "meat",
-    "price": 9000,
-    "packSize": "2kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcut-brisket-bones%2F1785589488159_beef-brisket-bones.jpg?alt=media&token=e665a945-1ecc-4025-9e82-c9252fd0bbe4",
-    "description": "Brisket bones cuts.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-10",
-    "name": "Brown Iron Beans (Picked)",
-    "category": "pantry",
-    "price": 7000,
-    "packSize": "Custard",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1785750537826%2F1785750537827_beans.png?alt=media&token=7145584a-64c8-4bd3-9686-a7148599dcaf",
-    "description": "Cooks faster, weevil free and very sweet",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Custard",
-        "price": 7000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "5 Custard",
-        "price": 33500,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Half Bag",
-        "price": 47000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Full Bag",
-        "price": 94000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-11",
-    "name": "Brown Iron Beans (Unpicked)",
-    "category": "pantry",
-    "price": 6500,
-    "packSize": "Custard Container",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1785750955872%2F1785750955873_beans.png?alt=media&token=648766b9-4203-462f-b2c3-0d518f2046db",
-    "description": "Cooks faster, weevil free and very sweet",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Custard",
-        "price": 6500,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Quarter Bag (12.5kg)",
-        "price": 21500,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "5 Custard",
-        "price": 29000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Half Bag (25kg)",
-        "price": 42000,
-        "stock": 99
-      },
-      {
-        "id": "5",
-        "name": "Full Bag (50kg)",
-        "price": 84000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-12",
-    "name": "Chicken Cut (Broiler)",
-    "category": "grill",
-    "price": 16000,
-    "packSize": "Quarter Carton",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790597359204%2F1790597359204_ruono-logo.jpg?alt=media&token=5d316d92-375e-42ac-ba67-1e121b76774c",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Quarter Carton (2.5kg)",
-        "price": 16000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Half Carton (5kg)",
-        "price": 31000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Carton (20kg)",
-        "price": 62000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-13",
-    "name": "Chicken Feet",
-    "category": "poultry",
-    "price": 3500,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791887124930%2F1791887124930_ruono-logo.jpg?alt=media&token=b960d8dc-a27e-4c36-9a1b-10bf5fdc8a19",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-14",
-    "name": "Chicken Gizzard",
-    "category": "poultry",
-    "price": 6500,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790596824028%2F1790596824028_ruono-logo.jpg?alt=media&token=1b21b830-4625-4492-8003-aaba91314205",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-15",
-    "name": "Chicken Head, Neck & Feet",
-    "category": "poultry",
-    "price": 13500,
-    "packSize": "5kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791887231129%2F1791887231130_ruono-logo.jpg?alt=media&token=fe77674f-c789-4064-9906-b8ce207e300b",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-16",
-    "name": "Cow Lap With Skin",
-    "category": "meat",
-    "price": 150000,
-    "packSize": "each",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcow-lap%2F1785590610374_cow-lap.jpg?alt=media&token=a58df4a7-77ac-411f-8366-88e9a9056272",
-    "description": "Premium cow lap cut.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-17",
-    "name": "Cow Leg Set",
-    "category": "meat",
-    "price": 38000,
-    "packSize": "each",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcow-leg-set%2F1785590570017_cow-leg.jpg?alt=media&token=247571b7-f7fb-4147-8903-7e3d429d8055",
-    "description": "Fresh cow leg set.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-18",
-    "name": "Cow Meat Travel Pack 1 (3.5kg) ",
-    "category": "dried",
-    "price": 100000,
-    "packSize": "3.5kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791831419551%2F1791831419551_ruono-logo.jpg?alt=media&token=fac4c03b-b8cc-4f89-89f0-e64670995b58",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-19",
-    "name": "Cow Meat Travel Pack 2 (1.6kg)",
-    "category": "dried",
-    "price": 50000,
-    "packSize": "1.6kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791831529357%2F1791831529357_ruono-logo.jpg?alt=media&token=01d3c72f-779d-4062-980c-00712b7bbcb2",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-20",
-    "name": "Cow Slot",
-    "category": "meat",
-    "price": 20000,
-    "packSize": "3kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1785588500809%2F1785588500809_cow-meat.jpg?alt=media&token=4ba3e06e-50b4-4509-a48c-edbb95a4fadd",
-    "description": "A full slot and budget-friendly slot of quality assorted meat cuts",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Quarter Slot (3kg)",
-        "price": 20000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Half Slot (6kg)",
-        "price": 40000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Full Slot (12kg)",
-        "price": 80000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-21",
-    "name": "Cow Tail",
-    "category": "meat",
-    "price": 45000,
-    "packSize": "each",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcow-tail%2F1785590516881_cow-tail.jpg?alt=media&token=56d3d020-7a65-47d7-b055-2e6e4e9f5c36",
-    "description": "Fresh cow tail.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-22",
-    "name": "Cow Tongue",
-    "category": "meat",
-    "price": 12000,
-    "packSize": "each",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcow-tongue%2F1785590478629_cow-tongue.jpg?alt=media&token=d81259f9-0a9f-447d-921f-00117fba28e4",
-    "description": "Fresh cow tongue.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-23",
-    "name": "Croaker",
-    "category": "fish",
-    "price": 6000,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790593831200%2F1790593831200_titus.jpg?alt=media&token=73f4e2a8-fbb3-4499-9b6a-3609ea8474e1",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Portion (1kg)",
-        "price": 6000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Quarter Carton (2.5kg)",
-        "price": 25500,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Half Carton (5kg)",
-        "price": 50000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Carton (10kg)",
-        "price": 100000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-24",
-    "name": "Fish Meat (2kg)",
-    "category": "fish",
-    "price": 16000,
-    "packSize": "piece",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791885334211%2F1791885334211_ruono-logo.jpg?alt=media&token=77d42c53-8e05-44ce-8bb3-7e5a43a1c9b2",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-25",
-    "name": "Fresh Cow Meat",
-    "category": "meat",
-    "price": 100000,
-    "packSize": "1/8 Cow",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791884052795%2F1791884052796_cow-meat.jpg?alt=media&token=abd8d792-e95f-4045-a3fe-929061b592e9",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "1/8 Cow (Approx. 15kg)",
-        "price": 100000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "1/5 Cow (Approx. 24kg)",
-        "price": 160000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Quarter Cow (90% deboned Agemawo: 31kg)",
-        "price": 200000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Half Cow (90% deboned Agemawo: 62kg)",
-        "price": 400000,
-        "stock": 99
-      },
-      {
-        "id": "5",
-        "name": "Full Cow (90% deboned Agemawo: 124kg)",
-        "price": 800000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-26",
-    "name": "Fried Cow Thigh",
-    "category": "dried",
-    "price": 190000,
-    "packSize": "Standard",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791832224257%2F1791832224257_ruono-logo.jpg?alt=media&token=d44ee025-9202-4d16-ae19-48b4255ffb81",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-27",
-    "name": "Full Dressed Chicken",
-    "category": "poultry",
-    "price": 11500,
-    "packSize": "2.2kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791887588562%2F1791887588562_chicken.jpg?alt=media&token=5ea5adc3-633d-453e-8156-294d2ec62514",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Big - 2.2kg",
-        "price": 11500,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Jumbo - 2.5kg",
-        "price": 12500,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "X-Jumbo - 3kg",
-        "price": 14500,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "XX-Jumbo - 3.5kg",
-        "price": 18000,
-        "stock": 99
-      },
-      {
-        "id": "5",
-        "name": "XXX-Jumbo - 4kg",
-        "price": 20000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-28",
-    "name": "Grasscutter",
-    "category": "dried",
-    "price": 65000,
-    "packSize": "Standard",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791832270045%2F1791832270045_ruono-logo.jpg?alt=media&token=11af59e5-e746-4cfc-ae2c-5154e72e6f5a",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-29",
-    "name": "Grilled Guinea Fowl",
-    "category": "grill",
-    "price": 17500,
-    "packSize": "Medium",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790597198927%2F1790597198927_ruono-logo.jpg?alt=media&token=5f4a76dc-3ce1-4727-9545-ffaf25ad5d9c",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Medium",
-        "price": 17500,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Big",
-        "price": 20000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-30",
-    "name": "Hake (Panla)",
-    "category": "fish",
-    "price": 5000,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790594715734%2F1790594715734_titus.jpg?alt=media&token=0452818e-48d8-475e-a484-e829f49ba6b5",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Portion (1kg)",
-        "price": 5000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Quarter Carton (2.5kg)",
-        "price": 11500,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Half Carton (5kg)",
-        "price": 22500,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Carton (10kg)",
-        "price": 45000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-31",
-    "name": "Kidney",
-    "category": "meat",
-    "price": 8000,
-    "packSize": "each",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcut-kidney%2F1785589318842_kidney.jpg?alt=media&token=f1d99242-55dd-491c-a4bb-f3d0766cee7d",
-    "description": "Fresh kidney.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-32",
-    "name": "Liver (2kg)",
-    "category": "meat",
-    "price": 15000,
-    "packSize": "2kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcut-liver%2F1785587937244_liver.jpg?alt=media&token=206b9fe8-20d5-425f-af63-fd370b0ec6a9",
-    "description": "Fresh liver cuts.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-33",
-    "name": "Muscle (2kg)",
-    "category": "meat",
-    "price": 15500,
-    "packSize": "2kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcut-muscle%2F1785588063814_muscle.jpg?alt=media&token=a06ac46d-c517-4dbf-a879-eda3e0d10aa1",
-    "description": "Lean muscle meat cuts.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-34",
-    "name": "Prawn",
-    "category": "fish",
-    "price": 24000,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790596909366%2F1790596909366_ruono-logo.jpg?alt=media&token=39e3ae6e-1f95-4faf-89e8-9dfc09c332d3",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-35",
-    "name": "Ram Sharing",
-    "category": "meat",
-    "price": 30000,
-    "packSize": "2.25kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1785421493560%2F1785587857514_ram-meat_800x.jpg?alt=media&token=12601be7-b678-4efd-a5cc-14500e54ad87",
-    "description": "Mature Ram, freshly processed and hygienically packaged",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Midi Ram (2.25kg)",
-        "price": 30000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Quarter Ram (4.5)",
-        "price": 45000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Half Ram (9kg)",
-        "price": 90000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Full Ram (18kg)",
-        "price": 180000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-36",
-    "name": "Roasted Cow Head",
-    "category": "dried",
-    "price": 100000,
-    "packSize": "Standard",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791831779999%2F1791831779999_ruono-logo.jpg?alt=media&token=7766b757-fe37-4fd0-b316-c99cae804f4a",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-37",
-    "name": "Roasted Cow Leg",
-    "category": "dried",
-    "price": 55000,
-    "packSize": "Set - 1 set",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791831903173%2F1791831903173_ruono-logo.jpg?alt=media&token=9c7653f3-236e-481a-b056-478801b5a8aa",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-38",
-    "name": "Roasted Cow Meat",
-    "category": "dried",
-    "price": 130000,
-    "packSize": "4.5kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791830529171%2F1791830529171_ruono-logo.jpg?alt=media&token=7511d293-46bb-418b-bf38-747f6920a98a",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "1/8 Cow - all parts inclusive - 4.5kg",
-        "price": 130000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Quarter Cow - all parts inclusive - 9kg",
-        "price": 260000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Half Cow - all parts inclusive - 18.5kg",
-        "price": 500000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Full Cow - all parts inclusive - 37kg",
-        "price": 1000000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-39",
-    "name": "Roasted Cow Tail",
-    "category": "dried",
-    "price": 60000,
-    "packSize": "Standard",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791831710502%2F1791831710502_ruono-logo.jpg?alt=media&token=8ad0ff77-99f2-4155-9444-ae4a2dbb7254",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-40",
-    "name": "Roasted Native/Local Goat Meat",
-    "category": "grill",
-    "price": 90000,
-    "packSize": "Medium",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790600862816%2F1790600862816_ruono-logo.jpg?alt=media&token=42258b64-8088-4dc3-b794-145fbd7d22c6",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Medium Goat - Ready To Eat",
-        "price": 90000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Medium Goat - Export Standard",
-        "price": 93000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Big Goat - Ready To Eat",
-        "price": 100000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Big Goat - Export Standard",
-        "price": 103000,
-        "stock": 99
-      },
-      {
-        "id": "5",
-        "name": "Jumbo Goat - Ready To Eat",
-        "price": 120000,
-        "stock": 99
-      },
-      {
-        "id": "6",
-        "name": "Jumbo Goat - Export Standard",
-        "price": 123000,
-        "stock": 99
-      },
-      {
-        "id": "7",
-        "name": "Full Fried Big Goat",
-        "price": 110000,
-        "stock": 99
-      },
-      {
-        "id": "8",
-        "name": "Full Fried Jumbo Goat",
-        "price": 130000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-41",
-    "name": "Roasted Ram Meat",
-    "category": "grill",
-    "price": 55000,
-    "packSize": "1.5kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790597768754%2F1790597768754_ruono-logo.jpg?alt=media&token=806e34fb-7c44-4021-a68b-db45bfe580e1",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Quarter Ram (1.5kg)",
-        "price": 55000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Half Ram (3kg)",
-        "price": 105000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Full Ram (6-6.5kg)",
-        "price": 200000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Full Fried Ram",
-        "price": 210000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-42",
-    "name": "Roasted/Grilled Chicken",
-    "category": "grill",
-    "price": 15000,
-    "packSize": "2.5kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790597586344%2F1790597586344_ruono-logo.jpg?alt=media&token=24749f6e-b63c-40db-9e71-757fb63bfbc0",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Medium Broiler (2.5kg live weight)",
-        "price": 15000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Big Broiler (3kg live weight)",
-        "price": 16000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Jumbo Broiler (3.5kg live weight)",
-        "price": 18000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "X-Jumbo Broiler (4kg live weight)",
-        "price": 20000,
-        "stock": 99
-      },
-      {
-        "id": "5",
-        "name": "XX-Jumbo Broiler (5kg live weight)",
-        "price": 25000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-43",
-    "name": "Sausage",
-    "category": "poultry",
-    "price": 2500,
-    "packSize": "1 pack",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790596732556%2F1790596732556_ruono-logo.jpg?alt=media&token=1159af79-1be1-4d78-bbd3-db91d6323812",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-44",
-    "name": "Shaki",
-    "category": "meat",
-    "price": 7000,
-    "packSize": "piece",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791885160026%2F1791885160026_assorted.jpg?alt=media&token=dcdfd99c-3433-4f9f-8f82-877893a106ab",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-45",
-    "name": "Shawa Fish",
-    "category": "fish",
-    "price": 4000,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790596423317%2F1790596624910_titus.jpg?alt=media&token=bc4f4440-a8b5-4942-872d-4dba4b5a995f",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Portion (1kg)",
-        "price": 4000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Quarter Carton (5kg)",
-        "price": 17000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Half Carton (10kg)",
-        "price": 32500,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Carton (20kg)",
-        "price": 65000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-46",
-    "name": "Smoked Cow Thigh",
-    "category": "dried",
-    "price": 180000,
-    "packSize": "Ready To Eat",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1791832152208%2F1791832152208_ruono-logo.jpg?alt=media&token=4b095967-ecfa-462d-940b-964f89a4a088",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Ready To Eat",
-        "price": 180000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Export Standard",
-        "price": 183000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-47",
-    "name": "Tilapia Fish",
-    "category": "fish",
-    "price": 5500,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790592529335%2F1790592529335_titus.jpg?alt=media&token=9a0b3801-e461-45db-9cff-9a7ff6bdd0da",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Portion (1kg)",
-        "price": 5500,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Half Carton (5kg)",
-        "price": 24500,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Carton (10kg)",
-        "price": 48000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-48",
-    "name": "Torso (2kg)",
-    "category": "meat",
-    "price": 15500,
-    "packSize": "2kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fcut-torso%2F1785588225760_torso.jpg?alt=media&token=307be9df-1381-472f-ac9d-728cca3d7459",
-    "description": "Fresh torso meat cuts.",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-49",
-    "name": "Turkey 306",
-    "category": "poultry",
-    "price": 11000,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1786706044750%2F1786706044750_turkey.jpg?alt=media&token=5db3a0db-f027-4581-ba78-50f23d94ac0b",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Portion (1kg)",
-        "price": 11000,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Quarter Carton (2.5kg)",
-        "price": 27000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Half Carton (5kg)",
-        "price": 53000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Carton (10kg)",
-        "price": 105000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-50",
-    "name": "Turkey Gizzard",
-    "category": "poultry",
-    "price": 10000,
-    "packSize": "1kg",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790596944041%2F1790596944041_ruono-logo.jpg?alt=media&token=70653068-dce3-4608-a82a-a102a80144bf",
-    "description": "Healthy, freshly processed and hygienically packaged",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  },
-  {
-    "id": "runo-51",
-    "name": "White Iron Beans (Grade 1)",
-    "category": "pantry",
-    "price": 5800,
-    "packSize": "Custard Bucket",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1785753408893%2F1785753408894_white-beans.png?alt=media&token=3a838698-866a-4f34-a5f8-eb6c77bbd105",
-    "description": "Cooks faster, weevil free and very sweet",
-    "isFeatured": false,
-    "hasVariants": true,
-    "variantLabel": "Portion",
-    "variants": [
-      {
-        "id": "1",
-        "name": "Custard Bucket",
-        "price": 5800,
-        "stock": 99
-      },
-      {
-        "id": "2",
-        "name": "Quarter Bag (12.5kg)",
-        "price": 20000,
-        "stock": 99
-      },
-      {
-        "id": "3",
-        "name": "Half Bag (25kg)",
-        "price": 40000,
-        "stock": 99
-      },
-      {
-        "id": "4",
-        "name": "Full Bag (50kg)",
-        "price": 80000,
-        "stock": 99
-      }
-    ]
-  },
-  {
-    "id": "runo-52",
-    "name": "Whole Local Chicken",
-    "category": "grill",
-    "price": 18000,
-    "packSize": "1 Bird",
-    "stock": 99,
-    "imageUrl": "https://firebasestorage.googleapis.com/v0/b/ruono-app.firebasestorage.app/o/products%2Fprod_1790597127770%2F1790597127770_ruono-logo.jpg?alt=media&token=380eee69-2d23-44ec-a1bc-3396141af8da",
-    "description": "",
-    "isFeatured": false,
-    "hasVariants": false,
-    "variantLabel": "",
-    "variants": []
-  }
-];
+// Generated from kadiri-2026-11-30.txt. Run node catalogue-build.mjs to update.
+export const sourceCatalogue = {
+  "categories": [
+    {
+      "id": "pantry",
+      "name": "RUONO PANTRY",
+      "position": 1
+    },
+    {
+      "id": "nibbles",
+      "name": "RUONO NIBBLES & HEALTHY DRINKS",
+      "position": 2
+    },
+    {
+      "id": "spices",
+      "name": "RUONO SPICE HOUSE",
+      "position": 3
+    },
+    {
+      "id": "essentials",
+      "name": "RUONO COOKING ESSENTIALS",
+      "position": 4
+    },
+    {
+      "id": "seafood",
+      "name": "RUONO SEAFOOD",
+      "position": 5
+    },
+    {
+      "id": "specialty",
+      "name": "RUONO SPECIALTY FOODS",
+      "position": 6
+    },
+    {
+      "id": "greens",
+      "name": "RUONO GREENS",
+      "position": 7
+    },
+    {
+      "id": "traditional",
+      "name": "RUONO TRADITIONAL FOODS",
+      "position": 8
+    },
+    {
+      "id": "sweeteners",
+      "name": "RUONO NATURAL SWEETENERS & DRINK INGREDIENTS",
+      "position": 9
+    },
+    {
+      "id": "flours",
+      "name": "RUONO FLOURS & TRADITIONAL FOOD POWDERS",
+      "position": 10
+    },
+    {
+      "id": "protein",
+      "name": "RUONO PROTEIN",
+      "position": 11
+    },
+    {
+      "id": "runo-specials",
+      "name": "Runo Specials",
+      "position": 12
+    }
+  ],
+  "products": [
+    {
+      "id": "long-grain-rice",
+      "name": "Long Grain Rice",
+      "category": "pantry",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "long-grain-rice-1",
+          "name": "50kg Bag",
+          "packSize": "",
+          "priceKobo": 7800000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "authentic-ofada-rice",
+      "name": "Authentic Ofada Rice",
+      "category": "pantry",
+      "active": true,
+      "description": "Destoned & sourced directly",
+      "variants": [
+        {
+          "id": "authentic-ofada-rice-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 450000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "authentic-ofada-rice-2",
+          "name": "2.5kg",
+          "packSize": "",
+          "priceKobo": 1100000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "authentic-ofada-rice-3",
+          "name": "5kg",
+          "packSize": "",
+          "priceKobo": 2200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "authentic-ofada-rice-4",
+          "name": "50kg",
+          "packSize": "",
+          "priceKobo": null,
+          "stock": null,
+          "active": true,
+          "priceNote": "Available for wholesalers & bulk buyers"
+        }
+      ]
+    },
+    {
+      "id": "honey-beans-ewa-oloyin",
+      "name": "Honey Beans (Ewa Oloyin)",
+      "category": "pantry",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "honey-beans-ewa-oloyin-1",
+          "name": "50kg",
+          "packSize": "",
+          "priceKobo": 7400000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "honey-beans-ewa-oloyin-2",
+          "name": "25kg",
+          "packSize": "",
+          "priceKobo": 3750000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "honey-beans-ewa-oloyin-3",
+          "name": "12.5kg",
+          "packSize": "",
+          "priceKobo": 1900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "honey-beans-ewa-oloyin-4",
+          "name": "3.5kg Bucket",
+          "packSize": "",
+          "priceKobo": 660000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "honey-beans-ewa-oloyin-5",
+          "name": "1.75kg (½ Bucket)",
+          "packSize": "",
+          "priceKobo": 340000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "honey-beans-ewa-oloyin-6",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 200000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "white-iron-beans-grade-1",
+      "name": "White Iron Beans (Grade 1)",
+      "category": "pantry",
+      "active": true,
+      "description": "Neatly sorted",
+      "variants": [
+        {
+          "id": "white-iron-beans-grade-1-1",
+          "name": "Bucket",
+          "packSize": "",
+          "priceKobo": 550000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "white-iron-beans-grade-1-2",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 180000,
+          "stock": null,
+          "active": true
+        }
+      ],
+      "image": "white-iron-beans-grade-1.webp"
+    },
+    {
+      "id": "unadulterated-village-palm-oil",
+      "name": "Unadulterated Village Palm Oil",
+      "category": "pantry",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "unadulterated-village-palm-oil-1",
+          "name": "25L (With Keg)",
+          "packSize": "",
+          "priceKobo": 6000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "unadulterated-village-palm-oil-2",
+          "name": "25L (Content Only)",
+          "packSize": "",
+          "priceKobo": 5500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "unadulterated-village-palm-oil-3",
+          "name": "10L",
+          "packSize": "",
+          "priceKobo": 2600000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "unadulterated-village-palm-oil-4",
+          "name": "5L",
+          "packSize": "",
+          "priceKobo": 1250000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "unadulterated-village-palm-oil-5",
+          "name": "5L Pouch",
+          "packSize": "",
+          "priceKobo": 1650000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "unadulterated-village-palm-oil-6",
+          "name": "3L",
+          "packSize": "",
+          "priceKobo": 750000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "unadulterated-village-palm-oil-7",
+          "name": "2L",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "unadulterated-village-palm-oil-8",
+          "name": "1L",
+          "packSize": "",
+          "priceKobo": 250000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "vegetable-oil",
+      "name": "Vegetable Oil",
+      "category": "pantry",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "vegetable-oil-1",
+          "name": "5L",
+          "packSize": "",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "vegetable-oil-2",
+          "name": "10L",
+          "packSize": "",
+          "priceKobo": 3000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "vegetable-oil-3",
+          "name": "25L",
+          "packSize": "",
+          "priceKobo": 6500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "kulikuli-oil",
+      "name": "Kulikuli Oil",
+      "category": "pantry",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "kulikuli-oil-1",
+          "name": "75cl",
+          "packSize": "",
+          "priceKobo": 300000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "kulikuli-oil-2",
+          "name": "3L",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "kulikuli-oil-3",
+          "name": "5L",
+          "packSize": "",
+          "priceKobo": 1900000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "yam",
+      "name": "Yam",
+      "category": "pantry",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "yam-1",
+          "name": "Big",
+          "packSize": "10 Tubers",
+          "priceKobo": 1900000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "ijebu-garri",
+      "name": "Ijebu Garri",
+      "category": "pantry",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "ijebu-garri-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 250000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "ijebu-garri-2",
+          "name": "1.5kg (½ Bucket)",
+          "packSize": "",
+          "priceKobo": 300000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "ijebu-garri-3",
+          "name": "3kg (Full Bucket)",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "yellow-garri",
+      "name": "Yellow Garri",
+      "category": "pantry",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "yellow-garri-1",
+          "name": "3kg",
+          "packSize": "",
+          "priceKobo": 300000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "yellow-garri-2",
+          "name": "1.5kg",
+          "packSize": "",
+          "priceKobo": 150000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "white-garri",
+      "name": "White Garri",
+      "category": "pantry",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "white-garri-1",
+          "name": "3kg (Full Bucket)",
+          "packSize": "",
+          "priceKobo": 250000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "crunchy-plantain-chips",
+      "name": "Crunchy Plantain Chips",
+      "category": "nibbles",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "crunchy-plantain-chips-1",
+          "name": "500g Jar",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "crunchy-plantain-chips-2",
+          "name": "1.5kg Bucket",
+          "packSize": "",
+          "priceKobo": 1250000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "spicy-kuli-kuli",
+      "name": "Spicy Kuli Kuli",
+      "category": "nibbles",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "spicy-kuli-kuli-1",
+          "name": "¼ Bucket (400g)",
+          "packSize": "",
+          "priceKobo": 250000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "spicy-kuli-kuli-2",
+          "name": "½ Bucket (800g)",
+          "packSize": "",
+          "priceKobo": 450000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "spicy-kuli-kuli-3",
+          "name": "Bucket (1.6kg)",
+          "packSize": "",
+          "priceKobo": 900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "spicy-kuli-kuli-4",
+          "name": "Bags",
+          "packSize": "",
+          "priceKobo": null,
+          "stock": null,
+          "active": true,
+          "priceNote": "Available"
+        }
+      ]
+    },
+    {
+      "id": "chin-chin",
+      "name": "Chin Chin",
+      "category": "nibbles",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "chin-chin-1",
+          "name": "150g Pouch",
+          "packSize": "",
+          "priceKobo": 150000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "chin-chin-2",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": null,
+          "stock": null,
+          "active": true,
+          "priceNote": "Price available on request"
+        },
+        {
+          "id": "chin-chin-3",
+          "name": "Bucket",
+          "packSize": "",
+          "priceKobo": null,
+          "stock": null,
+          "active": true,
+          "priceNote": "Price available on request"
+        }
+      ]
+    },
+    {
+      "id": "cashew-nuts",
+      "name": "Cashew Nuts",
+      "category": "nibbles",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "cashew-nuts-1",
+          "name": "1 Bottle",
+          "packSize": "",
+          "priceKobo": 850000,
+          "stock": null,
+          "active": true,
+          "tierLabel": "10 Bottles & Above",
+          "tierStart": 10,
+          "tierPriceKobo": 800000
+        }
+      ]
+    },
+    {
+      "id": "spicy-zobo-drink",
+      "name": "Spicy Zobo Drink",
+      "category": "nibbles",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "spicy-zobo-drink-1",
+          "name": "25cl",
+          "packSize": "",
+          "priceKobo": 100000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "spicy-zobo-drink-2",
+          "name": "50cl",
+          "packSize": "",
+          "priceKobo": 150000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "spicy-zobo-drink-3",
+          "name": "1 Litre",
+          "packSize": "",
+          "priceKobo": 300000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "spicy-zobo-drink-4",
+          "name": "5 Litres",
+          "packSize": "",
+          "priceKobo": 1400000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "spicy-zobo-drink-5",
+          "name": "10 Litres",
+          "packSize": "",
+          "priceKobo": 2700000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "yaji",
+      "name": "Yaji",
+      "category": "spices",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "yaji-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "yaji-2",
+          "name": "200g",
+          "packSize": "",
+          "priceKobo": 350000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "hot-chili-pepper",
+      "name": "Hot Chili Pepper",
+      "category": "spices",
+      "active": true,
+      "description": "No additives — Just Hot Pepper!",
+      "variants": [
+        {
+          "id": "hot-chili-pepper-1",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "hot-chili-pepper-2",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "hot-chili-pepper-3",
+          "name": "2kg Bucket",
+          "packSize": "",
+          "priceKobo": 1600000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "iru-locust-beans",
+      "name": "Iru (Locust Beans)",
+      "category": "spices",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "iru-locust-beans-1",
+          "name": "100g",
+          "packSize": "",
+          "priceKobo": 150000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "iru-locust-beans-2",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "iru-locust-beans-3",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "iru-locust-beans-4",
+          "name": "2kg",
+          "packSize": "",
+          "priceKobo": 2200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "iru-locust-beans-5",
+          "name": "2.5kg Bucket",
+          "packSize": "",
+          "priceKobo": 2800000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "ginger-powder",
+      "name": "Ginger Powder",
+      "category": "spices",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "ginger-powder-1",
+          "name": "100g",
+          "packSize": "",
+          "priceKobo": 400000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "ginger-powder-2",
+          "name": "150g",
+          "packSize": "",
+          "priceKobo": 600000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "pepper-soup-spice",
+      "name": "Pepper Soup Spice",
+      "category": "spices",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "pepper-soup-spice-1",
+          "name": "100g",
+          "packSize": "",
+          "priceKobo": 250000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "pepper-soup-spice-2",
+          "name": "200g",
+          "packSize": "",
+          "priceKobo": 350000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "curry-spice-blend",
+      "name": "Curry Spice Blend",
+      "category": "spices",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "curry-spice-blend-1",
+          "name": "100g",
+          "packSize": "",
+          "priceKobo": 300000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "curry-spice-blend-2",
+          "name": "200g",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "turmeric-powder",
+      "name": "Turmeric Powder",
+      "category": "spices",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "turmeric-powder-1",
+          "name": "100g",
+          "packSize": "",
+          "priceKobo": 250000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "turmeric-powder-2",
+          "name": "250g",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "turmeric-powder-3",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "turmeric-powder-4",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "turmeric-powder-5",
+          "name": "5kg",
+          "packSize": "",
+          "priceKobo": 5300000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "onion-powder",
+      "name": "Onion Powder",
+      "category": "spices",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "onion-powder-1",
+          "name": "120g",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "onion-powder-2",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 4000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "ador-ogbono-unblended",
+      "name": "Ador Ogbono (Unblended)",
+      "category": "essentials",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "ador-ogbono-unblended-1",
+          "name": "2.2kg Bucket",
+          "packSize": "",
+          "priceKobo": 2700000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "ador-ogbono-unblended-2",
+          "name": "750g Mudu",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "ador-ogbono-unblended-3",
+          "name": "350g (½ Mudu)",
+          "packSize": "",
+          "priceKobo": 600000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "hand-peeled-egusi",
+      "name": "Hand-Peeled Egusi",
+      "category": "essentials",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "hand-peeled-egusi-1",
+          "name": "2.5kg Bucket",
+          "packSize": "",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "hand-peeled-egusi-2",
+          "name": "1.25kg (½ Bucket)",
+          "packSize": "",
+          "priceKobo": 750000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "hand-peeled-egusi-3",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 400000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "hand-peeled-egusi-4",
+          "name": "Mudu",
+          "packSize": "",
+          "priceKobo": 530000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "blended-egusi",
+      "name": "Blended Egusi",
+      "category": "essentials",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "blended-egusi-1",
+          "name": "2.5kg Bucket",
+          "packSize": "",
+          "priceKobo": 1600000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "blended-egusi-2",
+          "name": "1.25kg (½ Bucket)",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "blended-egusi-3",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 450000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "blended-egusi-4",
+          "name": "Mudu",
+          "packSize": "",
+          "priceKobo": 580000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "blended-egusi-5",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 850000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "onions",
+      "name": "Onions",
+      "category": "essentials",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "onions-1",
+          "name": "Dustbin Basket",
+          "packSize": "",
+          "priceKobo": 1300000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "onions-2",
+          "name": "Big Paint Bucket",
+          "packSize": "",
+          "priceKobo": 3400000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "onions-3",
+          "name": "Bag",
+          "packSize": "",
+          "priceKobo": 27000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "fresh-periwinkle",
+      "name": "Fresh Periwinkle",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "fresh-periwinkle-1",
+          "name": "250g",
+          "packSize": "",
+          "priceKobo": 400000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "fresh-periwinkle-2",
+          "name": "1.5kg (½ Bucket)",
+          "packSize": "",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "fresh-periwinkle-3",
+          "name": "3kg (Full Bucket)",
+          "packSize": "",
+          "priceKobo": 3000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "dry-periwinkles",
+      "name": "Dry Periwinkles",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "dry-periwinkles-1",
+          "name": "Bucket",
+          "packSize": "",
+          "priceKobo": 4700000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dry-periwinkles-2",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 2500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "oron-crayfish-cleaned-blended",
+      "name": "Oron Crayfish (Cleaned & Blended)",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "oron-crayfish-cleaned-blended-1",
+          "name": "600g",
+          "packSize": "",
+          "priceKobo": 1100000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "oron-crayfish-cleaned-blended-2",
+          "name": "300g",
+          "packSize": "",
+          "priceKobo": 550000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "oron-crayfish-cleaned-unblended",
+      "name": "Oron Crayfish (Cleaned & Unblended)",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "oron-crayfish-cleaned-unblended-1",
+          "name": "600g",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "oron-crayfish-cleaned-unblended-2",
+          "name": "300g",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "dried-prawns",
+      "name": "Dried Prawns",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "dried-prawns-1",
+          "name": "Bucket",
+          "packSize": "",
+          "priceKobo": 1600000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-prawns-2",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "fresh-small-prawns",
+      "name": "Fresh Small Prawns",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "fresh-small-prawns-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1550000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "dried-shrimps",
+      "name": "Dried Shrimps",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "dried-shrimps-1",
+          "name": "Bucket",
+          "packSize": "",
+          "priceKobo": 3300000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "dried-panla",
+      "name": "Dried Panla",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "dried-panla-1",
+          "name": "20–25 Pieces",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-panla-2",
+          "name": "Carton (Big Size)",
+          "packSize": "",
+          "priceKobo": 9000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-panla-3",
+          "name": "Carton (Small Size)",
+          "packSize": "",
+          "priceKobo": 8000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "deboned-panla",
+      "name": "Deboned Panla",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "deboned-panla-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 4900000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "stockfish-ear",
+      "name": "Stockfish Ear",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "stockfish-ear-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 3200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "stockfish-ear-2",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 1600000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "stockfish-ear-3",
+          "name": "Mini Pack",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "stockfish-head-with-ear",
+      "name": "Stockfish Head with Ear",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "stockfish-head-with-ear-1",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "stockfish-head-with-ear-2",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "stockfish-head-with-ear-3",
+          "name": "3kg",
+          "packSize": "",
+          "priceKobo": 5500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "stockfish-head-with-ear-4",
+          "name": "5kg",
+          "packSize": "",
+          "priceKobo": 9000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "stockfish-cutlets",
+      "name": "Stockfish Cutlets",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "stockfish-cutlets-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 3500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "stockfish-cutlets-2",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 1750000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "stockfish-cutlets-3",
+          "name": "Mini Pack",
+          "packSize": "",
+          "priceKobo": 900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "stockfish-cutlets-4",
+          "name": "¼ Bag",
+          "packSize": "",
+          "priceKobo": 25500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "dried-catfish",
+      "name": "Dried Catfish",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "dried-catfish-1",
+          "name": "1kg Smoked Whole Round",
+          "packSize": "",
+          "priceKobo": 2450000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-catfish-2",
+          "name": "1kg Cutlet (Head, Middle & Tail)",
+          "packSize": "",
+          "priceKobo": 2450000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-catfish-3",
+          "name": "1kg Smoked Cutlet (Middle & Tail)",
+          "packSize": "",
+          "priceKobo": 3400000,
+          "stock": null,
+          "active": true
+        }
+      ],
+      "image": "dried-catfish.webp"
+    },
+    {
+      "id": "catfish-head",
+      "name": "Catfish Head",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "catfish-head-1",
+          "name": "Medium (10 Pieces)",
+          "packSize": "",
+          "priceKobo": 350000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "catfish-head-2",
+          "name": "Big (10 Pieces)",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "smoked-catfish-maxi-carton-10kg",
+      "name": "Smoked Catfish Maxi Carton (10kg)",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "smoked-catfish-maxi-carton-10kg-1",
+          "name": "Whole Round",
+          "packSize": "",
+          "priceKobo": 22000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "smoked-catfish-maxi-carton-10kg-2",
+          "name": "Head, Middle & Tail",
+          "packSize": "",
+          "priceKobo": 22000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "smoked-catfish-maxi-carton-10kg-3",
+          "name": "Middle & Tail Only",
+          "packSize": "",
+          "priceKobo": 32000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "catfish-fillet",
+      "name": "Catfish Fillet",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "catfish-fillet-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 4000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "catfish-powder",
+      "name": "Catfish Powder",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "catfish-powder-1",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 1300000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "dried-catfish-cutlet-mangala-big-size",
+      "name": "Dried Catfish Cutlet / Mangala (Big Size)",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "dried-catfish-cutlet-mangala-big-size-1",
+          "name": "10 Pieces",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-catfish-cutlet-mangala-big-size-2",
+          "name": "25 Pieces",
+          "packSize": "",
+          "priceKobo": 3000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-catfish-cutlet-mangala-big-size-3",
+          "name": "50 Pieces",
+          "packSize": "",
+          "priceKobo": 6000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-catfish-cutlet-mangala-big-size-4",
+          "name": "100 Pieces",
+          "packSize": "",
+          "priceKobo": 12000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "dried-catfish-cutlet-mangala-small-size",
+      "name": "Dried Catfish Cutlet / Mangala (Small Size)",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "dried-catfish-cutlet-mangala-small-size-1",
+          "name": "10 Pieces",
+          "packSize": "",
+          "priceKobo": 600000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-catfish-cutlet-mangala-small-size-2",
+          "name": "25 Pieces",
+          "packSize": "",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-catfish-cutlet-mangala-small-size-3",
+          "name": "50 Pieces",
+          "packSize": "",
+          "priceKobo": 2900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dried-catfish-cutlet-mangala-small-size-4",
+          "name": "100 Pieces",
+          "packSize": "",
+          "priceKobo": 5800000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "asa-cutlets",
+      "name": "Asa Cutlets",
+      "category": "seafood",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "asa-cutlets-1",
+          "name": "Aspen Carton (100+ Pieces)",
+          "packSize": "",
+          "priceKobo": 27000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "asa-cutlets-2",
+          "name": "½ Carton",
+          "packSize": "",
+          "priceKobo": 13600000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "asa-cutlets-3",
+          "name": "¼ Carton",
+          "packSize": "",
+          "priceKobo": 7300000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "asa-cutlets-4",
+          "name": "Big Pack",
+          "packSize": "",
+          "priceKobo": 3200000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "snails",
+      "name": "Snails",
+      "category": "specialty",
+      "active": true,
+      "description": "Various sizes available",
+      "variants": [
+        {
+          "id": "snails-1",
+          "name": "Mixed Small (10 Pieces)",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "snails-2",
+          "name": "Mixed Big (10 Pieces)",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "snails-3",
+          "name": "Medium (25 Pieces)",
+          "packSize": "",
+          "priceKobo": 2500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "snails-4",
+          "name": "Big Medium (25 Pieces)",
+          "packSize": "",
+          "priceKobo": 3000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "snails-5",
+          "name": "50 Pieces",
+          "packSize": "",
+          "priceKobo": 5600000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "dehydrated-leaves",
+      "name": "Dehydrated Leaves",
+      "category": "greens",
+      "active": true,
+      "description": "Other varieties available on request.",
+      "variants": [
+        {
+          "id": "dehydrated-leaves-1",
+          "name": "Ewedu",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dehydrated-leaves-2",
+          "name": "Afang",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dehydrated-leaves-3",
+          "name": "Oha",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dehydrated-leaves-4",
+          "name": "Ugu",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dehydrated-leaves-5",
+          "name": "Uziza",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dehydrated-leaves-6",
+          "name": "Utazi",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dehydrated-leaves-7",
+          "name": "Scent Leaf",
+          "packSize": "",
+          "priceKobo": 900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dehydrated-leaves-8",
+          "name": "Bitterleaf",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dehydrated-leaves-9",
+          "name": "Lemongrass",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dehydrated-leaves-10",
+          "name": "Waterleaf",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "dehydrated-leaves-11",
+          "name": "Moringa",
+          "packSize": "",
+          "priceKobo": 900000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "fio-fio",
+      "name": "Fio Fio",
+      "category": "traditional",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "fio-fio-1",
+          "name": "Mudu",
+          "packSize": "",
+          "priceKobo": 450000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "fio-fio-2",
+          "name": "Bucket",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "akidi",
+      "name": "Akidi",
+      "category": "traditional",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "akidi-1",
+          "name": "Mudu",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "akidi-2",
+          "name": "Bucket",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "achicha",
+      "name": "Achicha",
+      "category": "traditional",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "achicha-1",
+          "name": "Mudu",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "achicha-2",
+          "name": "Crushed",
+          "packSize": "",
+          "priceKobo": 650000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "whole-dates",
+      "name": "Whole Dates",
+      "category": "sweeteners",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "whole-dates-1",
+          "name": "Bucket",
+          "packSize": "",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "date-powder",
+      "name": "Date Powder",
+      "category": "sweeteners",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "date-powder-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "date-powder-2",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "date-powder-3",
+          "name": "350g",
+          "packSize": "",
+          "priceKobo": 350000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "tiger-nut",
+      "name": "Tiger Nut",
+      "category": "sweeteners",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "tiger-nut-1",
+          "name": "Bucket",
+          "packSize": "",
+          "priceKobo": 950000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "zobo-mix-jaggery",
+      "name": "Zobo Mix + Jaggery",
+      "category": "sweeteners",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "zobo-mix-jaggery-1",
+          "name": "250g",
+          "packSize": "",
+          "priceKobo": 950000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "zobo-mix-jaggery-2",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 1800000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "cloves",
+      "name": "Cloves",
+      "category": "sweeteners",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "cloves-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 3500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "star-anise",
+      "name": "Star Anise",
+      "category": "sweeteners",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "star-anise-1",
+          "name": "100g",
+          "packSize": "",
+          "priceKobo": 250000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "cinnamon",
+      "name": "Cinnamon",
+      "category": "sweeteners",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "cinnamon-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 2000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "unripe-plantain-flour",
+      "name": "Unripe Plantain Flour",
+      "category": "flours",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "unripe-plantain-flour-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 600000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "unripe-plantain-flour-2",
+          "name": "2kg Bucket",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "unripe-plantain-flour-3",
+          "name": "5kg",
+          "packSize": "",
+          "priceKobo": 2900000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "okpa-flour",
+      "name": "Okpa Flour",
+      "category": "flours",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "okpa-flour-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 400000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "okpa-flour-2",
+          "name": "3kg",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "okpa-flour-3",
+          "name": "1 Bucket",
+          "packSize": "",
+          "priceKobo": 900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "okpa-flour-4",
+          "name": "5 Buckets",
+          "packSize": "",
+          "priceKobo": 4300000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "okpa-flour-5",
+          "name": "10 Buckets",
+          "packSize": "",
+          "priceKobo": 8500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "achi-powder",
+      "name": "Achi Powder",
+      "category": "flours",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "achi-powder-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1450000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "offor-powder",
+      "name": "Offor Powder",
+      "category": "flours",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "offor-powder-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1550000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "cocoyam-flour",
+      "name": "Cocoyam Flour",
+      "category": "flours",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "cocoyam-flour-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "cocoyam-flour-2",
+          "name": "500g",
+          "packSize": "",
+          "priceKobo": 600000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "cocoyam-flour-3",
+          "name": "200g",
+          "packSize": "",
+          "priceKobo": 400000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "beans-flour",
+      "name": "Beans Flour",
+      "category": "flours",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "beans-flour-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "beans-flour-2",
+          "name": "5kg Bag",
+          "packSize": "",
+          "priceKobo": 2400000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "beans-flour-3",
+          "name": "10kg Bag",
+          "packSize": "",
+          "priceKobo": 4800000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "beans-paste",
+      "name": "Beans Paste",
+      "category": "flours",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "beans-paste-1",
+          "name": "1L",
+          "packSize": "",
+          "priceKobo": 150000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "peeled-beans",
+      "name": "Peeled Beans",
+      "category": "flours",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "peeled-beans-1",
+          "name": "Bucket",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "peeled-beans-2",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 400000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "fresh-cow-meat",
+      "name": "FRESH COW MEAT",
+      "category": "protein",
+      "active": true,
+      "description": "90% Deboned Agemawo",
+      "variants": [
+        {
+          "id": "fresh-cow-meat-1",
+          "name": "Full Cow",
+          "packSize": "124kg",
+          "priceKobo": 80000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "fresh-cow-meat-2",
+          "name": "½ Cow",
+          "packSize": "62kg",
+          "priceKobo": 40000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "fresh-cow-meat-3",
+          "name": "¼ Cow",
+          "packSize": "31kg",
+          "priceKobo": 20000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "fresh-cow-meat-4",
+          "name": "Half ¼ Cow",
+          "packSize": "15kg",
+          "priceKobo": 10000000,
+          "stock": null,
+          "active": true
+        }
+      ],
+      "image": "fresh-cow-meat-90-deboned-agemawo.webp"
+    },
+    {
+      "id": "meat-slots",
+      "name": "Meat Slots",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "meat-slots-1",
+          "name": "Full Slot",
+          "packSize": "12kg",
+          "priceKobo": 8000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "meat-slots-2",
+          "name": "Half Slot",
+          "packSize": "6kg",
+          "priceKobo": 4000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "meat-slots-3",
+          "name": "Quarter Slot",
+          "packSize": "3kg",
+          "priceKobo": 2000000,
+          "stock": null,
+          "active": true
+        }
+      ],
+      "image": "cow-slots.webp"
+    },
+    {
+      "id": "cow-parts",
+      "name": "COW PARTS",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "cow-parts-1",
+          "name": "Lap with Skin",
+          "packSize": "",
+          "priceKobo": 15000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "cow-parts-2",
+          "name": "Head",
+          "packSize": "",
+          "priceKobo": 8000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "cow-parts-3",
+          "name": "Tail",
+          "packSize": "",
+          "priceKobo": 4500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "cow-parts-4",
+          "name": "Leg Set",
+          "packSize": "",
+          "priceKobo": 3800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "cow-parts-5",
+          "name": "Tongue",
+          "packSize": "",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "custom-cow-cuts",
+      "name": "CUSTOM COW CUTS",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "custom-cow-cuts-1",
+          "name": "Boneless",
+          "packSize": "3kg",
+          "priceKobo": 2250000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "custom-cow-cuts-2",
+          "name": "Muscle",
+          "packSize": "2kg",
+          "priceKobo": 1550000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "custom-cow-cuts-3",
+          "name": "Torso",
+          "packSize": "2kg",
+          "priceKobo": 1550000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "custom-cow-cuts-4",
+          "name": "Fish Meat",
+          "packSize": "2kg",
+          "priceKobo": 1600000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "custom-cow-cuts-5",
+          "name": "Brisket Bones",
+          "packSize": "2kg",
+          "priceKobo": 900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "custom-cow-cuts-6",
+          "name": "Kidney",
+          "packSize": "",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "custom-cow-cuts-7",
+          "name": "Liver",
+          "packSize": "2kg",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "custom-cow-cuts-8",
+          "name": "Assorted",
+          "packSize": "2kg",
+          "priceKobo": 1300000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "custom-cow-cuts-9",
+          "name": "Shaki",
+          "packSize": "1kg",
+          "priceKobo": 700000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "goat-meat",
+      "name": "GOAT MEAT",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "goat-meat-1",
+          "name": "Jumbo Goat",
+          "packSize": "14kg",
+          "priceKobo": 10000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "goat-meat-2",
+          "name": "Big Goat",
+          "packSize": "11kg",
+          "priceKobo": 8000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "goat-meat-3",
+          "name": "Medium Goat",
+          "packSize": "10kg",
+          "priceKobo": 7000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "goat-meat-4",
+          "name": "Half Goat",
+          "packSize": "5kg",
+          "priceKobo": 3500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "goat-meat-5",
+          "name": "Quarter Goat",
+          "packSize": "2.5kg",
+          "priceKobo": 1800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "goat-meat-6",
+          "name": "Goat Meat",
+          "packSize": "1kg",
+          "priceKobo": 800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "goat-meat-7",
+          "name": "Deboned Goat",
+          "packSize": "1kg",
+          "priceKobo": 900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "goat-meat-8",
+          "name": "Goat Assorted",
+          "packSize": "",
+          "priceKobo": 700000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "goat-meat-9",
+          "name": "Goat Head",
+          "packSize": "",
+          "priceKobo": 700000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "ram-meat",
+      "name": "RAM MEAT",
+      "category": "protein",
+      "active": true,
+      "description": "All parts included in meat slots.",
+      "variants": [
+        {
+          "id": "ram-meat-1",
+          "name": "Full Ram",
+          "packSize": "18kg",
+          "priceKobo": 18000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "ram-meat-2",
+          "name": "Half Ram",
+          "packSize": "9kg",
+          "priceKobo": 9000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "ram-meat-3",
+          "name": "Quarter Ram",
+          "packSize": "4.5kg",
+          "priceKobo": 4500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "ram-meat-4",
+          "name": "Midi Ram",
+          "packSize": "2.25kg",
+          "priceKobo": 3000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "fresh-chicken",
+      "name": "FRESH CHICKEN",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "fresh-chicken-1",
+          "name": "Carton",
+          "packSize": "10kg",
+          "priceKobo": 5000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "fresh-chicken-2",
+          "name": "Half Carton",
+          "packSize": "",
+          "priceKobo": 2500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "fresh-chicken-3",
+          "name": "Quarter Carton",
+          "packSize": "",
+          "priceKobo": 1250000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "fresh-chicken-4",
+          "name": "Per Kg",
+          "packSize": "",
+          "priceKobo": 520000,
+          "stock": null,
+          "active": true
+        }
+      ],
+      "image": "fresh-chicken-carton-cuts.webp"
+    },
+    {
+      "id": "full-dressed-chicken",
+      "name": "FULL DRESSED CHICKEN",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "full-dressed-chicken-1",
+          "name": "Big",
+          "packSize": "2.2kg",
+          "priceKobo": 1200000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "full-dressed-chicken-2",
+          "name": "Jumbo",
+          "packSize": "2.5kg",
+          "priceKobo": 1350000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "full-dressed-chicken-3",
+          "name": "X-Jumbo",
+          "packSize": "3kg",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "full-dressed-chicken-4",
+          "name": "XX-Jumbo",
+          "packSize": "3.5kg",
+          "priceKobo": 1700000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "full-dressed-chicken-5",
+          "name": "XXX-Jumbo",
+          "packSize": "4kg",
+          "priceKobo": 2000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "full-dressed-chicken-6",
+          "name": "XXXX-Jumbo",
+          "packSize": "4.4kg",
+          "priceKobo": 2300000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "chicken-parts",
+      "name": "CHICKEN PARTS",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "chicken-parts-1",
+          "name": "Chicken Head, Neck & Feet",
+          "packSize": "5kg",
+          "priceKobo": 1350000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "chicken-parts-2",
+          "name": "Chicken Feet",
+          "packSize": "1kg",
+          "priceKobo": 350000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "chicken-parts-3",
+          "name": "Chicken Gizzard",
+          "packSize": "1kg",
+          "priceKobo": 700000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "guinea-fowl",
+      "name": "GUINEA FOWL",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "guinea-fowl-1",
+          "name": "Medium",
+          "packSize": "",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "guinea-fowl-2",
+          "name": "Big",
+          "packSize": "",
+          "priceKobo": 1800000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "whole-local-chicken",
+      "name": "WHOLE LOCAL CHICKEN",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "whole-local-chicken-1",
+          "name": "Full Whole Chicken",
+          "packSize": "",
+          "priceKobo": 1500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "turkey-306",
+      "name": "TURKEY 306",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "turkey-306-1",
+          "name": "Carton",
+          "packSize": "",
+          "priceKobo": 10500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "turkey-306-2",
+          "name": "Half Carton",
+          "packSize": "",
+          "priceKobo": 5300000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "turkey-306-3",
+          "name": "Quarter Carton",
+          "packSize": "",
+          "priceKobo": 2700000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "turkey-306-4",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1100000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "turkey-wings",
+      "name": "TURKEY WINGS",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "turkey-wings-1",
+          "name": "Carton",
+          "packSize": "",
+          "priceKobo": 10900000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "turkey-wings-2",
+          "name": "Half Carton",
+          "packSize": "",
+          "priceKobo": 5450000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "turkey-wings-3",
+          "name": "Quarter Carton",
+          "packSize": "",
+          "priceKobo": 2725000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "turkey-wings-4",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1100000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "turkey-gizzard",
+      "name": "TURKEY GIZZARD",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "turkey-gizzard-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1000000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "titus-fish",
+      "name": "TITUS FISH",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "titus-fish-1",
+          "name": "Carton",
+          "packSize": "20kg",
+          "priceKobo": 21000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "titus-fish-2",
+          "name": "Half Carton",
+          "packSize": "",
+          "priceKobo": 10500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "titus-fish-3",
+          "name": "4 Persons to a Carton",
+          "packSize": "",
+          "priceKobo": 5250000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "titus-fish-4",
+          "name": "8 Persons to a Carton",
+          "packSize": "",
+          "priceKobo": 2650000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "titus-fish-5",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 1100000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "tilapia-fish",
+      "name": "TILAPIA FISH",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "tilapia-fish-1",
+          "name": "Carton",
+          "packSize": "10kg",
+          "priceKobo": 4800000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "tilapia-fish-2",
+          "name": "Half Carton",
+          "packSize": "",
+          "priceKobo": 2450000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "tilapia-fish-3",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 550000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "croaker",
+      "name": "CROAKER",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "croaker-1",
+          "name": "Carton",
+          "packSize": "20kg",
+          "priceKobo": 10000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "croaker-2",
+          "name": "Half Carton",
+          "packSize": "",
+          "priceKobo": 5000000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "croaker-3",
+          "name": "Quarter Carton",
+          "packSize": "",
+          "priceKobo": 2500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "croaker-4",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "hake-panla",
+      "name": "HAKE / PANLA",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "hake-panla-1",
+          "name": "Carton",
+          "packSize": "10kg",
+          "priceKobo": 4500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "hake-panla-2",
+          "name": "Half Carton",
+          "packSize": "",
+          "priceKobo": 2250000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "hake-panla-3",
+          "name": "Quarter Carton",
+          "packSize": "",
+          "priceKobo": 1150000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "hake-panla-4",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 500000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "shawa-fish",
+      "name": "SHAWA FISH",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "shawa-fish-1",
+          "name": "Carton",
+          "packSize": "20kg",
+          "priceKobo": 6500000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "shawa-fish-2",
+          "name": "Half Carton",
+          "packSize": "",
+          "priceKobo": 3250000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "shawa-fish-3",
+          "name": "Quarter Carton",
+          "packSize": "",
+          "priceKobo": 1700000,
+          "stock": null,
+          "active": true
+        },
+        {
+          "id": "shawa-fish-4",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 400000,
+          "stock": null,
+          "active": true
+        }
+      ],
+      "image": "shawa-fish.webp"
+    },
+    {
+      "id": "sausage",
+      "name": "SAUSAGE",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "sausage-1",
+          "name": "1 Pack",
+          "packSize": "",
+          "priceKobo": 250000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    },
+    {
+      "id": "desheeled-prawn",
+      "name": "DESHEELED PRAWN",
+      "category": "protein",
+      "active": true,
+      "description": "",
+      "variants": [
+        {
+          "id": "desheeled-prawn-1",
+          "name": "1kg",
+          "packSize": "",
+          "priceKobo": 2400000,
+          "stock": null,
+          "active": true
+        }
+      ]
+    }
+  ],
+  "baskets": [],
+  "packaging": [],
+  "hampers": [],
+  "delivery": []
+};
