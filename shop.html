@@ -12,22 +12,17 @@
 
 
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'"></head><body><header class="topbar">
-  <div class="brand">
-    <img src="runo-logo.png" class="logo-img" alt="Runo Farms">
-    <div><h1>Runo Farms</h1><p>Clean. Fresh. Quality. Great Value.</p></div>
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'"><link rel="stylesheet" href="runo-layout.css">
+</head><body><a class="runo-skip" href="#main-content">Skip to content</a>
+<header class="runo-header">
+  <div class="runo-shell runo-header-inner">
+    <a class="runo-brand" href="index.html"><img src="runo-logo.png" width="40" height="40" alt=""><span>Runo Farms</span></a>
+    <form class="runo-search" action="shop.html" method="get" role="search">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" name="q" placeholder="Search chicken, fish, cow shares…" aria-label="Search Runo Farms">
+    </form>
+    <nav class="runo-desktop-nav" aria-label="Main navigation"><a href="index.html"><span>Shop</span></a><a href="shop.html" aria-current="page"><span>Browse</span></a><a href="cart.html"><span>Cart</span><span class="runo-count" data-runo-cart>0</span></a><a href="track-order.html"><span>Orders</span></a><a href="account.html"><span>Sign in</span></a></nav>
   </div>
-  <button class="mobileMenuBtn" id="mobileMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
-  <nav id="mainNav">
-    <a href="index.html">Home</a>
-    <a href="shop.html">Shop</a>
-    <a href="farmers-market.html">Farmers Market</a>
-    <a href="cart.html" class="cartNavLink">Cart <span id="navCartCount" class="cartBadge">0</span></a>
-    <a href="checkout.html">Checkout</a>
-    
-    <a href="track-order.html">Track Order</a><a href="account.html">My Account</a><a class="btn small" href="https://wa.me/2348137216136" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-  </nav>
-</header><section class="pageHero compactHero"><span class="sectionLabel">Online Store</span><h2>Shop Runo Farms</h2><p>Choose fresh products or wholesale products, then search, filter and add items to one cart.</p></section><section id="shop" class="shopSection"><div class="catalogueSourceSwitch" role="tablist" aria-label="Product sections"><button class="catalogueSourceBtn active" data-source="fresh" type="button" role="tab" aria-selected="true"><span class="catalogueSourceIcon">🌿</span><span><strong>Fresh Products</strong><small>Runo Farms-managed products</small></span></button><button class="catalogueSourceBtn" data-source="wholesale" type="button" role="tab" aria-selected="false"><span class="catalogueSourceIcon">📦</span><span><strong>Wholesale Products</strong><small>Partner wholesale catalogue</small></span></button></div><div class="stickyShopTools"><div class="sectionHead shopHead"><div><h2 id="catalogueTitle">Fresh Products</h2><p id="catalogueIntro">Browse Runo Farms-managed products and fresh essentials.</p></div><input id="searchInput" type="search" placeholder="Search all products, categories, sizes or SKUs..."><p id="catalogueSearchStatus" class="catalogueSearchStatus">Search across fresh and wholesale products.</p></div><div id="categoryFilters" class="filters"><button class="filter active" data-category="all" type="button">All</button><button class="filter" data-category="grains" type="button">Grains</button><button class="filter" data-category="oil" type="button">Oil</button><button class="filter" data-category="spices" type="button">Spices</button><button class="filter" data-category="fresh" type="button">Fresh</button><button class="filter" data-category="drinks" type="button">Drinks</button><button class="filter" data-category="household" type="button">Household</button></div></div><div id="productGrid" class="productGrid"><div class="skeletonCard"></div><div class="skeletonCard"></div><div class="skeletonCard"></div></div><div class="catalogueLoadMore"><button class="btn outline" id="loadMoreProductsBtn" type="button" onclick="loadMoreProducts()">Load more products</button><p>Runo Farms loads the catalogue in small batches for faster browsing and lower Firestore usage.</p></div></section><div id="cartToast" class="cartToast">Added to cart</div>
+</header><main id="main-content" class="runo-shell runo-browse"><div class="runo-section-head"><h1>Browse products</h1><a href="specials.html">Runo Specials</a></div><section id="shop" class="shopSection"><div class="catalogueSourceSwitch" role="tablist" aria-label="Product sections"><button class="catalogueSourceBtn active" data-source="fresh" type="button" role="tab" aria-selected="true"><span class="catalogueSourceIcon">🌿</span><span><strong>Fresh Products</strong><small>Everyday portions and family sizes</small></span></button><button class="catalogueSourceBtn" data-source="wholesale" type="button" role="tab" aria-selected="false"><span class="catalogueSourceIcon">📦</span><span><strong>Wholesale Products</strong><small>Cartons, shares and bulk portions</small></span></button></div><div class="stickyShopTools"><div class="sectionHead shopHead"><div><h2 id="catalogueTitle">Fresh Products</h2><p id="catalogueIntro">Browse Everyday portions and family sizes and fresh essentials.</p></div><input id="searchInput" type="search" placeholder="Search all products, categories, sizes or SKUs..."><p id="catalogueSearchStatus" class="catalogueSearchStatus">Search across fresh and wholesale products.</p></div><div id="categoryFilters" class="filters"><button class="filter active" data-category="all" type="button">All</button><button class="filter" data-category="grains" type="button">Grains</button><button class="filter" data-category="oil" type="button">Oil</button><button class="filter" data-category="spices" type="button">Spices</button><button class="filter" data-category="fresh" type="button">Fresh</button><button class="filter" data-category="drinks" type="button">Drinks</button><button class="filter" data-category="household" type="button">Household</button></div></div><div id="productGrid" class="productGrid"><div class="skeletonCard"></div><div class="skeletonCard"></div><div class="skeletonCard"></div></div></section></main><div id="cartToast" class="cartToast">Added to cart</div>
 <button class="floatingCartBtn" id="floatingCartBtn" type="button">🛒<span id="floatingCartCount">0</span></button>
 <div class="miniCartOverlay" id="miniCartOverlay"></div>
 <aside class="miniCart" id="miniCart">
@@ -35,17 +30,14 @@
   <div id="miniCartItems" class="miniCartItems"></div>
   <div class="miniCartFooter"><div class="summaryLine"><span>Total</span><strong id="miniCartTotal">₦0</strong></div><a href="cart.html" class="btn">Review Cart</a></div>
 </aside>
-<nav class="bottomNav">
-  <a href="index.html">🏠<span>Home</span></a>
-  <a href="shop.html">🔍<span>Shop</span></a>
-  <button id="bottomCartBtn" type="button">🛒<span>Cart</span><b id="bottomCartCount">0</b></button>
-  <a href="farmers-market.html">🌾<span>Market</span></a>
-  <a href="dispatch.html">🚚<span>Dispatch</span></a>
-</nav><footer>
-  <p><strong>Runo Farms</strong> — Lugbe, Abuja</p>
-  <p>Phone/WhatsApp:  +234 813 721 6136 • Instagram: @ruono_farms</p>
-  <p>Prices and availability may be confirmed before delivery.</p>
-</footer><script type="module" src="store.js?v=20261002-sources-v1"></script><script>
+<footer class="runo-footer">
+  <div class="runo-shell runo-footer-grid">
+    <div><a class="runo-brand" href="index.html"><img src="runo-logo.png" width="36" height="36" alt=""><strong>Runo Farms</strong></a><p>Meat, poultry, fish and pantry staples.</p></div>
+    <div><strong>Shop</strong><a href="shop.html">Browse products</a><a href="farmers-market.html">Custom orders</a><a href="track-order.html">Track an order</a></div>
+    <div><strong>Contact</strong><a href="https://wa.me/2348137216136">WhatsApp Runo Farms</a><a href="mailto:ruonofarms@gmail.com">ruonofarms@gmail.com</a><span>Lugbe, Abuja, Nigeria</span></div>
+  </div>
+</footer>
+<nav class="runo-mobile-nav" aria-label="Mobile navigation"><a href="index.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg><span>Shop</span></a><a href="shop.html" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Browse</span></a><a href="cart.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2 12h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Cart</span><span class="runo-count" data-runo-cart>0</span></a><a href="track-order.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"/></svg><span>Orders</span></a><a href="account.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Sign in</span></a></nav><script type="module" src="store.js?v=20261002-sources-v1"></script><script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("service-worker.js").catch(console.warn);
@@ -53,5 +45,6 @@
   }
 </script>
 <script src="pwa-install.js" defer></script>
+<script src="runo-layout.js" defer></script>
 </body></html>
 

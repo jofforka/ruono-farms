@@ -14,35 +14,47 @@
 
 
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'"></head>
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'"><link rel="stylesheet" href="runo-layout.css">
+</head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <img src="runo-logo.png" class="logo-img" alt="Runo Farms">
-    <div><h1>Runo Farms</h1><p>Clean. Fresh. Quality. Great Value.</p></div>
+<a class="runo-skip" href="#main-content">Skip to content</a>
+<header class="runo-header">
+  <div class="runo-shell runo-header-inner">
+    <a class="runo-brand" href="index.html"><img src="runo-logo.png" width="40" height="40" alt=""><span>Runo Farms</span></a>
+    <form class="runo-search" action="shop.html" method="get" role="search">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" name="q" placeholder="Search chicken, fish, cow shares…" aria-label="Search Runo Farms">
+    </form>
+    <nav class="runo-desktop-nav" aria-label="Main navigation"><a href="index.html" aria-current="page"><span>Shop</span></a><a href="shop.html"><span>Browse</span></a><a href="cart.html"><span>Cart</span><span class="runo-count" data-runo-cart>0</span></a><a href="track-order.html"><span>Orders</span></a><a href="account.html"><span>Sign in</span></a></nav>
   </div>
-  <button class="mobileMenuBtn" id="mobileMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
-  <nav id="mainNav">
-    <a href="index.html">Home</a>
-    <a href="shop.html">Shop</a>
-    <a href="farmers-market.html">Farmers Market</a>
-    <a href="cart.html" class="cartNavLink">Cart <span id="navCartCount" class="cartBadge">0</span></a>
-    <a href="checkout.html">Checkout</a>
-    
-    <a href="track-order.html">Track Order</a><a class="btn small" href="https://wa.me/2348137216136" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-  </nav>
 </header>
-<section class="heroSlider" id="home">
-  <div class="heroSlide active" style="background-image:url('fresh-cow-meat-90-deboned-agemawo.webp?v=20260925-enhanced')"><div class="heroOverlay"><span class="badge">Fresh • Affordable • Reliable</span><h2>Fresh Meat, Poultry, Fish & Pantry Staples</h2><p>Shop cow shares, custom cuts, poultry, fish and pantry staples from Runo Farms.</p><div class="heroActions"><a href="shop.html" class="btn">Shop Now</a><a href="farmers-market.html" class="btn outline lightOutline">Send Market List</a></div></div></div>
-  <div class="heroSlide" style="background-image:url('white-iron-beans-grade-1.webp')"><div class="heroOverlay"><span class="badge">Pantry Staples</span><h2>Stock Your Kitchen Without Market Stress</h2><p>Shop beans and pantry staples for everyday meals.</p><div class="heroActions"><a href="shop.html?category=pantry" class="btn">Shop Pantry</a><a href="cart.html" class="btn outline lightOutline">View Cart</a></div></div></div>
-  <div class="heroSlide" style="background-image:url('cow-slots.webp')"><div class="heroOverlay"><span class="badge">Farmers Market Concierge</span><h2>Can’t Find It? Send Us Your Market List</h2><p>Tell us the fresh items, bulk foodstuff, fruits, vegetables, meat, fish, or special requests you need. We will source and deliver them.</p><div class="heroActions"><a href="farmers-market.html" class="btn">Submit Market List</a><a href="shop.html" class="btn outline lightOutline">Browse Store</a></div></div></div>
-  <button class="heroArrow heroPrev" type="button">‹</button><button class="heroArrow heroNext" type="button">›</button><div class="heroDots" id="heroDots"></div>
-</section>
-<section class="storeSteps"><div><span>1</span><h3>Shop Products</h3><p>Browse groceries, sizes and varieties.</p></div><div><span>2</span><h3>Send Market List</h3><p>Request items not listed in the store.</p></div><div><span>3</span><h3>Pickup or Delivery</h3><p>Checkout quickly and get support on WhatsApp.</p></div></section>
-<section class="trustSection"><div class="sectionHead"><div><span class="sectionLabel">Why Runo Farms?</span><h2>Shop with Confidence</h2><p>Built for easy foodstuff shopping, delivery and market sourcing.</p></div></div><div class="trustGrid"><div class="trustCard"><h3>Fresh Picks</h3><p>Products are carefully selected for quality.</p></div><div class="trustCard"><h3>Fast Ordering</h3><p>Pick items, add to cart, and checkout quickly.</p></div><div class="trustCard"><h3>Market Sourcing</h3><p>Send special market lists when items are not listed.</p></div><div class="trustCard"><h3>WhatsApp Support</h3><p>Get order confirmation and updates easily.</p></div></div></section>
-<section class="categorySection"><div class="sectionHead"><div><span class="sectionLabel">Shop by Category</span><h2>Browse Fast</h2><p>Choose a section and start shopping.</p></div></div><div class="categoryGrid"><a class="categoryCard" href="shop.html?category=pantry"><img src="white-iron-beans-grade-1.webp" onerror="this.src='runo-logo.png'"><strong>Pantry</strong></a><a class="categoryCard" href="shop.html?category=poultry"><img src="fresh-chicken-carton-cuts.webp" onerror="this.src='runo-logo.png'"><strong>Poultry</strong></a><a class="categoryCard" href="shop.html?category=fish"><img src="shawa-fish.webp" onerror="this.src='runo-logo.png'"><strong>Fish</strong></a><a class="categoryCard" href="shop.html?category=meat"><img src="cow-slots.webp" onerror="this.src='runo-logo.png'"><strong>Meat & Custom Cuts</strong></a><a class="categoryCard" href="shop.html?category=grill"><img src="roasted-grilled-chicken-full-broiler.webp" onerror="this.src='runo-logo.png'"><strong>Grill</strong></a><a class="categoryCard" href="shop.html?category=dried"><img src="dried-catfish.webp" onerror="this.src='runo-logo.png'"><strong>Dried & Ready Protein</strong></a></div></section>
-<section class="featuredSection"><div class="sectionHead"><div><span class="sectionLabel">Popular Products</span><h2>Popular This Week</h2><p>A quick preview of selected groceries. Visit the full store for more.</p></div></div><div id="featuredGrid" class="productGrid compactGrid"><div class="skeletonCard"></div><div class="skeletonCard"></div><div class="skeletonCard"></div></div><div class="viewMoreProducts"><a href="shop.html" class="btn">🛒 View All Products</a><p>Browse meat, poultry, seafood, grill selections and pantry staples.</p></div></section>
-<section class="farmersMarket"><div class="farmersCopy"><span class="sectionLabel">Farmers Market</span><h2>Can’t find what you need?</h2><p>Send us your shopping list and we will source it from the market for you.</p><ul><li>Fresh vegetables and fruits</li><li>Bulk foodstuff</li><li>Meat, fish and special requests</li><li>Delivery to your address</li></ul><a href="farmers-market.html" class="btn">Submit Market List</a></div><div class="farmersCopy"><h2>Need help?</h2><p>Chat with Runo Farms on WhatsApp for product availability, delivery options or special requests.</p><a href="https://wa.me/2348137216136" target="_blank" rel="noopener noreferrer" class="btn outline">Chat on WhatsApp</a></div></section>
+<main class="runo-shell runo-home" id="main-content">
+  <section class="runo-hero" aria-labelledby="runo-hero-title">
+    <div class="runo-hero-copy">
+      <p class="runo-location"><span aria-hidden="true">●</span> Lugbe, Abuja</p>
+      <h1 id="runo-hero-title">Good food starts<br>with a better cut.</h1>
+      <p>Shop fresh meat, poultry, fish and pantry staples. Choose everyday portions, custom cuts and shares for bigger orders.</p>
+      <div class="runo-actions"><a class="runo-button" href="shop.html?category=protein">Shop meat</a><a class="runo-button runo-button-secondary" href="shop.html">Browse all products</a></div>
+    </div>
+    <div class="runo-hero-image"><img src="fresh-cow-meat-90-deboned-agemawo.webp" alt="Fresh cuts of beef" fetchpriority="high"></div>
+  </section>
+  <section class="runo-home-section" aria-labelledby="collection-title">
+    <div class="runo-section-head"><h2 id="collection-title">Shop by category</h2><a href="shop.html">View all</a></div>
+    <div class="runo-collections">
+      <a class="runo-collection" href="shop.html?category=protein"><img src="cow-slots.webp" alt="" width="84" height="84" loading="lazy"><span>RUONO PROTEIN</span></a>
+      <a class="runo-collection" href="shop.html?category=pantry"><img src="white-iron-beans-grade-1.webp" alt="" width="84" height="84" loading="lazy"><span>RUONO PANTRY</span></a>
+      <a class="runo-collection" href="shop.html?category=seafood"><img src="dried-catfish.webp" alt="" width="84" height="84" loading="lazy"><span>RUONO SEAFOOD</span></a>
+      <a class="runo-collection" href="specials.html"><span>Runo Specials</span><strong>Shop hampers</strong></a>
+    </div>
+  </section>
+  <section class="runo-home-section" aria-labelledby="popular-title">
+    <div class="runo-section-head"><h2 id="popular-title">Popular picks</h2><a href="shop.html">Full catalogue</a></div>
+    <div id="featuredGrid" class="productGrid compactGrid"></div>
+  </section>
+  <section class="runo-support" aria-labelledby="custom-title">
+    <div><h2 id="custom-title">Need a custom order?</h2><p>Ask about meat shares, bulk supply, or cuts for an event.</p></div>
+    <div class="runo-actions"><a class="runo-button" href="farmers-market.html">Send your list</a><a class="runo-button runo-button-secondary" href="https://wa.me/2348137216136">WhatsApp</a></div>
+  </section>
+</main>
 <div id="cartToast" class="cartToast">Added to cart</div>
 <button class="floatingCartBtn" id="floatingCartBtn" type="button">🛒<span id="floatingCartCount">0</span></button>
 <div class="miniCartOverlay" id="miniCartOverlay"></div>
@@ -51,18 +63,15 @@
   <div id="miniCartItems" class="miniCartItems"></div>
   <div class="miniCartFooter"><div class="summaryLine"><span>Total</span><strong id="miniCartTotal">₦0</strong></div><a href="cart.html" class="btn">Review Cart</a></div>
 </aside>
-<nav class="bottomNav">
-  <a href="index.html">🏠<span>Home</span></a>
-  <a href="shop.html">🔍<span>Shop</span></a>
-  <button id="bottomCartBtn" type="button">🛒<span>Cart</span><b id="bottomCartCount">0</b></button>
-  <a href="farmers-market.html">🌾<span>Market</span></a>
-  <a href="dispatch.html">🚚<span>Dispatch</span></a>
-</nav>
-<footer>
-  <p><strong>Runo Farms</strong> — Lugbe, Abuja</p>
-  <p>WhatsApp Support:  +234 813 721 6136 • Orders: +234 813 721 6136 • Instagram: @ruono_farms</p>
-  <p>Prices and availability may be confirmed before delivery.</p>
+
+<footer class="runo-footer">
+  <div class="runo-shell runo-footer-grid">
+    <div><a class="runo-brand" href="index.html"><img src="runo-logo.png" width="36" height="36" alt=""><strong>Runo Farms</strong></a><p>Meat, poultry, fish and pantry staples.</p></div>
+    <div><strong>Shop</strong><a href="shop.html">Browse products</a><a href="farmers-market.html">Custom orders</a><a href="track-order.html">Track an order</a></div>
+    <div><strong>Contact</strong><a href="https://wa.me/2348137216136">WhatsApp Runo Farms</a><a href="mailto:ruonofarms@gmail.com">ruonofarms@gmail.com</a><span>Lugbe, Abuja, Nigeria</span></div>
+  </div>
 </footer>
+<nav class="runo-mobile-nav" aria-label="Mobile navigation"><a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg><span>Shop</span></a><a href="shop.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Browse</span></a><a href="cart.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2 12h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Cart</span><span class="runo-count" data-runo-cart>0</span></a><a href="track-order.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"/></svg><span>Orders</span></a><a href="account.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Sign in</span></a></nav>
 <script type="module" src="store.js?v=20261002-sources-v1"></script>
 <script>
   if ("serviceWorker" in navigator) {
@@ -72,4 +81,5 @@
   }
 </script>
 <script src="pwa-install.js" defer></script>
+<script src="runo-layout.js" defer></script>
 </body></html>

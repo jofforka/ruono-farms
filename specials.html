@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Runo Specials | Runo Farms</title><meta name="description" content="Browse Runo Farms for foodstuff, grains, oils, spices, fresh produce, drinks and household essentials with delivery and pickup in Abuja."><link rel="icon" href="runo-logo.png"><link rel="stylesheet" href="styles.css?v=20261002-sources-v1"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f4f2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Runo Farms">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="runo-logo.png">
+<link rel="stylesheet" href="premium-v7.css?v=8.0">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shop Runo Farms">
+<meta property="og:description" content="Browse groceries, foodstuff, fresh produce and household essentials available from Runo Farms in Abuja.">
+
+
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'"><link rel="stylesheet" href="runo-layout.css">
+<link rel="stylesheet" href="commerce.css"></head><body><a class="runo-skip" href="#main-content">Skip to content</a>
+<header class="runo-header">
+  <div class="runo-shell runo-header-inner">
+    <a class="runo-brand" href="index.html"><img src="runo-logo.png" width="40" height="40" alt=""><span>Runo Farms</span></a>
+    <form class="runo-search" action="shop.html" method="get" role="search">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" name="q" placeholder="Search chicken, fish, cow shares…" aria-label="Search Runo Farms">
+    </form>
+    <nav class="runo-desktop-nav" aria-label="Main navigation"><a href="index.html"><span>Shop</span></a><a href="shop.html" aria-current="page"><span>Browse</span></a><a href="cart.html"><span>Cart</span><span class="runo-count" data-runo-cart>0</span></a><a href="track-order.html"><span>Orders</span></a><a href="account.html"><span>Sign in</span></a></nav>
+  </div>
+</header><main class="runo-shell commerce-page" id="main-content">
+  <div class="commerce-hero">
+    <p class="commerce-eyebrow">Runo Specials</p>
+    <h1>Hampers for any occasion</h1>
+    <p>Choose an assembled hamper or build one around the recipient’s favourites.</p>
+  </div>
+  <section aria-labelledby="ready-heading">
+    <div class="runo-section-head"><h2 id="ready-heading">Ready-made hampers</h2><label>Collection <select id="collection"><option value="">All collections</option><option>Family</option><option>Festive</option><option>Corporate</option><option>Premium</option><option>Seasonal</option></select></label></div>
+    <div class="commerce-products" id="ready"></div>
+  </section>
+  <section aria-labelledby="builder-heading">
+    <h2 id="builder-heading">Build your own hamper</h2>
+    <div class="commerce-builder">
+      <form id="hamper-form" class="commerce-panel">
+        <div class="commerce-fields">
+          <label>Basket size<select id="basket" required></select></label>
+          <label>Packaging<select id="packaging" required></select></label>
+        </div>
+        <div class="commerce-fields">
+          <label>Search products<input id="hamper-search" type="search" placeholder="Try chicken or beans"></label>
+          <label>Category<select id="hamper-category"></select></label>
+        </div>
+        <label>Product and variant<select id="hamper-product"></select></label>
+        <button class="runo-button runo-button-secondary" type="button" id="add-component">Add product</button>
+        <p id="hamper-empty">Select products to fill your basket.</p>
+        <div id="components"></div>
+        <div class="commerce-fields">
+          <label>Recipient name<input id="gift-recipient" maxlength="120" autocomplete="off"></label>
+          <label>Recipient phone <input id="gift-phone" type="tel" maxlength="25" autocomplete="off"></label>
+        </div>
+        <label>Personalised gift message<textarea id="gift-message" maxlength="320" rows="2"></textarea></label>
+        <button class="runo-button" id="add-hamper" type="submit" disabled>Add hamper to cart</button>
+      </form>
+      <aside class="commerce-panel commerce-total">
+        <h3>Your hamper</h3>
+        <label for="capacity">Basket capacity</label><progress id="capacity" max="1" value="0"></progress>
+        <p id="capacity-label">Choose a basket to begin.</p>
+        <p>Estimated total <strong id="hamper-total">—</strong></p>
+        <p id="hamper-status" aria-live="polite"></p>
+        <a href="cart.html">View cart</a>
+      </aside>
+    </div>
+  </section>
+</main><footer class="runo-footer">
+  <div class="runo-shell runo-footer-grid">
+    <div><a class="runo-brand" href="index.html"><img src="runo-logo.png" width="36" height="36" alt=""><strong>Runo Farms</strong></a><p>Meat, poultry, fish and pantry staples.</p></div>
+    <div><strong>Shop</strong><a href="shop.html">Browse products</a><a href="farmers-market.html">Custom orders</a><a href="track-order.html">Track an order</a></div>
+    <div><strong>Contact</strong><a href="https://wa.me/2348137216136">WhatsApp Runo Farms</a><a href="mailto:ruonofarms@gmail.com">ruonofarms@gmail.com</a><span>Lugbe, Abuja, Nigeria</span></div>
+  </div>
+</footer>
+<nav class="runo-mobile-nav" aria-label="Mobile navigation"><a href="index.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg><span>Shop</span></a><a href="shop.html" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Browse</span></a><a href="cart.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2 12h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Cart</span><span class="runo-count" data-runo-cart>0</span></a><a href="track-order.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"/></svg><span>Orders</span></a><a href="account.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Sign in</span></a></nav><script src="runo-layout.js" defer></script><script type="module" src="specials.js"></script></body></html>
