@@ -1,12 +1,14 @@
 :root {
-  --green: #126447;
-  --green2: #184838;
-  --gold: #dfa951;
-  --cream: #fafcfa;
-  --soft: #eef5ef;
-  --dark: #192e25;
-  --muted: #506258;
-  --border: #dbe6df;
+  --green: #245a36;
+  --green2: #194328;
+  --gold: #ffdc18;
+  --leaf: #82bf40;
+  --harvest: #da792d;
+  --cream: #fffdf5;
+  --soft: #f0f6e6;
+  --dark: #262320;
+  --muted: #485547;
+  --border: #dce5ce;
   --white: #fff;
 }
 body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--cream); color: var(--dark); }
@@ -16,8 +18,9 @@ body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--cream);
 .runo-header { position: sticky; top: 0; z-index: 110; background: #fffffff5; border-bottom: 1px solid var(--border); }
 .runo-header-inner { display: flex; align-items: center; gap: 26px; min-height: 72px; }
 .runo-brand { display: inline-flex; align-items: center; gap: 8px; color: inherit; white-space: nowrap; font-size: 1.08rem; text-decoration: none; font-weight: 800; }
-.runo-brand img { border-radius: 11px; }
-.runo-search { display: flex; flex: 1; gap: 10px; align-items: center; min-width: 0; max-width: 420px; padding: 0 12px; background: #f0f5f1; border: 1px solid var(--border); border-radius: 12px; color: var(--green); }
+.runo-brand img { display: block; width: 116px; height: auto; object-fit: contain; }
+.runo-footer .runo-brand img { border-radius: 6px; }
+.runo-search { display: flex; flex: 1; gap: 10px; align-items: center; min-width: 0; max-width: 420px; padding: 0 12px; background: #f5f8ed; border: 1px solid var(--border); border-radius: 12px; color: var(--green); }
 .runo-search svg { flex: none; }
 .runo-search input { min-width: 0; width: 100%; height: 42px; padding: 0; border: 0; background: transparent; color: var(--dark); font: inherit; }
 .runo-desktop-nav { margin-left: auto; justify-content: flex-end; gap: 3px; }
@@ -26,10 +29,10 @@ body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--cream);
 .runo-count { padding: 2px 5px; border-radius: 999px; background: var(--green); color: white; font-size: .68rem; font-weight: 750; }
 .runo-count[hidden], .runo-mobile-nav { display: none; }
 .runo-home { padding-block: 28px 0; }
-.runo-hero { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; min-height: 385px; overflow: hidden; border: 1px solid var(--border); border-radius: 26px; background: #eef5ef; }
+.runo-hero { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; min-height: 385px; overflow: hidden; border: 1px solid var(--border); border-radius: 26px; background: #f0f6e6; }
 .runo-hero-copy { padding: clamp(25px, 5vw, 62px); }
 .runo-location { margin: 0 0 16px; color: var(--green2); font-size: .9rem; font-weight: 700; }
-.runo-location span { color: var(--green); margin-right: 5px; }
+.runo-location span { color: var(--leaf); margin-right: 5px; }
 .runo-hero h1 { margin: 0; font-size: clamp(2.45rem, 5.4vw, 4.15rem); font-weight: 800; line-height: 1.02; letter-spacing: -.06em; }
 .runo-hero h1 + p { max-width: 36ch; margin: 19px 0 25px; color: var(--muted); line-height: 1.6; font-size: 1rem; }
 .runo-hero-image { position: relative; height: 100%; min-height: 325px; background: #e2e9dc; }
@@ -37,9 +40,12 @@ body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--cream);
 .runo-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
 .runo-button { display: inline-flex; align-items: center; justify-content: center; min-height: 45px; padding: .55rem 1rem; color: white; background: var(--green); border: 1px solid var(--green); border-radius: 11px; text-decoration: none; font-weight: 740; text-align: center; }
 .runo-button:hover { background: var(--green2); color: white; }
+.runo-hero .runo-button:not(.runo-button-secondary) { background: var(--gold); color: var(--dark); border-color: var(--gold); }
+.runo-hero .runo-button:not(.runo-button-secondary):hover { background: #f6c916; border-color: #f6c916; }
 .runo-button-secondary { background: #fff; color: var(--green2); border-color: var(--border); }
 .runo-home-section { margin-top: 38px; }
 .runo-section-head { display:flex; align-items:baseline; justify-content:space-between; gap: 16px; margin-bottom: 14px; }
+.runo-section-head h2 { text-decoration: underline 3px var(--harvest); text-underline-offset: 7px; }
 .runo-section-head h2, .runo-support h2 { margin: 0; letter-spacing: -.035em; font-size: clamp(1.4rem, 3vw, 2rem); }
 .runo-section-head a { color: var(--green); font-weight: 750; white-space: nowrap; }
 .runo-collections { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap: 10px; }
@@ -55,18 +61,18 @@ body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--cream);
 .runo-browse .shopSection { margin: 0; padding: 0; max-width: none; }
 .runo-browse .stickyShopTools { position: static; box-shadow: none; }
 .runo-browse .productGrid .card, .runo-home .productGrid .card { border-color: var(--border); border-radius: 15px; box-shadow: none; }
-.runo-footer { background: #103328; color: #edf8ef; margin-top: 48px; padding: 34px 0; text-align: left; }
+.runo-footer { background: #193e27; color: #edf8ef; margin-top: 48px; padding: 34px 0; text-align: left; }
 .runo-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 24px; }
 .runo-footer-grid > div { display: flex; flex-direction: column; gap: 8px; }
 .runo-footer-grid p { margin: 0; }
 .runo-footer-grid a { color: inherit; }
 .runo-home ~ .floatingCartBtn, .runo-browse ~ .floatingCartBtn { display: none; }
-:focus-visible { outline: 2px solid #a75316; outline-offset: 3px; }
+:focus-visible { outline: 2px solid #a4511b; outline-offset: 3px; }
 @media (max-width: 740px) {
   body { padding-bottom: calc(67px + env(safe-area-inset-bottom)); }
   .runo-shell { width: min(100% - 26px, 1180px); }
   .runo-header-inner { min-height: 60px; gap: 10px; }
-  .runo-brand img { width: 33px; height: 33px; }
+  .runo-brand img { width: clamp(76px, 24vw, 96px); height: auto; }
   .runo-search input { font-size: .86rem; }
   .runo-desktop-nav { display: none; }
   .runo-mobile-nav { position: fixed; z-index: 150; bottom: 0; inset-inline: 0; display:grid; grid-template-columns: repeat(5,minmax(0,1fr)); background: white; border-top:1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); gap: 0; }
