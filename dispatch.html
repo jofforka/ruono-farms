@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f4f2b">
+  <title>Runo Farms Dispatch | Book & Track Delivery in Abuja</title>
+  <meta name="description" content="Book a Runo Farms delivery in Abuja, schedule pickup, pay by bank transfer and track your approved dispatcher from pickup to delivery.">
+  <link rel="icon" href="runo-logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="premium-v7.css?v=7.2">
+  <link rel="stylesheet" href="dispatch-v11.css?v=11.1">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Runo Farms Dispatch | Abuja Delivery">
+<meta property="og:description" content="Book, pay for and track Runo Farms delivery requests in Abuja.">
+
+
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'"></head>
+<body class="dispatchV10">
+<header class="topbar">
+  <div class="brand"><img src="runo-logo.png" class="logo-img" alt="Runo Farms"><div><h1>Runo Farms</h1><p>Dispatch Network</p></div></div>
+  <button class="mobileMenuBtn" id="mobileMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+  <nav id="mainNav"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="cart.html">Cart</a><a href="dispatch.html" class="active">Dispatch</a><a href="account.html">Account</a></nav>
+</header>
+<main>
+  <section class="dispatchHero">
+    <div class="dispatchHeroCopy">
+      <span class="dispatchEyebrow">BISERRY DISPATCH</span>
+      <h2>Move it. Schedule it. Track it.</h2>
+      <p>Book a delivery in minutes. Runo Farms confirms the fare, verifies payment, assigns an approved dispatcher and keeps the delivery status visible from pickup to completion.</p>
+      <div class="dispatchTrustRow"><span>✓ Approved riders</span><span>✓ Bank-transfer verification</span><span>✓ Delivery tracking</span><span>✓ WhatsApp support</span></div>
+    </div>
+    <div class="dispatchHeroCard"><div class="heroCardIcon">🚚</div><strong>One dispatch flow</strong><p>Request → Quote → Pay → Assign → Deliver.</p><a class="btn" href="#bookDispatch">Book a delivery</a></div>
+  </section>
+  <section class="dispatchShell" id="bookDispatch">
+    <div class="dispatchBookingCard">
+      <div class="bookingHeader"><div><span class="sectionLabel">Book Dispatch</span><h2>What do you need delivered?</h2><p>Use a Runo Farms grocery order or request a standalone delivery.</p></div><div class="secureChip">🔒 Controlled dispatch</div></div>
+      <div class="bookingTabs"><button class="bookingTab active" type="button" data-mode="order">Runo Farms Order</button><button class="bookingTab" type="button" data-mode="package">Send a Package</button></div>
+      <section id="orderMode" class="bookingMode active">
+        <div class="stepTitle"><span>1</span><div><strong>Link your Runo Farms order</strong><small>Enter the order ID from checkout.</small></div></div>
+        <div class="dispatchOrderPanel"><div id="dispatchOrderState" class="dispatchOrderState">Checking your most recent order…</div><div class="dispatchOrderRow"><input id="dispatchOrderId" autocomplete="off" placeholder="Enter your Runo Farms order ID"><button class="btn outline" type="button" id="useOrderBtn">Use This Order</button></div><div class="privacyNote">Your exact order ID is required. Runo Farms does not expose customer orders publicly.</div></div>
+        <div class="stepTitle"><span>2</span><div><strong>Choose an available dispatcher</strong><small>Approved riders who are currently online appear below.</small></div></div>
+        <div id="dispatchStatus" class="emptyState">Checking available dispatchers…</div><div id="dispatchGrid" class="dispatchGrid"></div>
+      </section>
+      <section id="packageMode" class="bookingMode">
+        <form id="packageBookingForm">
+          <div class="stepTitle"><span>1</span><div><strong>Choose service</strong><small>Standard, priority or scheduled handling.</small></div></div>
+          <div class="serviceCards">
+            <label class="serviceCard active"><input type="radio" name="serviceType" value="Standard" checked><span class="serviceIcon">📦</span><strong>Standard</strong><small>Best value</small></label>
+            <label class="serviceCard"><input type="radio" name="serviceType" value="Express"><span class="serviceIcon">⚡</span><strong>Express</strong><small>Priority handling</small></label>
+            <label class="serviceCard"><input type="radio" name="serviceType" value="Scheduled"><span class="serviceIcon">🗓️</span><strong>Scheduled</strong><small>Choose a time</small></label>
+          </div>
+          <div class="stepTitle"><span>2</span><div><strong>Pickup & destination</strong><small>Tell us where the package starts and ends.</small></div></div>
+          <div class="formGrid">
+            <label class="field fieldFull"><span>Pickup address</span><input id="pickupAddress" required maxlength="300" placeholder="e.g. Wuse 2, Abuja"></label>
+            <label class="field fieldFull"><span>Drop-off address</span><input id="dropoffAddress" required maxlength="300" placeholder="e.g. Gwarinpa, Abuja"></label>
+            <label class="field"><span>Delivery zone</span><select id="deliveryZone" required><option value="">Select area / zone</option></select></label>
+            <label class="field"><span>Package size</span><select id="packageSize" required><option value="Small">Small — envelope / small bag</option><option value="Medium" selected>Medium — grocery bag / box</option><option value="Large">Large — bulky package</option></select></label>
+          </div>
+          <div class="stepTitle"><span>3</span><div><strong>Pickup time</strong><small>ASAP or schedule it.</small></div></div>
+          <div class="timeChoice"><label class="timeCard active"><input type="radio" name="pickupWhen" value="ASAP" checked><strong>ASAP</strong><small>Next available rider</small></label><label class="timeCard"><input type="radio" name="pickupWhen" value="Scheduled"><strong>Schedule</strong><small>Choose date & time</small></label></div>
+          <div id="scheduleFields" class="formGrid scheduleFields" hidden><label class="field"><span>Date</span><input id="pickupDate" type="date"></label><label class="field"><span>Time</span><input id="pickupTime" type="time"></label></div>
+          <div class="stepTitle"><span>4</span><div><strong>Your details</strong><small>Used only to complete this delivery.</small></div></div>
+          <div class="formGrid"><label class="field"><span>Your name</span><input id="customerName" required maxlength="120" autocomplete="name"></label><label class="field"><span>Phone / WhatsApp</span><input id="customerPhone" required maxlength="30" inputmode="tel" autocomplete="tel" placeholder="080…"></label><label class="field fieldFull"><span>Delivery note <em>optional</em></span><textarea id="deliveryNote" maxlength="1000" placeholder="Landmark, fragile item, recipient instructions…"></textarea></label></div>
+          <aside class="fareEstimate"><div><small>Indicative estimate</small><strong id="fareAmount">Select a delivery zone</strong></div><p id="fareNote">Runo Farms confirms the final fare before payment. No charge is made from this page.</p></aside>
+          <button id="submitPackageBooking" class="dispatchPrimaryBtn" type="submit">Request Dispatch <span>→</span></button>
+          <p class="bookingFinePrint">Dispatch booking preview. A request will be available when the Runo Farms backend is connected.</p>
+        </form>
+      </section>
+    </div>
+    <aside class="dispatchSide"><div class="sideCard"><span class="sideNumber">01</span><h3>Request</h3><p>Enter the pickup, destination and timing.</p></div><div class="sideCard"><span class="sideNumber">02</span><h3>Quote & Pay</h3><p>Runo Farms confirms your fare and verifies bank transfer.</p></div><div class="sideCard"><span class="sideNumber">03</span><h3>Assign</h3><p>An approved dispatcher receives the delivery.</p></div><div class="sideCard"><span class="sideNumber">04</span><h3>Track</h3><p>Follow the delivery until it is completed.</p></div></aside>
+  </section>
+  <section class="dispatchPromise"><div><strong>Simple booking</strong><span>One clean request flow</span></div><div><strong>Approved network</strong><span>Runo Farms-controlled riders</span></div><div><strong>Payment gate</strong><span>Verified before assignment</span></div><div><strong>Live status</strong><span>Track every stage</span></div></section>
+</main>
+<div id="bookingSuccess" class="bookingModal" hidden><div class="bookingModalCard"><div class="successMark">✓</div><span class="sectionLabel">Request Received</span><h2>Your dispatch request is in.</h2><p id="bookingSuccessText"></p><div class="bookingRef"><small>Booking reference</small><strong id="bookingRef"></strong></div><div class="modalActions"><a id="trackBookingLink" class="btn" href="#">Track Booking</a><a id="bookingWhatsApp" class="btn outline" target="_blank" rel="noopener">WhatsApp Support</a><a id="bookingBackupWhatsApp" class="btn outline" target="_blank" rel="noopener">Send Backup Copy</a></div></div></div>
+<footer><p><strong>Runo Farms</strong> — Lugbe, Abuja</p><p>Phone/WhatsApp:  +234 813 721 6136 • Instagram: @ruono_farms</p></footer>
+
+<script type="module" src="preview.js"></script></body></html>

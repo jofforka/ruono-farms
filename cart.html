@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Cart | Runo Farms</title><link rel="icon" href="runo-logo.png"><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f4f2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Runo Farms">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="runo-logo.png">
+<link rel="stylesheet" href="premium-v7.css?v=7.0">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'"></head><body><header class="topbar">
+  <div class="brand">
+    <img src="runo-logo.png" class="logo-img" alt="Runo Farms">
+    <div><h1>Runo Farms</h1><p>Clean. Fresh. Quality. Great Value.</p></div>
+  </div>
+  <button class="mobileMenuBtn" id="mobileMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+  <nav id="mainNav">
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="farmers-market.html">Farmers Market</a>
+    <a href="cart.html" class="cartNavLink">Cart <span id="navCartCount" class="cartBadge">0</span></a>
+    <a href="checkout.html">Checkout</a>
+    
+    <a href="track-order.html">Track Order</a><a class="btn small" href="https://wa.me/2348137216136" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+  </nav>
+</header><section class="pageHero compactHero"><span class="sectionLabel">Cart</span><h2>Your Cart</h2><p>Review products and proceed to checkout.</p></section><section id="cart" class="cartSection"><div class="sectionHead"><div><h2>Order Summary</h2><p>Adjust quantity or remove products.</p></div><button class="btn outline" id="clearCartBtn" type="button">Clear Cart</button></div><div id="cartItems" class="cartItems"></div><div class="cartFooter"><div><span>Items</span><strong id="cartCount">0</strong></div><div><span>Total</span><strong id="cartTotal">₦0</strong></div><a href="checkout.html" class="btn">Proceed to Checkout</a></div></section><div id="cartToast" class="cartToast">Added to cart</div>
+<button class="floatingCartBtn" id="floatingCartBtn" type="button">🛒<span id="floatingCartCount">0</span></button>
+<div class="miniCartOverlay" id="miniCartOverlay"></div>
+<aside class="miniCart" id="miniCart">
+  <div class="miniCartHeader"><div><h3>Your Cart</h3><p>Quick preview</p></div><button id="closeMiniCartBtn" type="button">×</button></div>
+  <div id="miniCartItems" class="miniCartItems"></div>
+  <div class="miniCartFooter"><div class="summaryLine"><span>Total</span><strong id="miniCartTotal">₦0</strong></div><a href="cart.html" class="btn">Review Cart</a></div>
+</aside>
+<nav class="bottomNav">
+  <a href="index.html">🏠<span>Home</span></a>
+  <a href="shop.html">🔍<span>Shop</span></a>
+  <button id="bottomCartBtn" type="button">🛒<span>Cart</span><b id="bottomCartCount">0</b></button>
+  <a href="farmers-market.html">🌾<span>Market</span></a>
+  <a href="dispatch.html">🚚<span>Dispatch</span></a>
+</nav><footer>
+  <p><strong>Runo Farms</strong> — Lugbe, Abuja</p>
+  <p>Phone/WhatsApp:  +234 813 721 6136 • Instagram: @ruono_farms</p>
+  <p>Prices and availability may be confirmed before delivery.</p>
+</footer><script type="module" src="store.js?v=20261002-sources-v1"></script><script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("service-worker.js").catch(console.warn);
+    });
+  }
+</script>
+<script src="pwa-install.js" defer></script>
+</body></html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Farmers Market Sourcing in Abuja | Runo Farms</title><meta name="description" content="Send Runo Farms your Abuja market shopping list for fresh vegetables, fruits, meat, fish, foodstuff, bulk items and special requests."><link rel="icon" href="runo-logo.png"><link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f4f2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Runo Farms">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="runo-logo.png">
+<link rel="stylesheet" href="premium-v7.css?v=7.0">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Runo Farms Farmers Market Sourcing">
+<meta property="og:description" content="Send your market list and let Runo Farms source fresh and special market items in Abuja.">
+
+
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'"></head><body><header class="topbar">
+  <div class="brand">
+    <img src="runo-logo.png" class="logo-img" alt="Runo Farms">
+    <div><h1>Runo Farms</h1><p>Clean. Fresh. Quality. Great Value.</p></div>
+  </div>
+  <button class="mobileMenuBtn" id="mobileMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+  <nav id="mainNav">
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="farmers-market.html">Farmers Market</a>
+    <a href="cart.html" class="cartNavLink">Cart <span id="navCartCount" class="cartBadge">0</span></a>
+    <a href="checkout.html">Checkout</a>
+    
+    <a href="track-order.html">Track Order</a><a class="btn small" href="https://wa.me/2348137216136" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+  </nav>
+</header><section class="pageHero"><span class="sectionLabel">Farmers Market Concierge</span><h2>Send us your shopping list.</h2><p>Tell us what you need from the market. We will source it and deliver to you.</p></section><section class="farmersMarket standaloneFarmers"><div class="farmersCopy"><h2>What we can source</h2><p>Fresh vegetables, fruits, spices, meat, fish, foodstuff, bulk items, and special requests.</p><ul><li>Fresh market sourcing</li><li>Custom shopping list</li><li>Delivery to your location</li><li>WhatsApp follow-up</li></ul></div><form id="farmersMarketForm" class="farmersForm"><h3>Submit Your Market List</h3><div class="grid2"><input id="fmName" required placeholder="Full name"><input id="fmPhone" required placeholder="Phone / WhatsApp"></div><input id="fmAddress" required placeholder="Delivery address"><textarea id="fmList" required placeholder="Write your shopping list here"></textarea><div class="grid2"><input id="fmBudget" placeholder="Budget range e.g. ₦30,000 - ₦50,000"><input id="fmDate" type="date"></div><textarea id="fmNotes" placeholder="Extra notes or preference"></textarea><button class="btn" type="submit">Submit Market List</button><p class="formNote">Your request will be saved and prepared for WhatsApp confirmation.</p><div id="fmWhatsAppActions" class="emptyState" style="display:none;margin-top:12px"><strong>Request saved.</strong><br><a id="fmPrimaryWhatsApp" class="btn" target="_blank" rel="noopener">Send to Runo Farms WhatsApp</a> <a id="fmBackupWhatsApp" class="btn outline" target="_blank" rel="noopener">Send Backup Copy</a></div></form></section><div id="cartToast" class="cartToast">Added to cart</div>
+<button class="floatingCartBtn" id="floatingCartBtn" type="button">🛒<span id="floatingCartCount">0</span></button>
+<div class="miniCartOverlay" id="miniCartOverlay"></div>
+<aside class="miniCart" id="miniCart">
+  <div class="miniCartHeader"><div><h3>Your Cart</h3><p>Quick preview</p></div><button id="closeMiniCartBtn" type="button">×</button></div>
+  <div id="miniCartItems" class="miniCartItems"></div>
+  <div class="miniCartFooter"><div class="summaryLine"><span>Total</span><strong id="miniCartTotal">₦0</strong></div><a href="cart.html" class="btn">Review Cart</a></div>
+</aside>
+<nav class="bottomNav">
+  <a href="index.html">🏠<span>Home</span></a>
+  <a href="shop.html">🔍<span>Shop</span></a>
+  <button id="bottomCartBtn" type="button">🛒<span>Cart</span><b id="bottomCartCount">0</b></button>
+  <a href="farmers-market.html">🌾<span>Market</span></a>
+  <a href="dispatch.html">🚚<span>Dispatch</span></a>
+</nav><footer>
+  <p><strong>Runo Farms</strong> — Lugbe, Abuja</p>
+  <p>Phone/WhatsApp:  +234 813 721 6136 • Instagram: @ruono_farms</p>
+  <p>Prices and availability may be confirmed before delivery.</p>
+</footer><script type="module" src="store.js?v=20261002-sources-v1"></script><script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("service-worker.js").catch(console.warn);
+    });
+  }
+</script>
+<script src="pwa-install.js" defer></script>
+</body></html>
