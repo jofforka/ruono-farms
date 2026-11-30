@@ -1,25 +1,19 @@
 {
-  "name": "Runo Farms",
-  "short_name": "Runo Farms",
-  "description": "Shop groceries, foodstuff, household essentials and farmers market items from Runo Farms.",
+  "name": "Ruono Farms",
+  "short_name": "Ruono Farms",
+  "description": "Shop groceries, foodstuff, household essentials and farmers market items from Ruono Farms.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fff8e8",
-  "theme_color": "#0f4f2b",
+  "background_color": "#fffdf5",
+  "theme_color": "#245a36",
   "icons": [
     {
-      "src": "runo-logo.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "runo-logo.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "ruono-official-logo.jpg",
+      "sizes": "1280x705",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ],
   "categories": [
@@ -35,8 +29,10 @@
       "url": "shop.html",
       "icons": [
         {
-          "src": "runo-logo.png",
-          "sizes": "192x192"
+          "src": "ruono-official-logo.jpg",
+          "sizes": "1280x705",
+          "type": "image/jpeg",
+          "purpose": "any"
         }
       ]
     },
@@ -47,8 +43,10 @@
       "url": "farmers-market.html",
       "icons": [
         {
-          "src": "runo-logo.png",
-          "sizes": "192x192"
+          "src": "ruono-official-logo.jpg",
+          "sizes": "1280x705",
+          "type": "image/jpeg",
+          "purpose": "any"
         }
       ]
     },
@@ -59,8 +57,10 @@
       "url": "cart.html",
       "icons": [
         {
-          "src": "runo-logo.png",
-          "sizes": "192x192"
+          "src": "ruono-official-logo.jpg",
+          "sizes": "1280x705",
+          "type": "image/jpeg",
+          "purpose": "any"
         }
       ]
     }
