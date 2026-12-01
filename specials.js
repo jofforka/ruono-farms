@@ -176,6 +176,16 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
     return photo;
   }
   function updateSummary() {
+    const showroom = view('basket-showroom');
+    showroom.replaceChildren();
+    for (const option of sizes) {
+      const card = button(option.name + ' · ' + money(option.priceKobo));
+      card.setAttribute('aria-pressed',String(basket.value === option.id));
+      card.disabled = pending;
+      card.append(element('small',option.maxWeightGrams ? ' · ' + option.maxWeightGrams/1000 + ' kg' : ' · ' + option.capacity + ' packing units'));
+      card.onclick = () => { basket.value=option.id; basket.onchange(); };
+      showroom.append(card);
+    }
     const size = currentSize();
     const wrap = currentWrap();
     const productsTotal = [...selected].reduce((total, [id, qty]) => total + qty * unitPriceKobo(variants.get(id), qty), 0);
