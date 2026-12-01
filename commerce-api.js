@@ -8,7 +8,7 @@ export async function request(path, { method = 'GET', data, token } = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(`${apiRoot}/${path}`, { method, headers, cache: 'no-store', body: data === undefined ? undefined : JSON.stringify(data) });
   if (!response.headers.get('Content-Type')?.includes('application/json')) {
-    throw new Error('The Runo Farms ordering service is unavailable.');
+    throw new Error('The Ruono Farms ordering service is unavailable.');
   }
   const result = await response.json();
   if (!response.ok) throw Object.assign(new Error(result.error ?? 'The request failed.'), { status:response.status });
