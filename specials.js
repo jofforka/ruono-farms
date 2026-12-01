@@ -105,10 +105,11 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   const compatible = (size, item) => size.storageClasses.includes(item.storageClass) && item.hamperUnits <= size.capacity && (size.maxWeightGrams == null || (Number.isSafeInteger(item.packingWeightGrams) && item.packingWeightGrams > 0 && item.packingWeightGrams <= size.maxWeightGrams));
   const sizes = baskets.filter(size => wraps.some(wrap => wrap.basketIds.includes(size.id)) && eligible.some(item => compatible(size, item)));
   if (!sizes.length) {
-    availability.textContent = 'Custom hampers are currently unavailable.';
+    availability.textContent = 'Build a custom hamper below and request a personalised quotation.';
     return;
   }
 
+  view('hamper-enquiry').hidden = true;
   const selected = new Map();
   const search = view('hamper-search');
   const category = view('hamper-category');
