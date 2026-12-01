@@ -1,17 +1,20 @@
+import { request } from './commerce-api.js';
 const root=document.getElementById('festive-offers');
 const make=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
 const titles={'pantry':'Christmas Pantry','protein':'Christmas Protein','fried-dried':'Fried & Dried Protein','cow-mas':'Cow-Mas Bonus Deals'};
 const money=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0});
 try {
- const response=await fetch('festive-hampers-2026.json',{cache:'no-cache'});
- if(!response.ok)throw Error('Catalogue unavailable');
- const offers=await response.json();
+ const catalogue=await request('catalogue');
+ let offers=catalogue.festiveOffers;
+ if(offers===undefined){const response=await fetch('festive-hampers-2026.json',{cache:'no-cache'});if(!response.ok)throw Error('Catalogue unavailable');offers=await response.json();}
+ for(const offer of offers) if(!Object.hasOwn(titles,offer.collection))Object.defineProperty(titles,offer.collection,{value:offer.collection,enumerable:true});
  root.replaceChildren();
  for(const [key,title] of Object.entries(titles)){
   const section=make('section');section.append(make('h3',title));
   const grid=make('div');grid.className='festive-grid';
   for(const offer of offers.filter(x=>x.collection===key)){
    const card=make('article');card.className='festive-card';
+   if(offer.image){const img=make('img');img.src=offer.image;img.alt=offer.name;img.loading='lazy';card.append(img);}
    card.append(make('h4',offer.name),make('strong',money.format(offer.priceKobo/100)));
    if(offer.freeAbujaDelivery)card.append(make('p','Free delivery within Abuja'));
    if(offer.bonus)card.append(make('p','Complimentary gift included'));
