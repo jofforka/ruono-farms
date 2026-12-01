@@ -1,4 +1,5 @@
 import { request } from './commerce-api.js';
+import { optionsFor } from './festive-choices.mjs';
 const root=document.getElementById('festive-offers');
 const make=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;return e;};
 const titles={'pantry':'Christmas Pantry','protein':'Christmas Protein','fried-dried':'Fried & Dried Protein','cow-mas':'Cow-Mas Bonus Deals'};
@@ -16,7 +17,7 @@ async function load(){
  for(const key of ['',...groups]){const option=make('option',key?(titles[key]||key):'All collections');option.value=key;category.append(option);}
  const sort=make('select');sort.setAttribute('aria-label','Sort packages');
  for(const [key,label] of [['default','Recommended'],['low','Price: low to high'],['high','Price: high to low']]){const option=make('option',label);option.value=key;sort.append(option);}
- filters.append(search,category,sort);
+ const budget=make('input');budget.type='number';budget.min='0';budget.step='1';budget.placeholder='Max budget (₦)';budget.setAttribute('aria-label','Maximum package budget in naira');filters.append(search,category,sort,budget);
  const status=make('p',undefined,'festive-count');status.setAttribute('role','status');
  const grid=make('div',undefined,'festive-market-grid');
  const dialog=make('dialog',undefined,'festive-dialog');dialog.setAttribute('aria-labelledby','festive-dialog-title');
@@ -30,12 +31,24 @@ async function load(){
  if(offer.freeAbujaDelivery)body.append(make('p','Free delivery within Abuja'));
  if(offer.bonus)body.append(make('p','Complimentary gift included'));
  body.append(make('h3','What is included'));
- const list=make('ul');for(const item of offer.contents)list.append(make('li',item));body.append(list);
- const link=make('a','Request on WhatsApp','runo-button');link.href='https://wa.me/2348137216136?text='+encodeURIComponent('Hello Ruono Farms, I would like '+offer.name+' ('+money.format(offer.priceKobo/100)+'). Please confirm availability, product choices and delivery.');
- body.append(make('p','Product alternatives and delivery will be confirmed by our team.'),link);dialog.showModal();close.focus();
+ const list=make('ul');const form=make('form',undefined,'festive-choice-form');const selections=[];
+ for(const [i,item] of offer.contents.entries()){
+ const options=optionsFor(item);
+ if(!options){list.append(make('li',item));continue;}
+ const label=make('label','Choose: '+item);const select=make('select');select.required=true;select.name='choice-'+i;
+ const empty=make('option','Select your preference');empty.value='';select.append(empty);
+ for(const value of options){const option=make('option',value);option.value=value;select.append(option);}
+ label.append(select);form.append(label);selections.push([i,select]);
+ }
+ body.append(list);
+ if(selections.length)body.append(make('h3','Personalise your package'));
+ const note=make('label','Other preferences (optional)');const input=make('textarea');input.maxLength=300;input.rows=2;note.append(input);form.append(note);
+ const link=make('button','Request on WhatsApp','runo-button');link.type='submit';form.append(make('p','Package price remains '+money.format(offer.priceKobo/100)+'. Availability and delivery require confirmation.'),link);
+ form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;const chosen=new Map(selections.map(([i,s])=>[i,s.value]));const contents=offer.contents.map((item,i)=>chosen.get(i)||item);location.href='https://wa.me/2348137216136?text='+encodeURIComponent('Hello Ruono Farms, I would like '+offer.name+' ('+money.format(offer.priceKobo/100)+').\n'+contents.join('\n')+(input.value.trim()?'\nOther preferences: '+input.value.trim():'')+'\nPlease confirm availability and delivery.');});
+ body.append(form);dialog.showModal();close.focus();
  }
  function render(){
- const q=search.value.trim().toLowerCase();let visible=offers.filter(o=>(!category.value||o.collection===category.value)&&[o.name,titles[o.collection]||o.collection,...o.contents].join(' ').toLowerCase().includes(q));
+ const q=search.value.trim().toLowerCase();let visible=offers.filter(o=>(!category.value||o.collection===category.value)&&(!budget.value||o.priceKobo<=Number(budget.value)*100)&&[o.name,titles[o.collection]||o.collection,...o.contents].join(' ').toLowerCase().includes(q));
  if(sort.value!=='default')visible.sort((a,b)=>sort.value==='low'?a.priceKobo-b.priceKobo:b.priceKobo-a.priceKobo);
  status.textContent=visible.length+' package'+(visible.length===1?'':'s');grid.replaceChildren();
  for(const offer of visible){
@@ -49,7 +62,7 @@ async function load(){
  }
  if(!visible.length)grid.append(make('p','No matching packages. Try another search or collection.'));
  }
- search.addEventListener('input',render);category.addEventListener('change',render);sort.addEventListener('change',render);root.replaceChildren(filters,status,grid,dialog);render();
+ budget.addEventListener('input',render);search.addEventListener('input',render);category.addEventListener('change',render);sort.addEventListener('change',render);root.replaceChildren(filters,status,grid,dialog);render();
  }catch{const retry=make('button','Try again','festive-view');retry.type='button';retry.addEventListener('click',load);const a=make('a','Contact our team');a.href='https://wa.me/2348137216136';root.replaceChildren(make('p','Unable to load festive packages.'),retry,a);}
 }
 load();
