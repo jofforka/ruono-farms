@@ -1,0 +1,18 @@
+name: Hamper regression
+on:
+  pull_request:
+  push:
+    branches: [main, hamper-release-checks]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test hamper-weight.test.mjs
+      - run: node --check specials.js && node --check admin.js && node --check corporate-hamper.js
