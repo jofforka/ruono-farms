@@ -4,7 +4,7 @@ import {
 } from '../../../commerce-rules.mjs';
 
 const digest = value => createHash('sha256').update(value).digest();
-const catalogueData = config => Object.fromEntries(fields.map(field => [field, config[field]]));
+const catalogueData = config => ({ ...Object.fromEntries(fields.map(field => [field, config[field]])), ...(config.festiveOffers === undefined ? {} : { festiveOffers: config.festiveOffers }) });
 const publicOrder = row => ({ id:row.id, status:row.status, totalKobo:row.data.totalKobo });
 const adminOrder = row => ({ id:row.id, status:row.status, createdAt:row.created_at, ...row.data });
 const orderId = /^[\w-]{24}$/;
