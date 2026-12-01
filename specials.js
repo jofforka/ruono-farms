@@ -102,7 +102,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   renderReady(hampers, variants);
 
   const eligible = [...variants.values()].filter(item => pricedInStock(item) && item.hamperUnits > 0);
-  const compatible = (size, item) => size.storageClasses.includes(item.storageClass) && item.hamperUnits <= size.capacity;
+  const compatible = (size, item) => size.storageClasses.includes(item.storageClass) && item.hamperUnits <= size.capacity && (size.maxWeightGrams == null || (Number.isSafeInteger(item.packingWeightGrams) && item.packingWeightGrams > 0 && item.packingWeightGrams <= size.maxWeightGrams));
   const sizes = baskets.filter(size => wraps.some(wrap => wrap.basketIds.includes(size.id)) && eligible.some(item => compatible(size, item)));
   if (!sizes.length) {
     availability.textContent = 'Custom hampers are currently unavailable.';
@@ -118,26 +118,29 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   const currentWrap = () => wraps.find(wrap => wrap.id === packaging.value);
   const usedSpace = () => [...selected].reduce((total, [id, qty]) => total + variants.get(id).hamperUnits * qty, 0);
 
+  const weightOf = contents => [...contents].reduce((sum,[id,qty]) => sum + (variants.get(id).packingWeightGrams ?? 0)*qty,0);
   function quantityLimit(item) {
     const size = currentSize();
     if (!size || !compatible(size, item)) return 0;
     if (!size.allowMixed && [...selected.keys()].some(id => variants.get(id).storageClass !== item.storageClass)) return 0;
     const space = size.capacity - usedSpace() + (selected.get(item.id) ?? 0) * item.hamperUnits;
-    return Math.min(item.stock, 999, Math.floor(space / item.hamperUnits));
+    const weightLimit = size.maxWeightGrams == null ? Infinity : Math.floor((size.maxWeightGrams - weightOf(selected) + (selected.get(item.id) ?? 0)*item.packingWeightGrams)/item.packingWeightGrams);
+    return Math.max(0,Math.min(item.stock, 999, Math.floor(space / item.hamperUnits),weightLimit));
   }
 
   function fits(size, contents) {
     const items = [...contents].map(([id, qty]) => ({ item:variants.get(id), qty }));
     return items.every(({item,qty}) => compatible(size,item) && qty <= item.stock)
       && items.reduce((sum,{item,qty}) => sum + item.hamperUnits * qty,0) <= size.capacity
+      && (size.maxWeightGrams == null || weightOf(contents) <= size.maxWeightGrams)
       && (size.allowMixed || new Set(items.map(({item}) => item.storageClass)).size <= 1);
   }
   function proposal(item, qty) {
     const contents = new Map(selected);
     contents.set(item.id,qty);
     if (qty > Math.min(item.stock,999) || contents.size > 100) return null;
-    return sizes.filter(size => size.capacity > currentSize().capacity && fits(size,contents))
-      .sort((a,b) => a.capacity-b.capacity || a.priceKobo-b.priceKobo)[0];
+    return sizes.filter(size => (size.capacity > currentSize().capacity || (size.maxWeightGrams != null && currentSize().maxWeightGrams != null && size.maxWeightGrams > currentSize().maxWeightGrams)) && (currentSize().maxWeightGrams == null || size.maxWeightGrams != null) && fits(size,contents))
+      .sort((a,b) => (a.maxWeightGrams ?? Infinity)-(b.maxWeightGrams ?? Infinity) || a.capacity-b.capacity || a.priceKobo-b.priceKobo)[0];
   }
   function recommend(item, qty) {
     const next = proposal(item,qty);
@@ -180,9 +183,9 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
     const wrap = currentWrap();
     const productsTotal = [...selected].reduce((total, [id, qty]) => total + qty * unitPriceKobo(variants.get(id), qty), 0);
     const capacity = view('capacity');
-    capacity.max = size?.capacity ?? 1;
-    capacity.value = usedSpace();
-    view('capacity-label').textContent = size ? `${usedSpace()} of ${size.capacity} capacity units` : 'Choose a basket to begin.';
+    capacity.max = size?.maxWeightGrams ?? size?.capacity ?? 1;
+    capacity.value = size?.maxWeightGrams != null ? weightOf(selected) : usedSpace();
+    view('capacity-label').textContent = size ? (size.maxWeightGrams != null ? `${weightOf(selected)/1000} of ${size.maxWeightGrams/1000} kg · ${usedSpace()} of ${size.capacity} packing units` : `${usedSpace()} of ${size.capacity} capacity units`) : 'Choose a basket to begin.';
     view('hamper-items-total').textContent = money(productsTotal);
     view('hamper-basket-total').textContent = size ? money(size.priceKobo) : '—';
     view('hamper-wrap-total').textContent = wrap ? money(wrap.priceKobo) : '—';
