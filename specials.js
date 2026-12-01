@@ -361,6 +361,42 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
       render();
     }
   };
+  const draftKey = 'ruono-hamper-draft-v1';
+  const draftPanel = element('div');
+  const draftStatus = element('p');
+  draftStatus.setAttribute('role','status');
+  const save = button('Save hamper for later');
+  const resume = button('Resume saved hamper');
+  const clear = button('Delete saved hamper');
+  save.onclick = () => {
+    try {
+      if (!currentSize() || !selected.size) { draftStatus.textContent='Choose a basket and products first.'; return; }
+      localStorage.setItem(draftKey,JSON.stringify({savedAt:Date.now(),basketId:basket.value,packagingId:packaging.value,components:[...selected]}));
+      draftStatus.textContent='Saved on this device. Gift details are not stored.';
+    } catch { draftStatus.textContent='Unable to save on this device.'; }
+  };
+  resume.onclick = () => {
+    if (pending) return;
+    try {
+      const draft=JSON.parse(localStorage.getItem(draftKey)||'null');
+      if (!draft || Date.now()-draft.savedAt>7*86400000) { draftStatus.textContent='No current saved hamper.'; return; }
+      const size=sizes.find(s=>s.id===draft.basketId);
+      if (!size || !Array.isArray(draft.components) || draft.components.length>100) throw Error('Basket no longer available.');
+      const contents=new Map(draft.components);
+      if (!contents.size || [...contents].some(([id,qty])=>!eligible.some(v=>v.id===id)||!Number.isSafeInteger(qty)||qty<1||qty>999) || !fits(size,contents)) throw Error('Saved selection no longer fits or is unavailable. Please rebuild it.');
+      if (selected.size && !confirm('Replace your current selection with the saved hamper?')) return;
+      selected.clear();
+      basket.value=size.id;
+      basket.onchange();
+      for (const [id,qty] of contents) selected.set(id,qty);
+      if ([...packaging.options].some(o=>o.value===draft.packagingId)) packaging.value=draft.packagingId;
+      render();
+      draftStatus.textContent='Hamper restored using current prices and stock. Review packaging before checkout.';
+    } catch(error) { draftStatus.textContent=error.message || 'Unable to restore hamper.'; }
+  };
+  clear.onclick=()=>{try{localStorage.removeItem(draftKey);draftStatus.textContent='Saved hamper deleted.';}catch{draftStatus.textContent='Unable to delete saved hamper.';}};
+  draftPanel.append(save,resume,clear,draftStatus);
+  form.after(draftPanel);
   form.parentElement.hidden = false;
   render();
 }
