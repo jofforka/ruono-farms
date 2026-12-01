@@ -58,3 +58,7 @@
 #hamper-budget-status { font-weight:650; overflow-wrap:anywhere; }
 @media(min-width:721px) { .commerce-builder > .commerce-total { position:sticky; top:16px; max-height:calc(100dvh - 32px); overflow:auto; } }
 @media(max-width:720px) { .hamper-products { max-height:360px; } .hamper-product button { min-height:44px; } }
+
+.hamper-upgrade:not([hidden]) { padding:18px; margin-block:12px; border:1px solid var(--green); border-radius:16px; background:var(--soft); }
+.hamper-upgrade strong { color:var(--green2); font-size:1.15rem; }
+.hamper-upgrade button { min-height:44px; }

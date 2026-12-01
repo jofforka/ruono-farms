@@ -126,6 +126,43 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
     return Math.min(item.stock, 999, Math.floor(space / item.hamperUnits));
   }
 
+  function fits(size, contents) {
+    const items = [...contents].map(([id, qty]) => ({ item:variants.get(id), qty }));
+    return items.every(({item,qty}) => compatible(size,item) && qty <= item.stock)
+      && items.reduce((sum,{item,qty}) => sum + item.hamperUnits * qty,0) <= size.capacity
+      && (size.allowMixed || new Set(items.map(({item}) => item.storageClass)).size <= 1);
+  }
+  function proposal(item, qty) {
+    const contents = new Map(selected);
+    contents.set(item.id,qty);
+    if (qty > Math.min(item.stock,999) || contents.size > 100) return null;
+    return sizes.filter(size => size.capacity > currentSize().capacity && fits(size,contents))
+      .sort((a,b) => a.capacity-b.capacity || a.priceKobo-b.priceKobo)[0];
+  }
+  function recommend(item, qty) {
+    const next = proposal(item,qty);
+    if (!next) return;
+    const panel = view('hamper-upgrade');
+    panel.replaceChildren();
+    const old = currentSize();
+    const options = wraps.filter(w => w.basketIds.includes(next.id));
+    const wrap = options.find(w => w.id === packaging.value) || [...options].sort((a,b)=>a.priceKobo-b.priceKobo)[0];
+    panel.append(element('strong', 'More room for your hamper'), element('p', next.name + ' · ' + money(next.priceKobo) + ' basket; ' + wrap.name + ' · ' + money(wrap.priceKobo) + ' packaging.'));
+    const accept = button('Use this basket and add product',true);
+    accept.onclick = () => {
+      if (pending || currentSize() !== old || proposal(item,qty)?.id !== next.id) return;
+      basket.value = next.id;
+      lastBasket = next.id;
+      setOptions(packaging,options,'Choose packaging',row => row.name + ' · ' + money(row.priceKobo));
+      packaging.value = wrap.id;
+      selected.set(item.id,qty);
+      render();
+      status.textContent = 'Basket upgraded with your approval.';
+    };
+    panel.append(accept);
+    panel.hidden = false;
+    accept.focus();
+  }
   const budget = view('hamper-budget');
   budget.oninput = () => { updateSummary(); };
   function photoFor(item) {
@@ -180,7 +217,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
       message.textContent = 'Choose a basket size to see products that fit.';
       return;
     }
-    const matches = eligible.filter(item => compatible(size, item) && (!category.value || item.category === category.value) &&
+    const matches = eligible.filter(item => sizes.some(candidate => compatible(candidate, item)) && (!category.value || item.category === category.value) &&
       `${item.product} ${variantName(item)}`.toLowerCase().includes(query));
     message.textContent = matches.length ? `${matches.length} available option${matches.length === 1 ? '' : 's'}` : 'No products fit those filters.';
     for (const item of matches) {
@@ -190,10 +227,15 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
       const add = button('Add');
       add.setAttribute('aria-label', `Add ${item.product} · ${variantName(item)}`);
       const room = quantityLimit(item) > (selected.get(item.id) ?? 0);
-      add.disabled = pending || !room;
-      if (!room) add.textContent = 'Can’t add more';
+      const upgrade = !room && proposal(item,(selected.get(item.id) ?? 0)+1);
+      add.disabled = pending || (!room && !upgrade);
+      if (!room) add.textContent = upgrade ? 'Upgrade basket to add' : 'Can’t add more';
       add.onclick = () => {
-        if (pending || (selected.size >= 100 && !selected.has(item.id)) || quantityLimit(item) <= (selected.get(item.id) ?? 0)) return;
+        if (pending || (selected.size >= 100 && !selected.has(item.id))) return;
+        if (quantityLimit(item) <= (selected.get(item.id) ?? 0)) {
+          recommend(item,(selected.get(item.id) ?? 0)+1);
+          return;
+        }
         selected.set(item.id, (selected.get(item.id) ?? 0) + 1);
         if (selected.size === 100) status.textContent = 'A hamper can contain up to 100 different products.';
         else status.textContent = `${item.product} added to your basket.`;
@@ -245,6 +287,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   }
 
   function render() {
+    view('hamper-upgrade').hidden = true;
     renderProducts();
     renderSelection();
     updateSummary();
@@ -254,7 +297,14 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   setOptions(category, categories.filter(group => eligible.some(item => item.category === group.id)), 'All categories', catalogueCategoryLabel);
   setOptions(packaging, [], 'Choose a basket first');
   packaging.disabled = true;
+  let lastBasket = basket.value;
   basket.onchange = () => {
+    if (selected.size && (!currentSize() || !fits(currentSize(),selected))) {
+      basket.value = lastBasket;
+      status.textContent = 'Your current selection does not fit that basket. Remove products first.';
+      return;
+    }
+    lastBasket = basket.value;
     setOptions(packaging, wraps.filter(item => item.basketIds.includes(basket.value)), 'Choose packaging', row => `${row.name} · ${money(row.priceKobo)}`);
     packaging.disabled = !basket.value;
     const previous = [...selected];
