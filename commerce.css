@@ -62,3 +62,5 @@
 .hamper-upgrade:not([hidden]) { padding:18px; margin-block:12px; border:1px solid var(--green); border-radius:16px; background:var(--soft); }
 .hamper-upgrade strong { color:var(--green2); font-size:1.15rem; }
 .hamper-upgrade button { min-height:44px; }
+
+.gifting-hero{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:24px;background:#183c2b;color:#fff;padding:clamp(24px,5vw,64px);border-radius:24px}.gifting-hero h1{font-size:clamp(2.4rem,5vw,4.5rem);line-height:1.04;color:inherit}.gifting-kicker{font-size:.75rem;letter-spacing:.16em;font-weight:700}.gifting-art svg{width:100%;max-height:270px}.basket-showroom{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0}.basket-showroom button{background:#faf6ee;color:#183c2b;border:1px solid #c8b99f;border-radius:14px;padding:16px;text-align:left;min-height:88px}.basket-showroom button[aria-pressed=true]{outline:3px solid #31543b;outline-offset:2px}.corporate-gifting{margin-block:32px;padding:clamp(20px,4vw,48px)}@media(max-width:600px){.gifting-hero{grid-template-columns:1fr}.gifting-art svg{max-height:160px}}
