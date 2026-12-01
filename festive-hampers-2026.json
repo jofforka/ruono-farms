@@ -1,0 +1,249 @@
+[
+  {
+    "id": "festive-2026-1",
+    "collection": "pantry",
+    "name": "Small But Mighty",
+    "priceKobo": 1050000,
+    "freeAbujaDelivery": false,
+    "bonus": false,
+    "contents": [
+      "Rice — 1kg",
+      "Garri — 1kg",
+      "Beans — 1kg",
+      "Salt",
+      "Palm oil or Vegetable oil — 500ml",
+      "Seasoning cubes, Kuli Kuli or Chin Chin",
+      "Curry 50g / Pepper soup spice 150g / Ginger 50g / Pepper spice 50g"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-2",
+    "collection": "pantry",
+    "name": "Chop Better",
+    "priceKobo": 2400000,
+    "freeAbujaDelivery": false,
+    "bonus": false,
+    "contents": [
+      "Ijebu/Yellow Garri — 1kg",
+      "Honey Beans — 1kg",
+      "Rice — 1kg or Ofada Rice — 500g",
+      "Palm oil or Vegetable oil — 500ml",
+      "Salt — 400g",
+      "Knorr/Maggi seasoning, Curry Spice — 100g or Hot Chili Pepper",
+      "Chicken 2.2kg / 306 Turkey 1kg / Beef 1.5kg",
+      "Chin Chin or Kuli Kuli",
+      "Beans Flour or Okpa Flour — 500g"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-3",
+    "collection": "pantry",
+    "name": "December Chop Life",
+    "priceKobo": 5000000,
+    "freeAbujaDelivery": true,
+    "bonus": false,
+    "contents": [
+      "Rice — 2.5kg or Ofada Rice — 1kg",
+      "Chicken — 2.5kg or Beef — 1.5kg",
+      "Palm oil — 1.5L",
+      "Vegetable oil — 2L or Kuli Kuli oil — 1.5L",
+      "Ijebu Garri — 1.5kg",
+      "Honey Beans — 1.75kg",
+      "Spice of choice — 100g",
+      "Beans Flour or Okpa Flour — 1kg",
+      "Plantain Chips, Chin Chin or Kuli Kuli",
+      "Stockfish Head — 250g or Panla Fish"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-4",
+    "collection": "pantry",
+    "name": "Kitchen Boss",
+    "priceKobo": 6500000,
+    "freeAbujaDelivery": true,
+    "bonus": false,
+    "contents": [
+      "Palm oil — 4L",
+      "Vegetable oil — 3L",
+      "Ofada Rice — 1kg",
+      "Crayfish — 600g",
+      "Oloyin Beans — 3.5kg",
+      "Ijebu Garri — 3kg",
+      "Egusi — 1.5kg or Ogbono — 500g",
+      "Spice — 120g (Chili Pepper / Pepper Soup Spice / Curry Spice / Ginger)",
+      "Stockfish Cutlet — 250g or Stockfish Head — 500g"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-5",
+    "collection": "pantry",
+    "name": "Omo! Plenty Plenty",
+    "priceKobo": 16500000,
+    "freeAbujaDelivery": true,
+    "bonus": true,
+    "contents": [
+      "Stockfish Head — 1kg",
+      "Stockfish Cutlet — 500g",
+      "Egusi — 2.5kg or Ogbono — 1.5kg",
+      "Dried Snail — 25 pieces",
+      "Plantain Flour or Okpa Flour — 1kg",
+      "Palm Oil — 5 litres",
+      "Spice of choice — 120g",
+      "Cleaned Crayfish — 600g",
+      "Chin Chin / Plantain Chips — 500g / Kuli Kuli — 450g",
+      "Dehydrated Vegetables of choice or Fried Rice Veggies Mix",
+      "Dried Shrimp — 500g or Dried Fish Cutlet — 15 pieces or Dried Fish Powder — 1kg",
+      "Date Powder — 500g",
+      "Oloyin Beans — 3.5kg",
+      "Ijebu Garri or Yellow Garri — Painter size",
+      "Onion Powder — 120g or Hot Chili Pepper — 500g",
+      "Dried or Fresh Periwinkle / Prawn",
+      "Spicy Zobo Drink — 1L or Zobo Mix"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-6",
+    "collection": "protein",
+    "name": "Protein Starter",
+    "priceKobo": 6000000,
+    "freeAbujaDelivery": false,
+    "bonus": false,
+    "contents": [
+      "Quarter Goat",
+      "Cow Meat Slot — 3kg",
+      "Jumbo Chicken",
+      "Curry Spice Blend — 100g",
+      "Salt",
+      "Onions — Half basket"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-7",
+    "collection": "protein",
+    "name": "Meat & Merry",
+    "priceKobo": 9500000,
+    "freeAbujaDelivery": false,
+    "bonus": false,
+    "contents": [
+      "Half Goat",
+      "Cow Meat — 6kg",
+      "Full Chicken — 3.5kg or 306 Turkey — 1.5kg",
+      "Curry Spice Blend — 100g"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-8",
+    "collection": "protein",
+    "name": "Family Meat-Up",
+    "priceKobo": 25000000,
+    "freeAbujaDelivery": true,
+    "bonus": false,
+    "contents": [
+      "Cow Meat — 15kg",
+      "Full Goat or Half Goat",
+      "Turkey — 5kg or Chicken Carton — 10kg",
+      "Onion — Basket",
+      "Spice of choice"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-9",
+    "collection": "protein",
+    "name": "The Big Chop",
+    "priceKobo": 46500000,
+    "freeAbujaDelivery": true,
+    "bonus": false,
+    "contents": [
+      "Quarter Cow",
+      "Full Jumbo Goat — 15kg or Half Ram",
+      "Carton Chicken — 10kg",
+      "Carton 306 Turkey",
+      "Seasoning Cubes",
+      "Spice of choice — 200g"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-10",
+    "collection": "fried-dried",
+    "name": "Fire & Flavour",
+    "priceKobo": 13000000,
+    "freeAbujaDelivery": false,
+    "bonus": false,
+    "contents": [
+      "Half Goat",
+      "Cow Meat",
+      "Grilled Chicken",
+      "Panla Fish (pack)"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-11",
+    "collection": "fried-dried",
+    "name": "Protein Flex",
+    "priceKobo": 29000000,
+    "freeAbujaDelivery": false,
+    "bonus": false,
+    "contents": [
+      "1/10th of a Full Cow",
+      "Full Goat or Half Ram",
+      "306 Turkey — Half Carton or Chicken Carton",
+      "Onion Basket or Onion Powder",
+      "Curry Spice Blend — 200g",
+      "Seasoning Cubes"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-12",
+    "collection": "cow-mas",
+    "name": "Full Cow",
+    "priceKobo": 100000000,
+    "freeAbujaDelivery": false,
+    "bonus": true,
+    "contents": [
+      "Full Cow",
+      "3 Full Chickens (3.5kg each)",
+      "5 Litres Vegetable Oil",
+      "200g Curry Spice Blend"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  },
+  {
+    "id": "festive-2026-13",
+    "collection": "cow-mas",
+    "name": "Half Cow",
+    "priceKobo": 50000000,
+    "freeAbujaDelivery": false,
+    "bonus": true,
+    "contents": [
+      "Half Cow",
+      "1 Full Chicken (3.5kg)",
+      "3 Litres Vegetable Oil",
+      "100g Curry Spice Blend"
+    ],
+    "orderMode": "enquiry",
+    "sourceDate": "2026-12-01"
+  }
+]
