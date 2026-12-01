@@ -132,6 +132,19 @@ function renderRows(group, rows, host) {
           }
         }
       }
+      if (group === 'hampers') {
+        const parts = row.components ?? [];
+        const count = parts.reduce((sum,part)=>sum+(Number(part.quantity)||0),0);
+        item.append(element('p', count + ' total product packs · ' + (row.active ? 'Published' : 'Draft')));
+        item.append(addButton('Duplicate as draft', () => {
+          const copy = structuredClone(row);
+          copy.id = '';
+          copy.name = (row.name || 'Hamper') + ' — copy';
+          copy.active = false;
+          rows.splice(index+1,0,copy);
+          draw();
+        }));
+      }
       if (row.id !== 'runo-specials') item.append(addButton('Remove entry', () => { rows.splice(index,1); draw(); }));
       list.append(item);
     });
