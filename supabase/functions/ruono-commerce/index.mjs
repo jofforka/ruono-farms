@@ -1,1 +1,186 @@
-throw new Error('The Ruono commerce implementation has not been uploaded.');
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import {
+  fields, need, orderCustomer, publishCatalogue, resolve, takeStock, transitions, validate
+} from '../../../commerce-rules.mjs';
+
+const digest = value => createHash('sha256').update(value).digest();
+const catalogueData = config => Object.fromEntries(fields.map(field => [field, config[field]]));
+const publicOrder = row => ({ id:row.id, status:row.status, totalKobo:row.data.totalKobo });
+const adminOrder = row => ({ id:row.id, status:row.status, createdAt:row.created_at, ...row.data });
+const orderId = /^[\w-]{24}$/;
+const requestId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const origin = 'https://jofforka.github.io';
+const headers = {
+  'Content-Type':'application/json; charset=utf-8',
+  'Cache-Control':'no-store',
+  'X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'no-referrer',
+  'Access-Control-Allow-Origin':origin,
+  'Access-Control-Allow-Headers':'authorization, content-type',
+  'Access-Control-Allow-Methods':'GET, POST, PUT, PATCH, OPTIONS',
+  'Vary':'Origin'
+};
+
+async function readJson(request, limit = 64000) {
+  need(/^application\/json(?:;|$)/i.test(request.headers.get('content-type') ?? ''), 'Expected JSON.', 415);
+  need(Number(request.headers.get('content-length')) <= limit, 'Request is too large.', 413);
+  need(request.body, 'Expected a JSON object.');
+  const reader = request.body.pipeThrough(new TextDecoderStream()).getReader();
+  let received = 0;
+  const chunks = [];
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      received += new TextEncoder().encode(value).length;
+      if (received > limit) {
+        await reader.cancel();
+        need(false, 'Request is too large.', 413);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  let data;
+  try { data = JSON.parse(chunks.join('')); } catch { need(false, 'Invalid JSON.'); }
+  need(data && typeof data === 'object' && !Array.isArray(data), 'Expected a JSON object.');
+  return data;
+}
+
+function restClient(url, secret) {
+  return async (path, data) => {
+    const response = await fetch(`${url}/rest/v1/${path}`, {
+      method:data === undefined ? 'GET' : 'POST',
+      headers:{ apikey:secret, Authorization:`Bearer ${secret}`, 'Content-Type':'application/json' },
+      body:data === undefined ? undefined : JSON.stringify(data)
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      need(result?.message !== 'ruono_reserved_variant', 'Keep variants with open orders in inventory. They may be made inactive.', 409);
+      throw new Error(`Ruono database request failed (${response.status}, ${result?.code ?? 'unknown'}).`);
+    }
+    return result;
+  };
+}
+
+export function commerceHandler({ db, adminToken, checkoutEnabled }) {
+  const adminHash = adminToken?.length >= 32 ? digest(`Bearer ${adminToken}`) : null;
+  const read = async () => {
+    const [row] = await db('ruono_catalogue?id=eq.1&select=revision,data');
+    if (!row) throw new Error('Ruono catalogue has not been seeded.');
+    return { revision:row.revision, ...row.data };
+  };
+  const findOrder = async (column, value) => {
+    const [row] = await db(`ruono_orders?${column}=eq.${encodeURIComponent(value)}&limit=1`);
+    return row;
+  };
+  const rpc = (name, data) => db(`rpc/ruono_${name}`, data);
+
+  async function placeOrder(input, client) {
+    need(typeof input.requestId === 'string' && requestId.test(input.requestId), 'Invalid order request key.');
+    const requestHash = digest(JSON.stringify(input)).toString('hex');
+    const order = randomBytes(18).toString('base64url');
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const config = await read();
+      const previous = await findOrder('request_id', input.requestId);
+      if (previous) {
+        need(previous.request_hash === requestHash, 'This request key already belongs to another order.', 409);
+        return publicOrder(previous);
+      }
+      if (attempt === 0) {
+        const clientHash = digest(`${adminToken ?? ''}:${client}`).toString('hex');
+        need(await rpc('attempt', { client:clientHash }), 'Too many order attempts. Try again later.', 429);
+      }
+      const customer = orderCustomer(input);
+      const quote = resolve(config, input, true);
+      need(input.expectedKobo === quote.totalKobo, 'The order total changed. Review the new quote before placing the order.', 409);
+      takeStock(config, quote.stock, -1);
+      const orderData = { ...quote, stock:[...quote.stock], fulfillment:input.fulfillment, customer };
+      if (await rpc('place_order', {
+        expected_revision:config.revision, next_data:catalogueData(config), order_id:order,
+        idempotency_id:input.requestId, payload_hash:requestHash, order_data:orderData
+      })) return publicOrder({ id:order, status:'pending_confirmation', data:orderData });
+    }
+    need(false, 'The store is busy. Retry the same order.', 503);
+  }
+
+  async function setStatus(id, status) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const config = await read();
+      const row = await findOrder('id', id);
+      need(row, 'Order not found.', 404);
+      if (row.status === status) return publicOrder(row);
+      need(transitions[row.status]?.includes(status), 'This order status transition is invalid.', 409);
+      if (status === 'cancelled') takeStock(config, new Map(row.data.stock), 1);
+      if (await rpc('change_order_status', {
+        expected_revision:config.revision, next_data:status === 'cancelled' ? catalogueData(config) : null,
+        order_id:id, expected_status:row.status, next_status:status
+      })) return publicOrder({ ...row, status });
+    }
+    need(false, 'The store is busy. Try the status update again.', 503);
+  }
+
+  return async function handle(request) {
+    const json = (value, status = 200) => Response.json(value, { status, headers });
+    try {
+      const requestOrigin = request.headers.get('origin');
+      need(!requestOrigin || requestOrigin === origin, 'Cross-origin request denied.', 403);
+      if (request.method === 'OPTIONS') return new Response(null, { status:204, headers });
+
+      const [, path] = new URL(request.url).pathname.match(/\/ruono-commerce\/(.+)$/) ?? [];
+      const { method } = request;
+      if (path?.startsWith('admin/')) {
+        need(adminHash && timingSafeEqual(adminHash, digest(request.headers.get('authorization') ?? '')), 'Admin authentication required.', 401);
+      }
+      if (path === 'catalogue' && method === 'GET') return json({ ...publishCatalogue(await read()), checkoutEnabled });
+      if (path === 'quote' && method === 'POST') {
+        const input = await readJson(request);
+        const { stock, ...quote } = resolve(await read(), input, input.fulfillment != null);
+        return json(quote);
+      }
+      if (path === 'orders' && method === 'POST') {
+        need(checkoutEnabled, 'Online ordering is currently closed.', 503);
+        const client = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
+        return json(await placeOrder(await readJson(request), client), 201);
+      }
+      if (path === 'track' && method === 'POST') {
+        const { id } = await readJson(request, 1024);
+        need(typeof id === 'string' && orderId.test(id), 'Order not found.', 404);
+        const row = await findOrder('id', id);
+        need(row, 'Order not found.', 404);
+        return json(publicOrder(row));
+      }
+      if (path === 'admin/catalogue' && method === 'GET') return json(await read());
+      if (path === 'admin/catalogue' && method === 'PUT') {
+        const { revision, ...data } = await readJson(request, 4000000);
+        need(Number.isInteger(revision) && revision >= 0 && revision < 2147483647, 'Invalid catalogue revision.');
+        const next = validate(data);
+        need(await rpc('save_catalogue', { expected_revision:revision, next_data:next }), 'The catalogue changed. Reload before saving.', 409);
+        return json({ revision:revision + 1, ...next });
+      }
+      if (path === 'admin/orders' && method === 'GET') {
+        return json((await db('ruono_orders?order=created_at.desc&limit=100')).map(adminOrder));
+      }
+      const order = path?.match(/^admin\/orders\/([\w-]{24})$/);
+      if (order && method === 'PATCH') {
+        const { status } = await readJson(request, 1024);
+        return json(await setStatus(order[1], status));
+      }
+      return json({ error:'Endpoint not found.' }, 404);
+    } catch (error) {
+      if (!error.status) console.error(error.message);
+      return json({ error:error.status ? error.message : 'Store temporarily unavailable.' }, error.status ?? 500);
+    }
+  };
+}
+
+if (globalThis.Deno) {
+  const { env, serve } = Deno;
+  const adminToken = env.get('RUNO_ADMIN_TOKEN');
+  serve(commerceHandler({
+    db:restClient(env.get('SUPABASE_URL'), env.get('SUPABASE_SERVICE_ROLE_KEY')),
+    adminToken,
+    checkoutEnabled:env.get('RUNO_ORDERS_ENABLED') === 'true' && adminToken?.length >= 32
+  }));
+}
