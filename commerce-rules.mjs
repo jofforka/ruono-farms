@@ -76,7 +76,18 @@ export function validate(config) {
     need(hamper.components.every(row => row && skus.has(row.sku) && integer(row.quantity, 1, 999)), 'Invalid ready-made hamper component.');
   }
   for (const zone of config.delivery) cost(zone.priceKobo, 'delivery charge');
-  return Object.fromEntries(fields.map(field => [field, config[field]]));
+  const offers = config.festiveOffers;
+  if (offers !== undefined) {
+    need(Array.isArray(offers) && offers.length <= 300, 'Invalid festive offers.');
+    need(new Set(offers.map(o=>o?.id)).size===offers.length,'Duplicate offer IDs.');
+    for (const o of offers) {
+      need(o && key(o.id) && named(o.name) && named(o.collection), 'Invalid offer identity.');
+      cost(o.priceKobo,'offer price');
+      need(Array.isArray(o.contents) && o.contents.length>0 && o.contents.length<=60 && o.contents.every(v=>typeof v==='string' && v.trim() && v.length<=300),'Invalid offer contents.');
+      need(image(o.image) && typeof o.active==='boolean' && typeof o.freeAbujaDelivery==='boolean' && typeof o.bonus==='boolean','Invalid offer settings.');
+    }
+  }
+  return {...Object.fromEntries(fields.map(field => [field, config[field]])), ...(offers===undefined?{}:{festiveOffers:offers})};
 }
 
 export function resolve(config, input, shipping = false) {
@@ -166,6 +177,7 @@ export function takeStock(config, counts, direction) {
 
 export function publishCatalogue(config) {
   return {
+    ...(config.festiveOffers===undefined?{}:{festiveOffers:config.festiveOffers.filter(canShow)}),
     categories: config.categories,
     products: config.products.filter(canShow).map(p => ({
       id:p.id, name:p.name, category:p.category, image:p.image, description:p.description, featured:p.featured,
