@@ -1,5 +1,6 @@
 // Shared Ruono navigation
-const currentPage = location.pathname.split('/').pop() || 'index.html';
+const rawPage = location.pathname.split('/').pop() || 'index.html';
+const currentPage = ({'checkout.html':'cart.html','track-order.html':'account.html','farmers-market.html':'shop.html','dispatch.html':'account.html'})[rawPage] || rawPage;
 for (const nav of document.querySelectorAll('.runo-mobile-nav, .runo-desktop-nav')) {
  const mobile=nav.classList.contains('runo-mobile-nav');
  const links=[...nav.querySelectorAll('a')];
@@ -8,7 +9,7 @@ for (const nav of document.querySelectorAll('.runo-mobile-nav, .runo-desktop-nav
  if(!home||!shop||!cart||!account)continue;
  const label=(a,value)=>{const span=a.querySelector('span:not([data-runo-cart])');if(span)span.textContent=value;};
  label(home,'Home');label(shop,'Shop');label(account,'Account');
- const gift=document.createElement('a');gift.href='specials.html';gift.className='runo-nav-special';
+ const gift=find('specials.html') || document.createElement('a');gift.href='specials.html';gift.className='runo-nav-special';
  gift.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3zM12 8h4a3 3 0 1 0-3-3z"/></svg><span>Specials</span>';
  gift.setAttribute('aria-label','Ruono Specials');
  nav.replaceChildren(home,shop,gift,cart,...(!mobile&&orders?[orders]:[]),account);
