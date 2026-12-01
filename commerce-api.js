@@ -1,8 +1,12 @@
+const apiRoot = location.origin === 'https://jofforka.github.io'
+  ? 'https://vfdhiovzzuaaqnsaithj.supabase.co/functions/v1/ruono-commerce'
+  : '/api';
+
 export async function request(path, { method = 'GET', data, token } = {}) {
   const headers = { Accept: 'application/json' };
   if (data !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await fetch(`/api/${path}`, { method, headers, cache: 'no-store', body: data === undefined ? undefined : JSON.stringify(data) });
+  const response = await fetch(`${apiRoot}/${path}`, { method, headers, cache: 'no-store', body: data === undefined ? undefined : JSON.stringify(data) });
   if (!response.headers.get('Content-Type')?.includes('application/json')) {
     throw new Error('The Runo Farms ordering service is unavailable.');
   }

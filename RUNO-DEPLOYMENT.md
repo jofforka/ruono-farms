@@ -1,6 +1,14 @@
 # Runo Farms catalogue and hampers
 
-This batch extends the Frozt-inspired storefront. The standalone server uses Node.js 24 and a persistent SQLite database. The existing static preview remains available as a design preview. Use the server to review or release commerce features. The static preview does not accept orders.
+The GitHub Pages storefront uses the dedicated Ruono Farms Supabase project for commerce. The standalone Node.js 24 server with SQLite remains available for local development and same-origin deployments.
+
+## Supabase release
+
+Apply the SQL files in `supabase/migrations` in order. The second file seeds the verified catalogue and retains any existing admin edits. The Data API tables use row-level security without client policies, and only the server role can call the database routines. Deploy the Edge Function using the Supabase CLI against project `vfdhiovzzuaaqnsaithj`. The function checks its admin bearer credential itself and accepts browser calls from the GitHub Pages origin.
+
+Set a unique random `RUNO_ADMIN_TOKEN` of at least 32 characters in the Edge Functions secret manager. The service-role key is supplied by Supabase and is used only from the function. Verify catalogue access, admin authorization, order tracking privacy, stock and order workflows before opening checkout. Keep `RUNO_ORDERS_ENABLED` unset until the approved payment and fulfillment process, real inventory, and any offered hamper configurations are in place. Set it to `true` to accept orders. Unset it to close checkout while preserving catalogue, tracking and admin access.
+
+Apply schema and deploy the function before releasing the GitHub Pages changes. Test the live public catalogue and confirmed CORS origin after deployment. On checkout closure, already placed orders and their inventory reservations remain available to staff.
 
 ## Run and test
 
