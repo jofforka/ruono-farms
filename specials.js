@@ -1,6 +1,7 @@
 import { request, money, element } from './commerce-api.js';
 import { addHamperToCart } from './store.js';
 import { unitPriceKobo } from './variant-price.js';
+import { catalogueCategoryLabel } from './catalogue-navigation.js';
 
 const view = id => document.getElementById(id);
 const selected = new Map();
@@ -10,6 +11,7 @@ const packing = view('packaging');
 const choices = view('hamper-product');
 const status = view('hamper-status');
 const addHamper = view('add-hamper');
+const addProduct = view('add-component');
 const options = (select, rows, placeholder, label = row => row.name) => {
   const prior = select.value;
   select.replaceChildren(new Option(placeholder, ''), ...rows.map(row => new Option(label(row), row.id)));
@@ -20,8 +22,13 @@ let catalogue;
 try {
   catalogue = await request('catalogue');
 } catch (error) {
-  status.textContent = error.message;
-  ready.textContent = 'Hamper availability could not be loaded.';
+  ready.textContent = 'Ready-made hamper availability is unavailable right now.';
+  view('builder-availability').textContent = 'Contact Ruono Farms about a custom hamper.';
+  const contact = element('a', 'Ask about hampers on WhatsApp');
+  contact.href = 'https://wa.me/2348137216136?text=Hello%20Ruono%20Farms.%20I%20would%20like%20to%20ask%20about%20hampers.';
+  contact.className = 'runo-button runo-button-secondary';
+  view('builder-availability').after(contact);
+  view('collection').disabled = true;
 }
 if (catalogue) start(catalogue);
 
@@ -55,7 +62,11 @@ function start({ products, hampers, categories, baskets, packaging }) {
     const category = view('hamper-category').value;
     const available = [...variants.values()].filter(item => item.hamperUnits && item.stock > 0 && item.priceKobo !== null &&
       (!category || item.category === category) && `${item.product} ${item.name}`.toLowerCase().includes(keyword));
-    options(choices, available, 'Choose a product', row => `${row.product} / ${row.name} · ${money(row.priceKobo)}`);
+    options(choices, available, available.length ? 'Choose a product' : 'No products available', row => `${row.product} / ${row.name} · ${money(row.priceKobo)}`);
+    updateAddProduct();
+  }
+  function updateAddProduct() {
+    addProduct.disabled = !choices.value;
   }
   function renderComponents() {
     view('hamper-empty').hidden = selected.size > 0;
@@ -100,7 +111,7 @@ function start({ products, hampers, categories, baskets, packaging }) {
     ready.replaceChildren();
     const collection = view('collection').value.toLowerCase();
     const list = hampers.filter(item => !collection || item.collection === collection);
-    if (!list.length) ready.append(element('p', 'No ready-made hampers are available in this collection.'));
+    if (!list.length) ready.append(element('p', collection ? 'No hampers in this collection right now.' : 'No ready-made hampers are available right now.'));
     for (const hamper of list) {
       const card = element('article');
       card.className = 'commerce-panel';
@@ -121,8 +132,12 @@ function start({ products, hampers, categories, baskets, packaging }) {
       ready.append(card);
     }
   }
+  const canBuild = baskets.some(size => packaging.some(item => item.basketIds.includes(size.id)));
+  view('hamper-form').parentElement.hidden = !canBuild;
+  view('builder-availability').textContent = canBuild ? '' : 'Custom hamper baskets and packaging are currently unavailable.';
+  view('collection').disabled = !hampers.length;
   options(basket, baskets, 'Choose a basket', row => `${row.name} · ${money(row.priceKobo)}`);
-  options(view('hamper-category'), categories.filter(category => category.id !== 'runo-specials'), 'All categories');
+  options(view('hamper-category'), categories.filter(category => category.id !== 'runo-specials'), 'All categories', catalogueCategoryLabel);
   basket.onchange = () => {
     options(packing, packaging.filter(item => item.basketIds.includes(basket.value)), 'Choose packaging', row => `${row.name} · ${money(row.priceKobo)}`);
     estimate();
@@ -131,7 +146,8 @@ function start({ products, hampers, categories, baskets, packaging }) {
   view('hamper-category').onchange = renderChoices;
   view('hamper-search').oninput = renderChoices;
   view('collection').onchange = renderReady;
-  view('add-component').onclick = () => {
+  choices.onchange = updateAddProduct;
+  addProduct.onclick = () => {
     const item = variants.get(choices.value);
     if (!item) return;
     selected.set(item.id, Math.min(item.stock, 999, (selected.get(item.id) ?? 0) + 1));
