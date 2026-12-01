@@ -199,15 +199,29 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
     view('hamper-total').textContent = size && wrap ? money(productsTotal + size.priceKobo + wrap.priceKobo) : '—';
     const preview = view('hamper-preview');
     preview.replaceChildren();
+    const stage = element('div');
+    stage.className = 'hamper-stage';
+    const handle = element('div');
+    handle.className = 'hamper-stage-handle';
+    handle.setAttribute('aria-hidden','true');
+    const contents = element('div');
+    contents.className = 'hamper-stage-contents';
+    const base = element('div');
+    base.className = 'hamper-stage-base';
+    base.setAttribute('aria-hidden','true');
+    stage.append(handle,contents,base);
+    preview.append(stage);
     for (const [id, qty] of selected) {
       const item = variants.get(id);
       const tile = element('div');
       const photo = photoFor(item);
       if (photo) tile.append(photo);
       tile.append(element('span', qty + ' × ' + item.product + ' · ' + variantName(item)));
-      preview.append(tile);
+      tile.className='hamper-stage-tile';
+      contents.append(tile);
     }
-    if (!selected.size) preview.append(element('p', 'Your selected products will appear here.'));
+    if (!selected.size) contents.append(element('p', 'Your selected products will appear here.'));
+    preview.append(element('p', [...selected.values()].reduce((sum,qty)=>sum+qty,0) + ' product packs · Illustrative basket preview'));
     const target = Number(budget.value);
     const total = productsTotal + (size?.priceKobo ?? 0) + (wrap?.priceKobo ?? 0);
     view('hamper-budget-status').textContent = target > 0 && Number.isSafeInteger(Math.round(target * 100)) && size && wrap
@@ -396,7 +410,8 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   };
   clear.onclick=()=>{try{localStorage.removeItem(draftKey);draftStatus.textContent='Saved hamper deleted.';}catch{draftStatus.textContent='Unable to delete saved hamper.';}};
   draftPanel.append(save,resume,clear,draftStatus);
-  form.after(draftPanel);
+  draftPanel.className='hamper-draft-panel';
+  form.append(draftPanel);
   form.parentElement.hidden = false;
   render();
 }
