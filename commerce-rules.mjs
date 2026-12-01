@@ -51,6 +51,7 @@ export function validate(config) {
       }
       need(variant.stock === null || integer(variant.stock), 'Set variant stock to an integer or null.');
       need(variant.hamperUnits == null || integer(variant.hamperUnits, 1, 10000), 'Invalid capacity units per variant.');
+      need(variant.packingWeightGrams == null || integer(variant.packingWeightGrams, 1, 1000000), 'Enter verified packing weight in whole grams.');
       need(!variant.storageClass || key(variant.storageClass), 'Invalid storage class.');
     }
   }
@@ -59,6 +60,7 @@ export function validate(config) {
   for (const basket of baskets.values()) {
     cost(basket.priceKobo, 'basket price');
     need(integer(basket.capacity, 1, 10000), 'A basket needs a positive capacity.');
+    need(basket.maxWeightGrams == null || integer(basket.maxWeightGrams, 1, 1000000), 'Enter maximum basket weight in whole grams.');
     need(Array.isArray(basket.storageClasses) && basket.storageClasses.length && basket.storageClasses.every(key), 'Choose the storage classes the basket supports.');
     need(basket.allowMixed === undefined || typeof basket.allowMixed === 'boolean', 'Mixed storage must be true or false.');
   }
@@ -123,13 +125,19 @@ export function resolve(config, input, shipping = false) {
     const components = addComponents(line.components, quantity);
     const classes = new Set();
     let used = 0;
+    let weight = 0;
     for (const component of components) {
       const sku = skus.get(component.sku);
       need(sku.hamperUnits && basket.storageClasses.includes(sku.storageClass), `${component.product} is incompatible with this basket.`, 409);
       classes.add(sku.storageClass);
       used += sku.hamperUnits * component.quantity;
+      if (basket.maxWeightGrams != null) {
+        need(integer(sku.packingWeightGrams,1,1000000), 'A selected product has no verified packing weight.',409);
+        weight += sku.packingWeightGrams * component.quantity;
+      }
     }
     need(used <= basket.capacity && (classes.size < 2 || basket.allowMixed), 'The selected products exceed the basket capacity or cannot be packed together.', 409);
+    need(basket.maxWeightGrams == null || weight <= basket.maxWeightGrams, 'The selected products exceed the basket weight limit.',409);
     const unitPriceKobo = basket.priceKobo + packaging.priceKobo + components.reduce((sum, row) => sum + row.unitPriceKobo * row.quantity, 0);
     return { kind, quantity, name: 'Custom hamper', basket: basket.name, packaging: packaging.name, unitPriceKobo, components, gift: gift(line.gift) };
   });
@@ -164,7 +172,7 @@ export function publishCatalogue(config) {
       variants:p.variants.filter(canShow).map(v => ({
         id:v.id, name:v.name, packSize:v.packSize, priceKobo:v.priceKobo, priceNote:v.priceNote, stock:v.stock,
         tierStart:v.tierStart, tierPriceKobo:v.tierPriceKobo, tierLabel:v.tierLabel,
-        hamperUnits:v.hamperUnits, storageClass:v.storageClass
+        hamperUnits:v.hamperUnits, packingWeightGrams:v.packingWeightGrams, storageClass:v.storageClass
       }))
     })).filter(p => p.variants.length),
     baskets: config.baskets.filter(canShow),
