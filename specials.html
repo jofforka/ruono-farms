@@ -13,7 +13,7 @@
 
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://vfdhiovzzuaaqnsaithj.supabase.co; form-action 'none'; base-uri 'self'; object-src 'none'"><link rel="stylesheet" href="runo-layout.css?v=storefront-2">
-<link rel="stylesheet" href="commerce.css?v=hampers-1"></head><body><a class="runo-skip" href="#main-content">Skip to content</a>
+<link rel="stylesheet" href="commerce.css?v=hampers-2"></head><body><a class="runo-skip" href="#main-content">Skip to content</a>
 <header class="runo-header">
   <div class="runo-shell runo-header-inner">
     <a class="runo-brand" href="index.html"><img src="ruono-official-logo.jpg" width="1280" height="705" alt="Ruono Farms"></a>
@@ -68,7 +68,7 @@
         <label>Personalised gift message<textarea id="gift-message" maxlength="320" rows="2"></textarea></label>
       </form>
       <aside class="commerce-panel commerce-total">
-        <h3>Your hamper</h3>
+        <h3>Your hamper</h3><div id="hamper-preview" class="hamper-preview" aria-label="Selected product preview"></div><label>Shopping budget (₦, optional)<input id="hamper-budget" type="number" min="0" step="1" inputmode="numeric" placeholder="Enter your budget"></label><p id="hamper-budget-status" role="status"></p><small>Budget excludes delivery.</small>
         <label for="capacity">Basket capacity</label><progress id="capacity" max="1" value="0"></progress>
         <p id="capacity-label">Choose a basket to begin.</p>
         <dl class="hamper-totals">

@@ -95,7 +95,7 @@ function renderReady(hampers, variants) {
 
 function start({ products, hampers, categories, baskets, packaging: wraps }) {
   const variants = new Map(products.filter(product => product.active !== false).flatMap(product =>
-    product.variants.map(variant => [variant.id, { ...variant, product:product.name, category:product.category }])
+    product.variants.map(variant => [variant.id, { ...variant, product:product.name, category:product.category, image:product.image }])
   ));
   collection.disabled = !hampers.length;
   collection.onchange = () => renderReady(hampers, variants);
@@ -126,6 +126,18 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
     return Math.min(item.stock, 999, Math.floor(space / item.hamperUnits));
   }
 
+  const budget = view('hamper-budget');
+  budget.oninput = () => { updateSummary(); };
+  function photoFor(item) {
+    const photo = element('img');
+    photo.className = 'hamper-thumb';
+    photo.alt = '';
+    photo.loading = 'lazy';
+    if (!item.image) return null;
+    photo.src = item.image;
+    photo.addEventListener('error', () => photo.remove(), { once:true });
+    return photo;
+  }
   function updateSummary() {
     const size = currentSize();
     const wrap = currentWrap();
@@ -138,6 +150,22 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
     view('hamper-basket-total').textContent = size ? money(size.priceKobo) : '—';
     view('hamper-wrap-total').textContent = wrap ? money(wrap.priceKobo) : '—';
     view('hamper-total').textContent = size && wrap ? money(productsTotal + size.priceKobo + wrap.priceKobo) : '—';
+    const preview = view('hamper-preview');
+    preview.replaceChildren();
+    for (const [id, qty] of selected) {
+      const item = variants.get(id);
+      const tile = element('div');
+      const photo = photoFor(item);
+      if (photo) tile.append(photo);
+      tile.append(element('span', qty + ' × ' + item.product + ' · ' + variantName(item)));
+      preview.append(tile);
+    }
+    if (!selected.size) preview.append(element('p', 'Your selected products will appear here.'));
+    const target = Number(budget.value);
+    const total = productsTotal + (size?.priceKobo ?? 0) + (wrap?.priceKobo ?? 0);
+    view('hamper-budget-status').textContent = target > 0 && Number.isSafeInteger(Math.round(target * 100)) && size && wrap
+      ? (total <= target * 100 ? money(Math.round(target * 100) - total) + ' remaining in your budget' : money(total - Math.round(target * 100)) + ' above your budget')
+      : '';
     addHamper.disabled = pending || !size || !wrap || selected.size === 0;
   }
 
@@ -165,7 +193,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
       add.disabled = pending || !room;
       if (!room) add.textContent = 'Can’t add more';
       add.onclick = () => {
-        if (quantityLimit(item) <= (selected.get(item.id) ?? 0)) return;
+        if (pending || (selected.size >= 100 && !selected.has(item.id)) || quantityLimit(item) <= (selected.get(item.id) ?? 0)) return;
         selected.set(item.id, (selected.get(item.id) ?? 0) + 1);
         if (selected.size === 100) status.textContent = 'A hamper can contain up to 100 different products.';
         else status.textContent = `${item.product} added to your basket.`;
@@ -175,7 +203,10 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
         else view('hamper-selection').focus();
       };
       if (selected.size >= 100 && !selected.has(item.id)) add.disabled = true;
+      const photo = photoFor(item);
+      if (photo) row.append(photo);
       row.append(name, element('p', variantName(item)), element('strong', money(item.priceKobo)));
+      if (selected.has(item.id)) row.append(element('small', selected.get(item.id) + ' in your basket'));
       if (item.tierStart) row.append(element('small', `${item.tierStart}+ · ${money(item.tierPriceKobo)} each`));
       row.append(add);
       host.append(row);
