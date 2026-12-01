@@ -3,6 +3,11 @@ const searchInput = searchForm.elements.q;
 searchInput.value = new URLSearchParams(location.search).get('q') || '';
 searchForm.addEventListener('submit', event => {
   event.preventDefault();
+  if (document.getElementById('productGrid')) {
+    searchInput.dispatchEvent(new Event('input'));
+    document.getElementById('catalogueTitle')?.focus();
+    return;
+  }
   const destination = new URL(searchForm.action);
   const query = searchInput.value.trim();
   if (query) destination.searchParams.set('q', query);

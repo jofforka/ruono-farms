@@ -14,7 +14,7 @@
 
 
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://vfdhiovzzuaaqnsaithj.supabase.co; form-action 'none'; base-uri 'self'; object-src 'none'"><link rel="stylesheet" href="runo-layout.css">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://vfdhiovzzuaaqnsaithj.supabase.co; form-action 'none'; base-uri 'self'; object-src 'none'"><link rel="stylesheet" href="runo-layout.css?v=storefront-2">
 </head>
 <body>
 <a class="runo-skip" href="#main-content">Skip to content</a>
@@ -22,7 +22,7 @@
   <div class="runo-shell runo-header-inner">
     <a class="runo-brand" href="index.html"><img src="ruono-official-logo.jpg" width="1280" height="705" alt="Ruono Farms"></a>
     <form class="runo-search" action="shop.html" method="get" role="search">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" name="q" placeholder="Search chicken, fish, cow shares…" aria-label="Search Ruono Farms">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" name="q" placeholder="Search products" aria-label="Search Ruono Farms">
     </form>
     <nav class="runo-desktop-nav" aria-label="Main navigation"><a href="index.html" aria-current="page"><span>Shop</span></a><a href="shop.html"><span>Browse</span></a><a href="cart.html"><span>Cart</span><span class="runo-count" data-runo-cart>0</span></a><a href="track-order.html"><span>Orders</span></a><a href="account.html"><span>Sign in</span></a></nav>
   </div>
@@ -31,19 +31,23 @@
   <section class="runo-hero" aria-labelledby="runo-hero-title">
     <div class="runo-hero-copy">
       <p class="runo-location"><span aria-hidden="true">●</span> Lugbe, Abuja</p>
-      <h1 id="runo-hero-title">Good food starts<br>with a better cut.</h1>
-      <p>Shop fresh meat, poultry, fish and pantry staples. Choose everyday portions, custom cuts and shares for bigger orders.</p>
-      <div class="runo-actions"><a class="runo-button" href="shop.html?category=protein">Shop meat</a><a class="runo-button runo-button-secondary" href="shop.html">Browse all products</a></div>
+      <h1 id="runo-hero-title">Meat, seafood &amp; Nigerian pantry staples</h1>
+      <p>Shop everyday portions, custom cuts and larger packs.</p>
+      <div class="runo-actions"><a class="runo-button" href="shop.html?category=protein">Shop meat &amp; poultry</a><a class="runo-button runo-button-secondary" href="shop.html">Browse catalogue</a></div>
     </div>
-    <div class="runo-hero-image"><img src="fresh-cow-meat-90-deboned-agemawo.webp" alt="Fresh cuts of beef" fetchpriority="high"></div>
+    <div class="runo-hero-image"><img src="cow-slots.webp" alt="Ruono Farms beef cuts" fetchpriority="high"></div>
   </section>
+  <nav class="runo-routes" aria-label="Ways to shop">
+    <a class="runo-route" data-route="everyday" href="shop.html"><span class="runo-route-icon" aria-hidden="true">🛒</span><span><strong>Everyday Shopping</strong><small>Meat, seafood and pantry staples</small></span><span class="runo-route-arrow" aria-hidden="true">›</span></a>
+    <a class="runo-route" data-route="bulk" href="shop.html?source=wholesale"><span class="runo-route-icon" aria-hidden="true">📦</span><span><strong>Bulk Orders &amp; Shares</strong><small>Cartons, large packs and meat shares</small></span><span class="runo-route-arrow" aria-hidden="true">›</span></a>
+    <a class="runo-route" data-route="specials" href="specials.html"><span class="runo-route-icon" aria-hidden="true">🎁</span><span><strong>Ruono Specials</strong><small>Ready-made and build-your-own hampers</small></span><span class="runo-route-arrow" aria-hidden="true">›</span></a>
+  </nav>
   <section class="runo-home-section" aria-labelledby="collection-title">
     <div class="runo-section-head"><h2 id="collection-title">Shop by category</h2><a href="shop.html">View all</a></div>
     <div class="runo-collections">
-      <a class="runo-collection" href="shop.html?category=protein"><img src="cow-slots.webp" alt="" width="84" height="84" loading="lazy"><span>RUONO PROTEIN</span></a>
-      <a class="runo-collection" href="shop.html?category=pantry"><img src="white-iron-beans-grade-1.webp" alt="" width="84" height="84" loading="lazy"><span>RUONO PANTRY</span></a>
-      <a class="runo-collection" href="shop.html?category=seafood"><img src="dried-catfish.webp" alt="" width="84" height="84" loading="lazy"><span>RUONO SEAFOOD</span></a>
-      <a class="runo-collection" href="specials.html"><span>Runo Specials</span><strong>Shop hampers</strong></a>
+      <a class="runo-collection" href="shop.html?category=protein"><img src="cow-slots.webp" alt="" width="84" height="84" loading="lazy"><span>Meat, Poultry &amp; Fish</span></a>
+      <a class="runo-collection" href="shop.html?category=pantry"><img src="white-iron-beans-grade-1.webp" alt="" width="84" height="84" loading="lazy"><span>Pantry Staples</span></a>
+      <a class="runo-collection" href="shop.html?category=seafood"><img src="dried-catfish.webp" alt="" width="84" height="84" loading="lazy"><span>Seafood</span></a>
     </div>
   </section>
   <section class="runo-home-section" aria-labelledby="popular-title">

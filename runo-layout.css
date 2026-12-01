@@ -93,3 +93,85 @@ body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--cream);
 }
 
 .productGrid .runo-stock-status { display: block !important; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* Shared navigation between the three ways to shop. */
+.runo-routes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 20px;
+}
+.runo-route {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 84px;
+  padding: 12px 15px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--green2);
+  text-decoration: none;
+}
+.runo-route:hover, .runo-route[aria-current="page"] {
+  border-color: var(--green);
+  background: var(--soft);
+}
+.runo-route strong, .runo-route small { display: block; }
+.runo-route small { margin-top: 3px; color: var(--muted); font-size: .82rem; line-height: 1.35; }
+.runo-route-icon, .runo-category-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--soft);
+  border-radius: 12px;
+  font-size: 1.25rem;
+}
+.runo-route[aria-current="page"] .runo-route-icon { background: white; }
+.runo-route-arrow { font-size: 1.4rem; line-height: 1; color: var(--green); }
+.runo-search input::placeholder { color: var(--muted); opacity: 1; }
+.runo-browse .shopSection .runo-catalogue-tools {
+  display: grid;
+  grid-template-columns: 1fr minmax(230px, 32%);
+  align-items: center;
+  gap: 12px 24px;
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.runo-catalogue-tools h2 { color: var(--green2); margin: 0; font-size: clamp(1.15rem, 3vw, 1.65rem); }
+.runo-catalogue-tools p { margin: 5px 0 0; color: var(--muted); }
+.runo-category-picker { display: grid; gap: 5px; font-size: .85rem; font-weight: 700; color: var(--green2); }
+.runo-category-picker select { width: 100%; min-height: 44px; padding: 8px; color: var(--dark); background: var(--cream); border: 1px solid var(--border); border-radius: 9px; font: inherit; font-size: 1rem; }
+.runo-browse .catalogueCategoryHeader h3 { margin: 0; color: var(--green); font-size: clamp(1rem, 3vw, 1.2rem); }
+.runo-browse .catalogueCategoryHeader small { flex: none; }
+.runo-browse .catalogueSearchStatus { margin: 12px 0 0; }
+.runo-specials-actions { margin-block: 18px; }
+.runo-shell :is(h1, h2)[id], #main-content { scroll-margin-top: 90px; }
+.runo-home .runo-collection { min-height: 80px; }
+.runo-home .runo-collection img { width: 48px; height: 48px; }
+.runo-home .runo-collection:hover { background: var(--soft); }
+.commerce-builder[hidden] { display: none; }
+@media (max-width: 740px) {
+  .runo-routes { grid-template-columns: 1fr; gap: 8px; margin-block: 14px; }
+  .runo-route { min-height: 64px; padding: 9px 12px; }
+  .runo-browse .shopSection .runo-catalogue-tools { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .runo-home .runo-hero-copy { padding: 22px 17px; }
+  .runo-home .runo-hero-image { min-height: 110px; max-height: 180px; aspect-ratio: 2.4 / 1; }
+  .runo-home .runo-hero-image img { object-position: center 45%; }
+  .runo-home .runo-collections { gap: 8px; }
+  .runo-home .runo-collection { padding: 8px 5px; font-size: .78rem; }
+}
+
+.runo-product-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--soft);
+  font-size: 2rem;
+}
+.productImage [hidden] { display: none !important; }
