@@ -47,3 +47,14 @@
   .commerce-builder { grid-template-columns: minmax(0, 1fr); }
   .commerce-component { grid-template-columns: minmax(0, 1fr) 55px auto; gap: 6px; }
 }
+
+/* Hamper experience v2 */
+.hamper-product .hamper-thumb { width:100%; aspect-ratio: 4/3; object-fit:cover; border-radius:9px; }
+.hamper-preview { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:12px; border:1px solid var(--border); border-radius:16px; background:var(--soft); }
+.hamper-preview > div { min-width:0; display:grid; gap:5px; padding:8px; border-radius:8px; background:white; font-size:.85rem; overflow-wrap:anywhere; }
+.hamper-preview > p { grid-column:1/-1; margin:0; }
+.hamper-preview .hamper-thumb { width:100%; height:64px; object-fit:contain; }
+.hamper-preview { max-height:240px; overflow:auto; }
+#hamper-budget-status { font-weight:650; overflow-wrap:anywhere; }
+@media(min-width:721px) { .commerce-builder > .commerce-total { position:sticky; top:16px; max-height:calc(100dvh - 32px); overflow:auto; } }
+@media(max-width:720px) { .hamper-products { max-height:360px; } .hamper-product button { min-height:44px; } }
