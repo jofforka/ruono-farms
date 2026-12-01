@@ -2,6 +2,8 @@ import { sourceCatalogue } from "./runo-catalogue.js";
 import { request } from "./commerce-api.js";
 import { unitPriceKobo } from "./variant-price.js";
 
+import { catalogueCategoryIcon, catalogueCategoryLabel, isBulkVariant } from "./catalogue-navigation.js";
+
 const CART_STORAGE_KEY = "runoFarmsCart";
 const WISHLIST_STORAGE_KEY = "runoFarmsWishlist";
 const RECENT_STORAGE_KEY = "runoFarmsRecentlyViewed";
@@ -37,7 +39,6 @@ function productSource(product){
   if(explicit==="wholesale")return "wholesale";
   return "fresh";
 }
-function sourceLabel(source){return source==="wholesale"?"Wholesale Products":"Fresh Products"}
 function formatNaira(amount){return new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(amount||0)}
 function normalizeImageUrl(url){if(!url)return"ruono-official-logo.jpg";const clean=String(url).trim();const file=clean.match(/drive\.google\.com\/file\/d\/([^/]+)/);if(file?.[1])return`https://drive.google.com/thumbnail?id=${file[1]}&sz=w1000`;const id=clean.match(/[?&]id=([^&]+)/);if(clean.includes("drive.google.com")&&id?.[1])return`https://drive.google.com/thumbnail?id=${id[1]}&sz=w1000`;if(clean.startsWith("assets/ruono-products/")){const separator=clean.includes("?")?"&":"?";return clean.includes(`v=${RUONO_ASSET_VERSION}`)?clean:`${clean}${separator}v=${RUONO_ASSET_VERSION}`}return clean}
 function toast(msg){const el=document.getElementById("cartToast");if(!el)return;el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1600)}
@@ -47,7 +48,7 @@ function initHeroSlider(){const slides=[...document.querySelectorAll(".heroSlide
 async function loadProducts(){
   if (!productGrid && !featuredGrid) return;
   const live = await request('catalogue').catch(() => sourceCatalogue);
-  managedCategories = live.categories.filter(category => category.id !== 'runo-specials');
+  managedCategories = live.categories.filter(category => category.id !== 'runo-specials' && live.products.some(product => product.category === category.id));
   products = live.products.map(product => ({
     ...product, imageUrl: product.image, isFeatured: product.featured === true, hasVariants: true, variantLabel: 'Option',
     variants: product.variants.map(variant => ({
@@ -67,56 +68,69 @@ window.loadMoreProducts = loadProducts;
 function renderHomeCategories() {
   const list = document.querySelector('.runo-collections');
   if (!list) return;
-  const specials = list.querySelector('a[href="specials.html"]');
   const tiles = managedCategories.map(category => {
     const link = document.createElement('a');
-    const image = document.createElement('img');
     const name = document.createElement('span');
+    const photo = products.find(product => product.category === category.id && product.imageUrl)?.imageUrl;
+    const visual = document.createElement(photo ? 'img' : 'span');
+    if (photo) {
+      Object.assign(visual, { src:photo, alt:'', width:64, height:64, loading:'lazy' });
+      visual.addEventListener('error', () => {
+        const icon = document.createElement('span');
+        icon.className = 'runo-category-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = catalogueCategoryIcon(category.id);
+        visual.replaceWith(icon);
+      }, { once:true });
+    } else {
+      visual.className = 'runo-category-icon';
+      visual.setAttribute('aria-hidden', 'true');
+      visual.textContent = catalogueCategoryIcon(category.id);
+    }
     link.href = 'shop.html?category=' + encodeURIComponent(category.id);
     link.className = 'runo-collection';
-    image.src = products.find(product => product.category === category.id && product.imageUrl)?.imageUrl || 'ruono-official-logo.jpg';
-    image.alt = '';
-    image.width = image.height = 84;
-    image.loading = 'lazy';
-    name.textContent = category.name;
-    link.append(image, name);
+    name.textContent = catalogueCategoryLabel(category);
+    link.append(visual, name);
     return link;
   });
   list.replaceChildren(...tiles);
-  if (specials) list.append(specials);
 }
 
-function applyUrlCategory(){
-  const params=new URLSearchParams(location.search),cat=params.get("category"),source=params.get("source");
-  if(source==="fresh"||source==="wholesale")currentSource=source;
-  if(cat)currentCategory=cat;
-  if(searchInput && params.has("q")) searchInput.value=params.get("q");
+function applyUrlCategory() {
+  const params = new URLSearchParams(location.search);
+  currentSource = params.get('source') === 'wholesale' ? 'wholesale' : 'fresh';
+  currentCategory = params.get('category')?.toLowerCase() || 'all';
+  if (searchInput && params.has('q')) searchInput.value = params.get('q');
 }
-function updateSourceUi(){
-  document.querySelectorAll(".catalogueSourceBtn").forEach(btn=>{
-    const active=btn.dataset.source===currentSource;
-    btn.classList.toggle("active",active);
-    btn.setAttribute("aria-selected",String(active));
-  });
-  if(catalogueTitle)catalogueTitle.textContent=sourceLabel(currentSource);
-  if(catalogueIntro)catalogueIntro.textContent=currentSource==="wholesale"
-    ?"Browse Ruono Farms products with bulk sizes, cartons, and meat shares."
-    :"Browse Ruono Farms-managed products and fresh essentials.";
+function updateSourceUi() {
+  if (!catalogueTitle) return;
+  const bulk = currentSource === 'wholesale';
+  document.querySelector('[data-route="everyday"]').toggleAttribute('aria-current', !bulk);
+  document.querySelector('[data-route="bulk"]').toggleAttribute('aria-current', bulk);
+  document.querySelector(bulk ? '[data-route="bulk"]' : '[data-route="everyday"]').setAttribute('aria-current', 'page');
+  catalogueTitle.textContent = bulk ? 'Bulk Orders & Shares' : 'Everyday Shopping';
+  catalogueIntro.textContent = bulk
+    ? 'Find meat shares, cartons, larger packs and volume-priced offers.'
+    : 'Browse meat, seafood, snacks and Nigerian pantry staples by category.';
 }
-function bulkProduct(p) {
-  return p.variants.some(v => v.tierStart || /wholesal|bulk/i.test(v.priceNote || "") || /quarter|half|carton|bag|slot/i.test(v.name));
-}
-function renderCategoryFilters(){
-  if(!categoryFilters)return;
-  const list=products.filter(p=>currentSource==="fresh"||bulkProduct(p));
-  const categories=(currentSource==="fresh" ? managedCategories.map(category=>category.id) : [...new Set(list.map(p=>String(p.category||"other").toLowerCase()).filter(Boolean))])
-    .sort((a,b)=>categoryRank(a)-categoryRank(b)||categoryLabel(a).localeCompare(categoryLabel(b)));
-  if(currentCategory!=="all"&&!categories.includes(String(currentCategory).toLowerCase()))currentCategory="all";
-  categoryFilters.innerHTML=[{key:"all",label:"All"},...categories.map(key=>({key,label:categoryLabel(key)}))]
-    .map(item=>`<button class="filter ${currentCategory===item.key?"active":""}" data-category="${item.key}" type="button">${escape(item.label)}</button>`).join("") + '<a class="filter" href="specials.html">Runo Specials</a>';
+function renderCategoryFilters() {
+  if (!categoryFilters) return;
+  const options = managedCategories.filter(category =>
+    currentSource === 'fresh' || products.some(product =>
+      product.category === category.id && availableVariants(product).length
+    )
+  );
+  if (currentCategory !== 'all' && !options.some(category => category.id === currentCategory)) currentCategory = 'all';
+  categoryFilters.replaceChildren(new Option('All categories', 'all'), ...options.map(category =>
+    new Option(catalogueCategoryLabel(category), category.id)
+  ));
+  categoryFilters.value = currentCategory;
 }
 function getSelectedQuantity(id){return selectedQuantities[id]||1}
-function availableVariants(product){return (product?.variants||[]).filter(v=>v.isActive!==false)}
+function availableVariants(product) {
+  return (product?.variants ?? []).filter(variant => variant.isActive !== false && variant.active !== false &&
+    (currentSource !== 'wholesale' || isBulkVariant(variant)));
+}
 function getSelectedVariant(product){if(!product?.hasVariants)return null;const variants=availableVariants(product),vid=selectedVariants[product.id]||variants[0]?.id;return variants.find(v=>String(v.id)===String(vid))||variants[0]||null}
 window.selectVariant=(id,vid)=>{selectedVariants[id]=vid;renderProducts();renderFeatured();if(String(activeModalProductId)===String(id)){activeModalImageIndex=0;refreshProductModal()}};
 window.increaseProductQty=id=>{const p=products.find(x=>String(x.id)===String(id));if(!p)return;const v=getSelectedVariant(p),stock=v?Number(v.stock||0):Number(p.stock||0),q=getSelectedQuantity(id);if(q>=99||(stock&&q>=stock)){alert("The preview supports up to 99 units per line.");return}selectedQuantities[id]=q+1;renderProducts();renderFeatured();if(String(activeModalProductId)===String(id))refreshProductModal()};
@@ -143,9 +157,9 @@ function variantStatus(variant) {
 function enquireUrl(product, variant) {
   return 'https://wa.me/2348137216136?text=' + encodeURIComponent(`Hello Ruono Farms. Please confirm ${product.name} — ${variant.name}.`);
 }
-function productCard(p){const v=getSelectedVariant(p),q=getSelectedQuantity(p.id),price=variantPrice(v,q),stock=v?Number(v.stock||0):Number(p.stock||0),img=normalizeImageUrl(v?.imageUrl||p.imageUrl||p.image),tag=p.variantLabel?`${p.variantLabel}s`:p.hasVariants?"Options":p.category,wished=wishlist.includes(p.id),stockClass=stock<=Number(p.lowStockThreshold||5)?"stockText low":"stockText",source=productSource(p);const variantHtml=p.hasVariants&&availableVariants(p).length?`<div class="variantBox"><label for="variant-${p.id}">${p.variantLabel||"Size"}</label><select id="variant-${p.id}" aria-label="Choose ${p.variantLabel||"size"} for ${escape(p.name)}" onchange="selectVariant('${p.id}',this.value)">${availableVariants(p).map(x=>`<option value="${x.id}" ${v?.id===x.id?"selected":""}>${escape(optionLabel(x))}</option>`).join("")}</select></div>`:"";return `<div class="card"><button class="productImage productImageButton" type="button" onclick="openProductModal('${p.id}')"><img src="${escape(img)}" alt="${escape(p.name)}" onerror="this.src='ruono-official-logo.jpg'"><span class="imageHint">View</span></button><div class="cardBody"><div class="productBadges">${source==="wholesale"?'<span class="productBadge wholesaleBadge">Wholesale</span>':''}${(p.isFeatured||p.featured)?'<span class="productBadge">Featured</span>':''}${stock<=Number(p.lowStockThreshold||5)&&stock>0?'<span class="productBadge">Low</span>':''}</div><div class="productMeta"><h3>${escape(p.name)}</h3><span class="categoryTag">${escape(tag)}</span></div>${variantHtml}${!p.hasVariants&&p.packSize?`<p class="productPackSize">Size: ${escape(p.packSize)}</p>`:""}<p class="price">${priceLabel(v,q)}</p><p class="${stockClass} runo-stock-status">${escape(variantStatus(v))}</p><div class="quantityRow"><button class="qtyBtn" onclick="decreaseProductQty('${p.id}')" type="button">−</button><div class="qtyDisplay">${q}</div><button class="qtyBtn" onclick="increaseProductQty('${p.id}')" type="button">+</button></div><div class="productActionRow"><button class="wishlistBtn ${wished?'active':''}" onclick="toggleWishlist('${p.id}')" type="button">♥</button>${stock>0 && price!==null ? `<button class="btn addBtn" onclick="addToCart('${p.id}')" type="button">Add to cart</button>` : `<a class="btn addBtn" href="${escape(enquireUrl(p,v))}">Enquire</a>`}</div></div></div>`}
+function productCard(p){const v=getSelectedVariant(p),q=getSelectedQuantity(p.id),price=variantPrice(v,q),stock=v?Number(v.stock||0):Number(p.stock||0),photo=v?.imageUrl||p.imageUrl||p.image,tag=categoryLabel(p.category),wished=wishlist.includes(p.id),stockClass=stock<=Number(p.lowStockThreshold||5)?"stockText low":"stockText",isBulk=currentSource==='wholesale';const variantHtml=p.hasVariants&&availableVariants(p).length?`<div class="variantBox"><label for="variant-${p.id}">${p.variantLabel||"Size"}</label><select id="variant-${p.id}" aria-label="Choose ${p.variantLabel||"size"} for ${escape(p.name)}" onchange="selectVariant('${p.id}',this.value)">${availableVariants(p).map(x=>`<option value="${x.id}" ${v?.id===x.id?"selected":""}>${escape(optionLabel(x))}</option>`).join("")}</select></div>`:"";return `<div class="card"><button class="productImage productImageButton" type="button" onclick="openProductModal('${p.id}')" aria-label="View ${escape(p.name)}">${photo ? `<img src="${escape(normalizeImageUrl(photo))}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : ""}<span class="runo-product-placeholder" aria-hidden="true" ${photo ? "hidden" : ""}>${catalogueCategoryIcon(p.category)}</span><span class="imageHint">View</span></button><div class="cardBody"><div class="productBadges">${isBulk?'<span class="productBadge wholesaleBadge">Bulk offer</span>':''}${(p.isFeatured||p.featured)?'<span class="productBadge">Featured</span>':''}${stock<=Number(p.lowStockThreshold||5)&&stock>0?'<span class="productBadge">Low</span>':''}</div><div class="productMeta"><h3>${escape(p.name)}</h3><span class="categoryTag">${escape(tag)}</span></div>${variantHtml}${!p.hasVariants&&p.packSize?`<p class="productPackSize">Size: ${escape(p.packSize)}</p>`:""}<p class="price">${priceLabel(v,q)}</p><p class="${stockClass} runo-stock-status">${escape(variantStatus(v))}</p><div class="quantityRow"><button class="qtyBtn" onclick="decreaseProductQty('${p.id}')" type="button">−</button><div class="qtyDisplay">${q}</div><button class="qtyBtn" onclick="increaseProductQty('${p.id}')" type="button">+</button></div><div class="productActionRow"><button class="wishlistBtn ${wished?'active':''}" onclick="toggleWishlist('${p.id}')" type="button">♥</button>${stock>0 && price!==null ? `<button class="btn addBtn" onclick="addToCart('${p.id}')" type="button">Add to cart</button>` : `<a class="btn addBtn" href="${escape(enquireUrl(p,v))}">Enquire</a>`}</div></div></div>`}
 function categoryRank(category){const i=managedCategories.findIndex(row=>row.id===category);return i<0?managedCategories.length:i}
-function categoryLabel(category){const key=String(category||"").toLowerCase();return managedCategories?.find(category=>category.id===key)?.name || String(category||"Other").replace(/[-_]+/g," ").replace(/\b\w/g,m=>m.toUpperCase())}
+function categoryLabel(category){const key=String(category||"").toLowerCase();const match=managedCategories.find(category=>category.id===key);return match ? catalogueCategoryLabel(match) : String(category||"Other").replace(/[-_]+/g," ").replace(/\b\w/g,m=>m.toUpperCase())}
 function productSearchText(p){
   const variants=availableVariants(p).map(v=>`${v.name||""} ${v.sku||""}`).join(" ");
   return normalizeSearch([
@@ -156,7 +170,7 @@ function productSearchText(p){
 function getFiltered(){
   const term=normalizeSearch(searchInput?.value||"");
   return products.filter(p=>{
-    const sourceOk=Boolean(term)||currentSource==="fresh"||bulkProduct(p);
+    const sourceOk=availableVariants(p).length>0;
     const categoryOk=currentCategory==="all"||String(p.category||"").toLowerCase()===String(currentCategory).toLowerCase();
     return sourceOk&&categoryOk&&(!term||productSearchText(p).includes(term));
   }).sort((a,b)=>categoryRank(a.category)-categoryRank(b.category)||categoryLabel(a.category).localeCompare(categoryLabel(b.category))||String(a.name||"").localeCompare(String(b.name||"")));
@@ -166,17 +180,19 @@ function groupedProductHtml(list){
   list.forEach(p=>{const key=String(p.category||"other").toLowerCase();if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)});
   return [...groups.entries()]
     .sort((a,b)=>categoryRank(a[0])-categoryRank(b[0])||categoryLabel(a[0]).localeCompare(categoryLabel(b[0])))
-    .map(([category,items])=>`<div class="catalogueCategoryHeader"><span>${escape(categoryLabel(category))}</span><small>${items.length} product${items.length===1?"":"s"}</small></div>${items.map(productCard).join("")}`)
+    .map(([category,items])=>`<div class="catalogueCategoryHeader"><h3>${escape(categoryLabel(category))}</h3><small>${items.length} product${items.length===1?"":"s"}</small></div>${items.map(productCard).join("")}`)
     .join("");
 }
 function renderProducts(){
   if(!productGrid)return;
   const filtered=getFiltered(),term=(searchInput?.value||"").trim();
+  const status = document.getElementById("catalogueSearchStatus");
+  if (status) status.textContent = `${filtered.length} ${term ? "matching " : ""}product${filtered.length === 1 ? "" : "s"}`;
   if(filtered.length){
-    productGrid.innerHTML=(currentCategory==="all"||term)?groupedProductHtml(filtered):filtered.map(productCard).join("");
+    productGrid.innerHTML=groupedProductHtml(filtered);
   }else{
-    const emptyTitle=term?"No matching products":currentSource==="wholesale"?"Wholesale products are being connected":"No products found";
-    const emptyText=term?"Check the spelling or try a shorter product name.":currentSource==="wholesale"?"Ask Ruono Farms about bulk orders.":"Try another category.";
+    const emptyTitle=term?"No matching products":currentSource==="wholesale"?"No bulk packs in this view":"No products found";
+    const emptyText=term?"Check the spelling or try a shorter product name.":currentSource==="wholesale"?"Try another category or ask Ruono Farms about a custom bulk order.":"Try another category.";
     productGrid.innerHTML=`<div class="emptyState premiumEmpty sourceEmptyState"><strong>${emptyTitle}</strong><br><span>${emptyText}</span></div>`;
   }
 }
@@ -196,7 +212,7 @@ window.adjustModalQuantity = delta => (delta > 0 ? window.increaseProductQty : w
 function galleryImages(p){const v=getSelectedVariant(p);return [...new Set([v?.imageUrl,p.imageUrl,p.image,...(p.galleryImages||[]),...(v?.galleryImages||[])].filter(Boolean).map(normalizeImageUrl))]}
 function ensureModal(){if(document.getElementById("productModalOverlay"))return;const m=document.createElement("div");m.id="productModalOverlay";m.className="productModalOverlay";m.innerHTML=`<div class="productModal"><button class="productModalClose" onclick="closeProductModal()" type="button">×</button><div class="productModalGallery"><button class="galleryArrow left" onclick="changeProductModalImage(-1)" type="button">‹</button><img id="productModalImage" src="ruono-official-logo.jpg" onerror="this.src='ruono-official-logo.jpg'"><button class="galleryArrow right" onclick="changeProductModalImage(1)" type="button">›</button><div id="productModalDots" class="productModalDots"></div></div><div class="productModalInfo"><span id="productModalCategory" class="categoryTag"></span><h2 id="productModalName"></h2><p id="productModalDescription"></p><div id="productModalVariantBox"></div><p id="productModalPrice" class="price"></p><p id="productModalStock" class="stockText"></p><div class="quantityRow modalQtyRow"><button class="qtyBtn" onclick="adjustModalQuantity(-1)" type="button">−</button><div id="productModalQty" class="qtyDisplay">1</div><button class="qtyBtn" onclick="adjustModalQuantity(1)" type="button">+</button></div><button id="productModalAddBtn" class="btn addBtn" type="button">Add to Cart</button></div></div>`;document.body.appendChild(m);m.addEventListener("click",e=>{if(e.target.id==="productModalOverlay")closeProductModal()})}
 function renderModalImage(p){const imgs=galleryImages(p),img=imgs[activeModalImageIndex]||imgs[0]||"ruono-official-logo.jpg";document.getElementById("productModalImage").src=img;document.getElementById("productModalDots").innerHTML=imgs.map((_,i)=>`<button class="${i===activeModalImageIndex?'active':''}" onclick="setProductModalImage(${i})" type="button"></button>`).join("")}
-window.openProductModal=id=>{const viewed=products.find(x=>String(x.id)===String(id));if(viewed)rememberViewed(viewed);ensureModal();activeModalProductId=id;activeModalImageIndex=0;refreshProductModal();document.getElementById("productModalOverlay").classList.add("show")};window.closeProductModal=()=>document.getElementById("productModalOverlay")?.classList.remove("show");window.changeProductModalImage=d=>{const p=products.find(x=>String(x.id)===String(activeModalProductId));if(!p)return;const imgs=galleryImages(p);activeModalImageIndex=(activeModalImageIndex+d+imgs.length)%imgs.length;renderModalImage(p)};window.setProductModalImage=i=>{const p=products.find(x=>String(x.id)===String(activeModalProductId));if(!p)return;activeModalImageIndex=i;renderModalImage(p)};window.refreshProductModal=()=>{const p=products.find(x=>String(x.id)===String(activeModalProductId));if(!p)return;const v=getSelectedVariant(p),q=getSelectedQuantity(p.id),price=variantPrice(v,q),stock=v?Number(v.stock||0):Number(p.stock||0),label=p.variantLabel||"Option";document.getElementById("productModalCategory").textContent=categoryLabel(p.category);document.getElementById("productModalName").textContent=v?`${p.name} - ${v.name}`:p.name;document.getElementById("productModalDescription").textContent=p.productNote||p.description||"Fresh, affordable and reliable groceries from Ruono Farms.";document.getElementById("productModalPrice").textContent=priceLabel(v,q);document.getElementById("productModalStock").textContent=variantStatus(v);document.getElementById("productModalQty").textContent=q;document.getElementById("productModalVariantBox").innerHTML=p.hasVariants&&availableVariants(p).length?`<div class="variantBox"><label>Select ${label}</label><select onchange="selectVariant('${p.id}',this.value)">${availableVariants(p).map(x=>`<option value="${x.id}" ${v?.id===x.id?"selected":""}>${escape(optionLabel(x))}</option>`).join("")}</select></div>`:(p.packSize?`<p class="productPackSize">Size: ${escape(p.packSize)}</p>`:"");const btn=document.getElementById("productModalAddBtn");btn.textContent=stock>0&&price!==null?`Add ${q} to Cart`:"Enquire on WhatsApp";btn.onclick=()=>{if(stock<=0||price===null){location.href=enquireUrl(p,v);return}addToCart(p.id);refreshProductModal()};renderModalImage(p)};
+window.openProductModal=id=>{const viewed=products.find(x=>String(x.id)===String(id));if(viewed)rememberViewed(viewed);ensureModal();activeModalProductId=id;activeModalImageIndex=0;refreshProductModal();document.getElementById("productModalOverlay").classList.add("show")};window.closeProductModal=()=>document.getElementById("productModalOverlay")?.classList.remove("show");window.changeProductModalImage=d=>{const p=products.find(x=>String(x.id)===String(activeModalProductId));if(!p)return;const imgs=galleryImages(p);activeModalImageIndex=(activeModalImageIndex+d+imgs.length)%imgs.length;renderModalImage(p)};window.setProductModalImage=i=>{const p=products.find(x=>String(x.id)===String(activeModalProductId));if(!p)return;activeModalImageIndex=i;renderModalImage(p)};window.refreshProductModal=()=>{const p=products.find(x=>String(x.id)===String(activeModalProductId));if(!p)return;const v=getSelectedVariant(p),q=getSelectedQuantity(p.id),price=variantPrice(v,q),stock=v?Number(v.stock||0):Number(p.stock||0),label=p.variantLabel||"Option";document.getElementById("productModalCategory").textContent=categoryLabel(p.category);document.getElementById("productModalName").textContent=v?`${p.name} - ${v.name}`:p.name;document.getElementById("productModalDescription").textContent=p.productNote||p.description||"Choose a pack size to see pricing and availability.";document.getElementById("productModalPrice").textContent=priceLabel(v,q);document.getElementById("productModalStock").textContent=variantStatus(v);document.getElementById("productModalQty").textContent=q;document.getElementById("productModalVariantBox").innerHTML=p.hasVariants&&availableVariants(p).length?`<div class="variantBox"><label>Select ${label}</label><select onchange="selectVariant('${p.id}',this.value)">${availableVariants(p).map(x=>`<option value="${x.id}" ${v?.id===x.id?"selected":""}>${escape(optionLabel(x))}</option>`).join("")}</select></div>`:(p.packSize?`<p class="productPackSize">Size: ${escape(p.packSize)}</p>`:"");const btn=document.getElementById("productModalAddBtn");btn.textContent=stock>0&&price!==null?`Add ${q} to Cart`:"Enquire on WhatsApp";btn.onclick=()=>{if(stock<=0||price===null){location.href=enquireUrl(p,v);return}addToCart(p.id);refreshProductModal()};renderModalImage(p)};
 
 function submitFarmersMarket(event){
   event.preventDefault();
@@ -208,29 +224,23 @@ function submitFarmersMarket(event){
   document.getElementById("fmBackupWhatsApp")?.remove();
   toast("Your list is ready. Select WhatsApp to send it.");
 }
-document.querySelectorAll(".catalogueSourceBtn").forEach(btn=>btn.addEventListener("click",()=>{
-  currentSource=btn.dataset.source==="wholesale"?"wholesale":"fresh";
-  currentCategory="all";
-  if(searchInput)searchInput.value="";
-  updateSourceUi();
-  renderCategoryFilters();
-  renderProducts();
-  const url=new URL(location.href);
-  url.searchParams.set("source",currentSource);
-  url.searchParams.delete("category");
-  history.replaceState({}, "", url);
-}));
-categoryFilters?.addEventListener("click",event=>{
-  const b=event.target.closest(".filter");
-  if(!b||!categoryFilters.contains(b))return;
-  currentCategory=b.dataset.category||"all";
-  renderCategoryFilters();
+function updateCatalogueUrl() {
+  const url = new URL(location.href);
+  const query = searchInput?.value.trim();
+  if (query) url.searchParams.set('q', query);
+  else url.searchParams.delete('q');
+  if (currentCategory !== 'all') url.searchParams.set('category', currentCategory);
+  else url.searchParams.delete('category');
+  history.replaceState({}, '', url);
+}
+categoryFilters?.addEventListener('change', () => {
+  currentCategory = categoryFilters.value;
+  updateCatalogueUrl();
   renderProducts();
 });
-searchInput?.addEventListener("input", () => {
+searchInput?.addEventListener('input', () => {
+  updateCatalogueUrl();
   renderProducts();
-  const status = document.getElementById("catalogueSearchStatus");
-  if (status) status.textContent = searchInput.value.trim() ? `${getFiltered().length} matching products` : "Search the Ruono Farms catalogue.";
 });
 clearCartBtn?.addEventListener("click",()=>{cart=[];saveCart();renderCart()});floatingCartBtn?.addEventListener("click",openMiniCart);bottomCartBtn?.addEventListener("click",openMiniCart);closeMiniCartBtn?.addEventListener("click",closeMiniCart);miniCartOverlay?.addEventListener("click",closeMiniCart);mobileMenuBtn?.addEventListener("click",()=>{mainNav?.classList.toggle("open");mobileMenuBtn.setAttribute("aria-expanded",String(mainNav?.classList.contains("open")))});mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mainNav?.classList.remove("open");mobileMenuBtn?.setAttribute("aria-expanded","false")}));farmersMarketForm?.addEventListener("submit",submitFarmersMarket);
 
