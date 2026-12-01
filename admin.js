@@ -7,6 +7,7 @@ let token;
 let config;
 let fieldNumber = 0;
 const fields = {
+  festiveOffers: [['id','Unique offer ID'],['name','Package name'],['collection','Collection name or ID'],['priceKobo','Price in kobo','number'],['image','HTTPS image URL or local file'],['contents','Contents (one item per line)','lines'],['freeAbujaDelivery','Free Abuja delivery','checkbox'],['bonus','Complimentary gift','checkbox'],['active','Published','checkbox']],
   categories: [['id','ID'], ['name','Category name']],
   products: [['id','ID'], ['name','Product name'], ['category','Category ID'], ['description','Description','textarea'], ['image','HTTPS image URL or local file'], ['active','Published','checkbox'], ['featured','Show in popular picks','checkbox'], ['variants','Variants','rows']],
   variants: [['id','Unique variant / SKU ID'], ['name','Variant name'], ['packSize','Pack quantity and unit'], ['priceKobo','Exact price in kobo (blank for enquiries)','nullable'], ['priceNote','Enquiry note'], ['tierStart','Bulk minimum quantity','nullable'], ['tierPriceKobo','Bulk unit price in kobo','nullable'], ['tierLabel','Bulk offer label'], ['stock','Confirmed units in stock (blank if unknown)','nullable'], ['hamperUnits','Physical packing units (blank if excluded)','nullable'], ['packingWeightGrams','Verified packed weight (grams; blank if unknown)','nullable'], ['storageClass','Storage class ID'], ['active','Available to sell','checkbox']],
@@ -50,7 +51,7 @@ function inputFor(row, key, kind) {
   } else if (kind === 'collection') {
     input = element('select');
     input.append(new Option('Choose a collection',''), ...['family','festive','corporate','premium','seasonal'].map(name => new Option(name, name)));
-  } else if (kind === 'textarea') input = element('textarea');
+  } else if (kind === 'textarea' || kind === 'lines') input = element('textarea');
   else input = element('input');
   if (kind === 'checkbox') {
     input.type = 'checkbox';
@@ -63,9 +64,10 @@ function inputFor(row, key, kind) {
     input.min = 0;
     input.step = 1;
   }
-  input.value = kind === 'list' ? (row[key] ?? []).join(', ') : row[key] ?? '';
+  input.value = kind === 'lines' ? (row[key] ?? []).join('\n') : kind === 'list' ? (row[key] ?? []).join(', ') : row[key] ?? '';
   input.oninput = () => {
     if (kind === 'number' || kind === 'nullable') row[key] = input.value === '' ? null : Number(input.value);
+    else if (kind === 'lines') row[key] = input.value.split('\n').map(v=>v.trim()).filter(Boolean);
     else if (kind === 'list') row[key] = input.value.split(',').map(value => value.trim()).filter(Boolean);
     else row[key] = input.value;
   };
@@ -162,6 +164,10 @@ function renderCatalogue() {
     baskets:'Set a price, capacity and allowed storage classes. For products you want customers to add, set confirmed stock, capacity units and a matching storage class under Products.',
     packaging:'Set the charge and choose which basket sizes support this packaging.'
   };
+  const offers = element('section'); offers.className='commerce-panel'; offers.append(element('h2','Seasonal enquiry packages'));
+  if (config.festiveOffers === undefined) offers.append(addButton('Import initial 13 festive packages', async()=>{try{const response=await fetch('festive-hampers-2026.json');if(!response.ok)throw Error('Import unavailable');const rows=await response.json();config.festiveOffers=rows.map(o=>({...o,active:true}));renderCatalogue();status.textContent='Review imported packages and save catalogue.';}catch(e){status.textContent=e.message;}}));
+  else renderRows('festiveOffers',config.festiveOffers,offers);
+  editor.append(offers);
   for (const key of ['hampers', 'baskets', 'packaging', 'products', 'categories', 'delivery']) {
     const label = labels[key];
     const section = element('section');
@@ -199,7 +205,7 @@ byId('catalogue-import').onchange = async event => {
     if (!Object.keys(labels).every(key => Array.isArray(data[key]))) throw new Error('The import must include all six catalogue lists.');
     if (!data.categories.some(row => row?.id === 'runo-specials')) data.categories.push({ id:'runo-specials', name:'Runo Specials' });
     const prior = config;
-    config = { ...data, revision:prior.revision };
+    config = { ...data, ...(data.festiveOffers===undefined && prior.festiveOffers!==undefined?{festiveOffers:prior.festiveOffers}:{}), revision:prior.revision };
     try { renderCatalogue(); } catch (error) { config = prior; renderCatalogue(); throw error; }
     status.textContent = 'Import loaded for review. Select Save catalogue to publish it.';
   } catch (error) { status.textContent = error.message; }
