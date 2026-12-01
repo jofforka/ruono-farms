@@ -13,7 +13,7 @@
 
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'"><link rel="stylesheet" href="runo-layout.css?v=storefront-2">
-<link rel="stylesheet" href="commerce.css"></head><body><a class="runo-skip" href="#main-content">Skip to content</a>
+<link rel="stylesheet" href="commerce.css?v=hampers-1"></head><body><a class="runo-skip" href="#main-content">Skip to content</a>
 <header class="runo-header">
   <div class="runo-shell runo-header-inner">
     <a class="runo-brand" href="index.html"><img src="ruono-official-logo.jpg" width="1280" height="705" alt="Ruono Farms"></a>
@@ -44,31 +44,40 @@
     <h2 id="builder-heading">Build your own hamper</h2>
     <p id="builder-availability" role="status"></p>
     <div class="commerce-builder" hidden>
-      <form id="hamper-form" class="commerce-panel">
+      <form id="hamper-form" class="commerce-panel hamper-form">
+        <h3>1. Choose a basket and packaging</h3>
         <div class="commerce-fields">
           <label>Basket size<select id="basket" required></select></label>
           <label>Packaging<select id="packaging" required></select></label>
         </div>
+        <h3>2. Fill your basket</h3>
         <div class="commerce-fields">
           <label>Search products<input id="hamper-search" type="search" placeholder="Try chicken or beans"></label>
           <label>Category<select id="hamper-category"></select></label>
         </div>
-        <label>Product and variant<select id="hamper-product"></select></label>
-        <button class="runo-button runo-button-secondary" type="button" id="add-component" disabled>Add product</button>
-        <p id="hamper-empty">Select products to fill your basket.</p>
+        <p id="hamper-product-status" role="status"></p>
+        <div id="hamper-products" class="hamper-products"></div>
+        <h4 id="hamper-selection" tabindex="-1">Basket contents</h4>
+        <p id="hamper-empty">Your basket is empty.</p>
         <div id="components"></div>
+        <h3>3. Add a gift message <small>(optional)</small></h3>
         <div class="commerce-fields">
           <label>Recipient name<input id="gift-recipient" maxlength="120" autocomplete="off"></label>
           <label>Recipient phone <input id="gift-phone" type="tel" maxlength="25" autocomplete="off"></label>
         </div>
         <label>Personalised gift message<textarea id="gift-message" maxlength="320" rows="2"></textarea></label>
-        <button class="runo-button" id="add-hamper" type="submit" disabled>Add hamper to cart</button>
       </form>
       <aside class="commerce-panel commerce-total">
         <h3>Your hamper</h3>
         <label for="capacity">Basket capacity</label><progress id="capacity" max="1" value="0"></progress>
         <p id="capacity-label">Choose a basket to begin.</p>
-        <p>Estimated total <strong id="hamper-total">—</strong></p>
+        <dl class="hamper-totals">
+          <div><dt>Products</dt><dd id="hamper-items-total">—</dd></div>
+          <div><dt>Basket</dt><dd id="hamper-basket-total">—</dd></div>
+          <div><dt>Packaging</dt><dd id="hamper-wrap-total">—</dd></div>
+          <div><dt>Estimated total</dt><dd id="hamper-total">—</dd></div>
+        </dl>
+        <button class="runo-button" id="add-hamper" type="submit" form="hamper-form" disabled>Add hamper to cart</button>
         <p id="hamper-status" aria-live="polite"></p>
         <a href="cart.html">View cart</a>
       </aside>

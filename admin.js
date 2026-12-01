@@ -5,14 +5,15 @@ const status = byId('admin-status');
 const dashboard = byId('dashboard');
 let token;
 let config;
+let fieldNumber = 0;
 const fields = {
   categories: [['id','ID'], ['name','Category name']],
   products: [['id','ID'], ['name','Product name'], ['category','Category ID'], ['description','Description','textarea'], ['image','HTTPS image URL or local file'], ['active','Published','checkbox'], ['featured','Show in popular picks','checkbox'], ['variants','Variants','rows']],
   variants: [['id','Unique variant / SKU ID'], ['name','Variant name'], ['packSize','Pack quantity and unit'], ['priceKobo','Exact price in kobo (blank for enquiries)','nullable'], ['priceNote','Enquiry note'], ['tierStart','Bulk minimum quantity','nullable'], ['tierPriceKobo','Bulk unit price in kobo','nullable'], ['tierLabel','Bulk offer label'], ['stock','Confirmed units in stock (blank if unknown)','nullable'], ['hamperUnits','Capacity units in hamper (blank if excluded)','nullable'], ['storageClass','Storage class ID'], ['active','Available to sell','checkbox']],
   baskets: [['id','ID'], ['name','Basket size'], ['priceKobo','Basket price in kobo','number'], ['capacity','Capacity units','number'], ['storageClasses','Allowed storage classes (comma-separated IDs)','list'], ['allowMixed','Allow multiple storage classes','checkbox'], ['active','Available','checkbox']],
-  packaging: [['id','ID'], ['name','Packaging name'], ['priceKobo','Charge in kobo','number'], ['basketIds','Compatible basket IDs (comma-separated)','list'], ['active','Available','checkbox']],
+  packaging: [['id','ID'], ['name','Packaging name'], ['priceKobo','Charge in kobo','number'], ['basketIds','Compatible baskets','basket-list'], ['active','Available','checkbox']],
   hampers: [['id','ID'], ['name','Hamper name'], ['collection','Collection','collection'], ['description','Description','textarea'], ['image','HTTPS image URL or local file'], ['priceKobo','Exact price in kobo','number'], ['active','Available','checkbox'], ['components','Components','rows']],
-  components: [['sku','Variant / SKU ID'], ['quantity','Quantity per hamper','number']],
+  components: [['sku','Catalogue product and pack size','sku'], ['quantity','Quantity per hamper','number']],
   delivery: [['id','ID'], ['name','Delivery zone'], ['priceKobo','Charge in kobo','number'], ['active','Available','checkbox']]
 };
 const labels = { categories:'Categories', products:'Products', baskets:'Basket sizes', packaging:'Packaging', hampers:'Ready-made hampers', delivery:'Delivery zones' };
@@ -26,7 +27,27 @@ function addButton(text, action) {
 }
 function inputFor(row, key, kind) {
   let input;
-  if (kind === 'collection') {
+  if (kind === 'sku') {
+    input = element('select');
+    input.append(new Option('Choose a product and pack size', ''));
+    for (const product of [...config.products].sort((a, b) => String(a.name ?? '').localeCompare(String(b.name ?? '')))) {
+      const group = element('optgroup');
+      group.label = product.name || 'New product';
+      for (const variant of product.variants ?? []) {
+        if (!variant.id) continue;
+        const name = [variant.name, variant.packSize].filter(Boolean).join(' · ');
+        const state = product.active !== true || variant.active !== true ? 'unpublished'
+          : variant.priceKobo == null ? 'price on request'
+          : variant.stock == null ? 'stock unknown'
+          : `${variant.stock} in stock`;
+        group.append(new Option(`${name || variant.id} (${state})`, variant.id));
+      }
+      if (group.children.length) input.append(group);
+    }
+    if (row[key] && ![...input.options].some(option => option.value === row[key])) {
+      input.append(new Option(`Missing SKU (${row[key]})`, row[key]));
+    }
+  } else if (kind === 'collection') {
     input = element('select');
     input.append(new Option('Choose a collection',''), ...['family','festive','corporate','premium','seasonal'].map(name => new Option(name, name)));
   } else if (kind === 'textarea') input = element('textarea');
@@ -50,6 +71,28 @@ function inputFor(row, key, kind) {
   };
   return input;
 }
+function basketChoices(row) {
+  const group = element('fieldset');
+  group.className = 'admin-basket-choices';
+  group.append(element('legend', 'Compatible baskets'));
+  if (!config.baskets.some(size => size.id)) group.append(element('p', 'Create a basket size before assigning packaging.'));
+  for (const size of config.baskets.filter(item => item.id)) {
+    const label = element('label', size.name || size.id);
+    const checkbox = element('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = (row.basketIds ?? []).includes(size.id);
+    checkbox.onchange = () => {
+      const current = new Set(row.basketIds ?? []);
+      if (checkbox.checked) current.add(size.id);
+      else current.delete(size.id);
+      row.basketIds = [...current];
+    };
+    label.prepend(checkbox);
+    group.append(label);
+  }
+  return group;
+}
+
 function renderRows(group, rows, host) {
   const list = element('div');
   host.append(list);
@@ -70,10 +113,23 @@ function renderRows(group, rows, host) {
           if (!Array.isArray(row[key])) throw new Error(`${label} must be a list.`);
           renderRows(key, row[key], subgroup);
           item.append(subgroup);
+        } else if (kind === 'basket-list') {
+          item.append(basketChoices(row));
         } else {
-          const container = element('label', label);
-          container.append(inputFor(row, key, kind));
-          item.append(container);
+          const field = inputFor(row, key, kind);
+          field.id = `admin-field-${++fieldNumber}`;
+          const container = element('label');
+          const caption = element('span', label);
+          container.htmlFor = field.id;
+          container.append(caption);
+          if (field.matches('select')) {
+            const control = element('div');
+            control.append(container, field);
+            item.append(control);
+          } else {
+            container.append(field);
+            item.append(container);
+          }
         }
       }
       if (row.id !== 'runo-specials') item.append(addButton('Remove entry', () => { rows.splice(index,1); draw(); }));
@@ -81,15 +137,25 @@ function renderRows(group, rows, host) {
     });
   }
   draw();
-  host.append(addButton('Add entry', () => { rows.push({}); draw(); }));
+  const entryNames = { hampers:'ready-made hamper', components:'product', baskets:'basket size', packaging:'packaging option' };
+  host.append(addButton(`Add ${entryNames[group] ?? 'entry'}`, () => { rows.push({}); draw(); }));
 }
 function renderCatalogue() {
   const editor = byId('catalogue-editor');
   editor.replaceChildren();
-  for (const [key, label] of Object.entries(labels)) {
+  fieldNumber = 0;
+  const guidance = {
+    hampers:'Choose the products and pack sizes that go into each hamper. Add a photo, price and collection, then mark it available to publish. Stock is checked from its contents.',
+    baskets:'Set a price, capacity and allowed storage classes. For products you want customers to add, set confirmed stock, capacity units and a matching storage class under Products.',
+    packaging:'Set the charge and choose which basket sizes support this packaging.'
+  };
+  for (const key of ['hampers', 'baskets', 'packaging', 'products', 'categories', 'delivery']) {
+    const label = labels[key];
     const section = element('section');
     section.className = 'commerce-panel';
+    section.id = `admin-edit-${key}`;
     section.append(element('h2', label));
+    if (guidance[key]) section.append(element('p', guidance[key]));
     renderRows(key, config[key], section);
     editor.append(section);
   }
