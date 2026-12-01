@@ -150,7 +150,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
     panel.append(element('strong', 'More room for your hamper'), element('p', next.name + ' · ' + money(next.priceKobo) + ' basket; ' + wrap.name + ' · ' + money(wrap.priceKobo) + ' packaging.'));
     const accept = button('Use this basket and add product',true);
     accept.onclick = () => {
-      if (pending || currentSize() !== old || proposal(item,qty)?.id !== next.id) return;
+      if (pending || panel.hidden || currentSize() !== old || proposal(item,qty)?.id !== next.id) return;
       basket.value = next.id;
       lastBasket = next.id;
       setOptions(packaging,options,'Choose packaging',row => row.name + ' · ' + money(row.priceKobo));
@@ -264,13 +264,22 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
       const row = element('div');
       row.className = 'commerce-component';
       const input = element('input');
-      Object.assign(input, { type:'number', min:1, max:quantityLimit(item), step:1, value:qty, disabled:pending });
+      Object.assign(input, { type:'number', min:1, max:Math.min(item.stock,999), step:1, value:qty, disabled:pending });
       input.dataset.variant = id;
       input.setAttribute('aria-label', `Quantity of ${item.product} · ${variantName(item)}`);
       input.addEventListener('change', () => {
-        selected.set(id, Math.max(1, Math.min(quantityLimit(item), Math.trunc(Number(input.value)) || 1)));
+        if (pending) return;
+        const requested = Math.max(1, Math.min(item.stock,999,Math.trunc(Number(input.value)) || 1));
+        if (requested > quantityLimit(item)) {
+          input.value = selected.get(id);
+          if (proposal(item,requested)) recommend(item,requested);
+          else status.textContent = 'No available basket can hold that quantity.';
+          return;
+        }
+        view('hamper-upgrade').hidden = true;
+        selected.set(id, requested);
         input.value = selected.get(id);
-        host.querySelectorAll('input').forEach(field => { field.max = quantityLimit(variants.get(field.dataset.variant)); });
+        host.querySelectorAll('input').forEach(field => { field.max = Math.min(variants.get(field.dataset.variant).stock,999); });
         row.querySelector('strong').textContent = money(unitPriceKobo(item, selected.get(id)) * selected.get(id));
         renderProducts();
         updateSummary();
