@@ -1,0 +1,5 @@
+project_id = "ruono-farms"
+
+[functions.ruono-commerce]
+verify_jwt = false
+entrypoint = "./functions/ruono-commerce/index.mjs"
