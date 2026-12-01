@@ -1,3 +1,20 @@
+// Shared Ruono navigation
+const currentPage = location.pathname.split('/').pop() || 'index.html';
+for (const nav of document.querySelectorAll('.runo-mobile-nav, .runo-desktop-nav')) {
+ const mobile=nav.classList.contains('runo-mobile-nav');
+ const links=[...nav.querySelectorAll('a')];
+ const find=page=>links.find(a=>a.getAttribute('href')===page);
+ const home=find('index.html'),shop=find('shop.html'),cart=find('cart.html'),orders=find('track-order.html'),account=find('account.html');
+ if(!home||!shop||!cart||!account)continue;
+ const label=(a,value)=>{const span=a.querySelector('span:not([data-runo-cart])');if(span)span.textContent=value;};
+ label(home,'Home');label(shop,'Shop');label(account,'Account');
+ const gift=document.createElement('a');gift.href='specials.html';gift.className='runo-nav-special';
+ gift.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3zM12 8h4a3 3 0 1 0-3-3z"/></svg><span>Specials</span>';
+ gift.setAttribute('aria-label','Ruono Specials');
+ nav.replaceChildren(home,shop,gift,cart,...(!mobile&&orders?[orders]:[]),account);
+ for(const a of nav.querySelectorAll('a')){a.removeAttribute('aria-current');if(a.getAttribute('href')===currentPage)a.setAttribute('aria-current','page');}
+}
+for(const footer of document.querySelectorAll('.runo-footer-grid')){const shop=footer.querySelector('a[href="shop.html"]');if(shop&&!footer.querySelector('a[href="specials.html"]')){const a=document.createElement('a');a.href='specials.html';a.textContent='Ruono Specials';shop.after(a);}}
 const searchForm = document.querySelector('.runo-search');
 const searchInput = searchForm.elements.q;
 searchInput.value = new URLSearchParams(location.search).get('q') || '';
