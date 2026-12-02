@@ -43,3 +43,9 @@ Baseline reviewed December 2, 2026 against main at `29c1391`, the live GitHub Pa
 
 - Live migration 20261202161626, commit 1853a8d: private append-only sale cost lines keyed by channel, transaction and SKU. POS and online reservation RPCs capture actual catalogue quantity decreases and matching pre-transaction weighted unit costs before stock mutation; existing replay/revision checks preserved. Unknown and legacy costs remain unknown. Online reservation costs are not recognized COGS until fulfilment and payment reconciliation rules are verified.
 - Rollback SQL test passed: two SKU lines, original cost survives subsequent valuation change, unknown remains null, anonymous read and authenticated insert denied, service update/delete denied. No production sale created. Full RPC replay/concurrency and cancellation restoration remain pending; missing snapshots and orders without inventory movements must not be treated as zero cost. No profit or payout activation.
+
+## Cancellation valuation restoration
+
+- Migration 20261202162646, commit b30316f: validates cancellation stock deltas against the original reservation; restores weighted cost using matching immutable reservation snapshots, leaving unknown costs null. Cancellation of already cancelled or fulfilled orders is rejected at the database boundary.
+- Rolled-back live SQL integration test passed: reserved two units at 1000 kobo, remaining eight units valued at 2000 kobo, cancellation restored ten units at 1800 kobo. Repeated cancellation rejected and historical snapshot unchanged. No test transaction retained.
+- Pending: legacy/unknown cost cancellation integration test, concurrent operation testing, valuation dashboard, payment/fee/refund reconciliation, migration replay and browser testing. Checkout remains gated; reservation cost is not recognized profit. Supabase changelog markdown could not be retrieved; database function security guidance was reviewed.
