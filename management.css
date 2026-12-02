@@ -7,3 +7,14 @@
 .catalogue-thumb{width:48px;height:48px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-inline:8px;background:#f4f5ef}.catalogue-thumb[hidden]{display:none}
 
 .media-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:12px 0}.media-library-grid button{display:grid;gap:6px;justify-items:center}.media-library-grid img{width:100%;height:100px;object-fit:contain}.media-library[hidden]{display:none}
+
+/* Shared glass-inspired business workspace */
+:root{background:#f3f5ef;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+body{background:radial-gradient(ellipse at top left,#dce9dc,transparent 38rem)}
+.commerce-panel,#management-content{border-radius:26px;background:#fff;box-shadow:0 12px 36px #173c2b0d}
+.management-workspace aside{border-radius:24px;background:#173c2b;box-shadow:0 10px 28px #173c2b22}
+.management-grid button{border-radius:14px}.management-grid button[aria-current=page]{background:#edf3e8}
+.inventory-summary article,.pos-product,.pos-checkout{border-radius:20px;background:#f4f7f1}
+input,select,button{border-radius:14px}
+@media(max-width:760px){.management-workspace{grid-template-columns:minmax(0,1fr)}.management-workspace aside{min-width:0}.management-grid{scrollbar-width:thin}.management-grid button{flex-shrink:0}#management-content{border-radius:20px}.inventory-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
