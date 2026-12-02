@@ -4,7 +4,7 @@ import {mountSuppliers} from './management-suppliers.js?v=1';
 import {request} from './commerce-api.js';
 import {mountInvestors} from './management-investors.js?v=1';
 import {mountSiteContent} from './management-site.js?v=3';
-import {mountReports} from './management-reports.js?v=1';
+import {mountReports} from './management-reports.js?v=2';
 import {mountFinance} from './management-finance.js?v=1';
 import {mountCatalogue} from './management-catalogue.js?v=6';
 import {mountPOS} from './management-pos.js?v=1';
