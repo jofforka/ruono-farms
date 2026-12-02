@@ -1,3 +1,4 @@
+import {mountFinance} from './management-finance.js?v=1';
 import {mountCatalogue} from './management-catalogue.js?v=2';
 import {mountPOS} from './management-pos.js?v=1';
 const base = 'https://vfdhiovzzuaaqnsaithj.supabase.co';
@@ -21,6 +22,7 @@ async function openModule(name,button) {
  const heading=document.createElement('h2');heading.textContent=name;target.append(heading);
  const note=document.createElement('p');target.append(note);
  if(name==='Point of sale'){note.remove();await mountPOS(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
+ if(['Finance','Approvals','Sales'].includes(name)){note.remove();await mountFinance(target,session.access_token,()=>seq===viewSequence&&!!session,currentRole,name==='Sales'?'transactions':name==='Approvals'?'approvals':'expenses');return;}
  const groups={'Products':['products','categories'],'Ruono Specials':['hampers','festiveOffers','baskets','packaging'],'Delivery settings':['delivery']};
  if(Object.hasOwn(groups,name)){if(!['owner','super_admin'].includes(currentRole)){note.textContent='Administrator access required.';return;}note.remove();await mountCatalogue(target,session.access_token,()=>seq===viewSequence&&!!session,groups[name]);return;}
  const staff=['Staff management','Staff permissions'].includes(name);
