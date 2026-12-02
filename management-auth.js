@@ -1,3 +1,4 @@
+import {mountCatalogue} from './management-catalogue.js?v=1';
 import {mountPOS} from './management-pos.js?v=1';
 const base = 'https://vfdhiovzzuaaqnsaithj.supabase.co';
 const key = 'sb_publishable__0ojGJBRXwH3LQIvRxKKgQ_NFc1ys1W';
@@ -6,8 +7,8 @@ const status = document.getElementById('management-status');
 const panel = document.getElementById('management-profile');
 const logout = document.getElementById('management-logout');
 const modules = {
- super_admin:['Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Finance','Dispatch'],
- owner:['Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Finance','Dispatch'],
+ super_admin:['Products','Ruono Specials','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Finance','Dispatch'],
+ owner:['Products','Ruono Specials','Delivery settings','Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Finance','Dispatch'],
  operations_staff:['Point of sale','Sales','Inventory','Finance']
 };
 let viewSequence=0;
@@ -20,6 +21,8 @@ async function openModule(name,button) {
  const heading=document.createElement('h2');heading.textContent=name;target.append(heading);
  const note=document.createElement('p');target.append(note);
  if(name==='Point of sale'){note.remove();await mountPOS(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
+ const groups={'Products':['products','categories'],'Ruono Specials':['hampers','festiveOffers','baskets','packaging'],'Delivery settings':['delivery']};
+ if(Object.hasOwn(groups,name)){if(!['owner','super_admin'].includes(currentRole)){note.textContent='Administrator access required.';return;}note.remove();await mountCatalogue(target,session.access_token,()=>seq===viewSequence&&!!session,groups[name]);return;}
  const staff=['Staff management','Staff permissions'].includes(name);
  if(name==='Inventory'){
  note.textContent='Loading live catalogue…';
