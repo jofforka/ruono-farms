@@ -292,7 +292,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
         const str=(v,min,max)=>typeof v==='string'&&v.trim().length>=min&&v.length<=max;
         need(typeof x.id==='string'&&requestId.test(x.id)&&typeof x.token==='string'&&requestId.test(x.token)&&str(x.name,1,120)&&typeof x.phone==='string'&&/^[1-9][0-9]{7,14}$/.test(x.phone)&&str(x.locality,2,200)&&str(x.list,3,4000)&&x.website==='','Invalid shopping list or contact details.');
         const client=request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()||'unknown';
-        const result=await rpc('submit_market',{p_id:x.id,p_token:x.token,p_name:x.name,p_email:x.email.trim(),p_phone:x.phone,p_locality:x.locality,p_list:x.list,p_client:digest(client).toString('hex')});
+        const result=await rpc('submit_market',{p_id:x.id,p_token:x.token,p_name:x.name,p_email:null,p_phone:x.phone,p_locality:x.locality,p_list:x.list,p_client:digest(client).toString('hex')});
         need(!result.limited,'Too many requests. Try again later.',429);
         return json(result,201);
       }
