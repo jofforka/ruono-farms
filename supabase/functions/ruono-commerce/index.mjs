@@ -131,7 +131,13 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
       const [, path] = new URL(request.url).pathname.match(/\/ruono-commerce\/(.+)$/) ?? [];
       const { method } = request;
       if (path?.startsWith('admin/')) {
-        need(adminHash && timingSafeEqual(adminHash, digest(request.headers.get('authorization') ?? '')), 'Admin authentication required.', 401);
+        const authorization=request.headers.get('authorization') ?? '';
+        if (!(adminHash && timingSafeEqual(adminHash,digest(authorization)))) {
+          const user=authenticate && await authenticate(authorization);
+          need(user?.id,'Admin authentication required.',401);
+          const [member]=await db('ruono_staff_members?user_id=eq.'+encodeURIComponent(user.id)+'&active=eq.true&select=role');
+          need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+        }
       }
       if ((['management/me','management/orders','management/staff','management/inventory'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
