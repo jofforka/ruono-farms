@@ -148,12 +148,23 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions','management/expense-allocations','management/contribution','management/settlement','management/variant-controls','management/finance-readiness','management/profit-basis','management/earnings','management/payouts','management/delivery-workspace','management/payout-corrections'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active','management/allocate-expense','management/confirm-settlement','management/variant-control','management/agreement-activate','management/profit-review','management/payout-action','management/profit-review-void','management/delivery-assign','management/delivery-progress','management/payout-correction','management/accounting-report'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions','management/expense-allocations','management/contribution','management/settlement','management/variant-controls','management/finance-readiness','management/profit-basis','management/earnings','management/payouts','management/delivery-workspace','management/payout-corrections','management/system-status','management/audit'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active','management/allocate-expense','management/confirm-settlement','management/variant-control','management/agreement-activate','management/profit-review','management/payout-action','management/profit-review-void','management/delivery-assign','management/delivery-progress','management/payout-correction','management/accounting-report'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
         const [member] = await db('ruono_staff_members?user_id=eq.' + encodeURIComponent(user.id) + '&active=eq.true&select=role,display_name');
         need(member && ['super_admin','owner','operations_staff'].includes(member.role), 'Management access denied.', 403);
+        if(path==='management/system-status'||path==='management/audit'){
+          need(member.role==='super_admin','Developer administrator access required.',403);
+          if(path==='management/audit'){
+            const before=new URL(request.url).searchParams.get('before');
+            need(before===null||(/^[1-9][0-9]{0,18}$/.test(before)&&BigInt(before)<=9223372036854775807n),'Invalid audit cursor.');
+            const rows=await rpc('admin_audit_page',{p_actor:user.id,p_before:before});
+            return json(rows.map(({audit_id,...row})=>row));
+          }
+          const config=await read();
+          return json({catalogueRevision:config.revision,products:config.products.length,variants:config.products.reduce((n,p)=>n+p.variants.length,0),checkoutEnabled:checkoutEnabled===true,legacyAdminConfigured:!!adminHash,role:member.role});
+        }
         if(path==='management/market-requests'||path==='management/market-quote'||path==='management/market-fulfil'){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
           if(method==='GET'){
