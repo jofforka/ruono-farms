@@ -133,12 +133,17 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
       if (path?.startsWith('admin/')) {
         need(adminHash && timingSafeEqual(adminHash, digest(request.headers.get('authorization') ?? '')), 'Admin authentication required.', 401);
       }
-      if (path === 'management/me' && method === 'GET') {
+      if (['management/me','management/orders','management/staff'].includes(path) && method === 'GET') {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
         const [member] = await db('ruono_staff_members?user_id=eq.' + encodeURIComponent(user.id) + '&active=eq.true&select=role,display_name');
         need(member && ['super_admin','owner','operations_staff'].includes(member.role), 'Management access denied.', 403);
+        if (path === 'management/orders') return json((await db('ruono_orders?select=id,status,created_at,data&order=created_at.desc&limit=100')).map(row=>({id:row.id,status:row.status,createdAt:row.created_at,totalKobo:row.data.totalKobo})));
+        if (path === 'management/staff') {
+          need(['super_admin','owner'].includes(member.role), 'Management access denied.', 403);
+          return json(await db('ruono_staff_members?select=display_name,role,active&order=display_name'));
+        }
         return json(member);
       }
       if (path === 'catalogue' && method === 'GET') return json({ ...publishCatalogue(await read()), checkoutEnabled });
