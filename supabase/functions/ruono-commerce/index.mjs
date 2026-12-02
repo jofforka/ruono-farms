@@ -159,6 +159,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           return json({revision:c.revision,products:c.products.map(p=>({name:p.name,active:p.active,variants:p.variants.map(v=>({id:v.id,name:v.name,stock:v.stock,priceKobo:v.priceKobo,active:v.active}))}))});
         }
         if (path === 'management/restock') {
+ need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
  const {sku,quantity,revision,reason}=await readJson(request,2048);
  need(typeof sku==='string' && /^[a-zA-Z0-9-]{1,64}$/.test(sku) && Number.isInteger(quantity) && quantity>0 && quantity<=1000000000 && Number.isInteger(revision) && revision>=0 && typeof reason==='string' && reason.trim().length>=3 && reason.trim().length<=200,'Invalid restock entry.');
  const c=await read();need(c.revision===revision,'Catalogue changed. Refresh inventory.',409);
@@ -166,6 +167,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
  return json({revision:await rpc('restock',{p_actor:user.id,p_sku:sku,p_quantity:quantity,p_revision:revision,p_reason:reason.trim()})});
  }
  if (path === 'management/opening-stock') {
+ need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
           const {sku,quantity,revision}=await readJson(request,2048);
           need(typeof sku==='string' && /^[a-zA-Z0-9-]{1,64}$/.test(sku) && Number.isInteger(quantity) && quantity>=0 && quantity<=1000000000 && Number.isInteger(revision) && revision>=0,'Invalid stock entry.');
           const c=await read();
