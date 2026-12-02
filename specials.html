@@ -13,7 +13,7 @@
 
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://vfdhiovzzuaaqnsaithj.supabase.co; form-action 'none'; base-uri 'self'; object-src 'none'"><link rel="stylesheet" href="runo-layout.css?v=storefront-2">
-<link rel="stylesheet" href="commerce.css?v=festive-2026"><link rel="stylesheet" href="gift-studio.css?v=1"><link rel="stylesheet" href="specials-discovery.css?v=5"><link rel="stylesheet" href="ruono-editorial.css?v=3"></head><body data-destination="specials"><a class="runo-skip" href="#main-content">Skip to content</a>
+<link rel="stylesheet" href="commerce.css?v=festive-2026"><link rel="stylesheet" href="gift-studio.css?v=1"><link rel="stylesheet" href="specials-discovery.css?v=6"><link rel="stylesheet" href="ruono-editorial.css?v=3"></head><body data-destination="specials"><a class="runo-skip" href="#main-content">Skip to content</a>
 <header class="runo-header">
   <div class="runo-shell runo-header-inner">
     <a class="runo-brand" href="index.html"><img src="ruono-official-logo.jpg" width="1280" height="705" alt="Ruono Farms"></a>
@@ -38,19 +38,19 @@
     <p id="builder-availability" role="status"></p><div id="hamper-enquiry" class="commerce-panel">Loading custom hamper options…</div><script type="module" src="hamper-enquiry.js?v=2"></script>
     <div class="commerce-builder" hidden>
       <form id="hamper-form" class="commerce-panel hamper-form">
-        <h3>1. Choose a basket and packaging</h3><div id="basket-showroom" class="basket-showroom" aria-label="Available basket options"></div>
+        <nav class="hamper-steps" aria-label="Hamper progress"><span data-step="1">1. Basket</span><span data-step="2">2. Products</span><span data-step="3">3. Review</span></nav><section data-hamper-step="1"><h3>Choose a basket and packaging</h3><div hidden id="basket-showroom" class="basket-showroom" aria-label="Available basket options"></div>
         <div class="commerce-fields">
           <label>Basket size<select id="basket" required></select></label>
           <label>Packaging<select id="packaging" required></select></label>
         </div>
-        <h3>2. Fill your basket</h3><p>Choose a category or search, then tap Add. Adjust quantities directly on each product.</p>
+        <button type="button" class="runo-button" id="hamper-next">Choose products</button></section><section data-hamper-step="2" hidden><h3>Fill your basket</h3><p>Choose a category or search, then tap Add. Adjust quantities directly on each product.</p>
         <div class="commerce-fields">
           <label>Search products<input id="hamper-search" type="search" placeholder="Try chicken or beans"></label>
           <label>Category<select id="hamper-category"></select></label>
         </div>
         <p id="hamper-product-status" role="status"></p>
         <div id="hamper-upgrade" class="hamper-upgrade" role="region" aria-label="Basket upgrade recommendation" hidden></div><div id="hamper-products" class="hamper-products"></div>
-        <h4 id="hamper-selection" tabindex="-1">Basket contents</h4>
+        <button type="button" class="runo-button runo-button-secondary" id="hamper-back">Change basket</button><button type="button" class="runo-button" id="hamper-review">Review basket</button></section><section data-hamper-step="3" hidden><h4 id="hamper-selection" tabindex="-1">Basket contents</h4>
         <p id="hamper-empty">Your basket is empty.</p>
         <div id="components"></div>
         <details class="hamper-optional"><summary>Add a gift message (optional)</summary>
@@ -58,7 +58,7 @@
           <label>Recipient name<input id="gift-recipient" maxlength="120" autocomplete="off"></label>
           <label>Recipient phone <input id="gift-phone" type="tel" maxlength="25" autocomplete="off"></label>
         </div>
-        <label>Personalised gift message<textarea id="gift-message" maxlength="320" rows="2"></textarea></label></details>
+        <label>Personalised gift message<textarea id="gift-message" maxlength="320" rows="2"></textarea></label></details><button type="button" class="runo-button runo-button-secondary" id="hamper-edit">Continue shopping</button></section>
       </form>
       <aside class="commerce-panel commerce-total">
         <h3>Your hamper</h3><div id="hamper-preview" class="hamper-preview" aria-label="Selected product preview"></div><label>Shopping budget (₦, optional)<input id="hamper-budget" type="number" min="0" step="1" inputmode="numeric" placeholder="Enter your budget"></label><p id="hamper-budget-status" role="status"></p><small>Budget excludes delivery.</small>
@@ -83,4 +83,4 @@
     <div><strong>Contact</strong><a href="https://wa.me/2348137216136">WhatsApp Ruono Farms</a><a href="mailto:ruonofarms@gmail.com">ruonofarms@gmail.com</a><span>Lugbe, Abuja, Nigeria</span></div>
   </div>
 </footer>
-<nav class="runo-mobile-nav" aria-label="Mobile navigation"><a href="index.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg><span>Home</span></a><a href="shop.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Shop</span></a><a href="specials.html" aria-current="page" class="runo-nav-special" aria-label="Ruono Specials"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3zM12 8h4a3 3 0 1 0-3-3z"/></svg><span>Specials</span></a><a href="cart.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2 12h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Cart</span><span class="runo-count" data-runo-cart>0</span></a><a href="account.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span></a></nav><script src="runo-layout.js" defer></script><script type="module" src="specials.js?v=3"></script></body></html>
+<nav class="runo-mobile-nav" aria-label="Mobile navigation"><a href="index.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg><span>Home</span></a><a href="shop.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>Shop</span></a><a href="specials.html" aria-current="page" class="runo-nav-special" aria-label="Ruono Specials"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3zM12 8h4a3 3 0 1 0-3-3z"/></svg><span>Specials</span></a><a href="cart.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2 12h12l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Cart</span><span class="runo-count" data-runo-cart>0</span></a><a href="account.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span></a></nav><script src="runo-layout.js" defer></script><script type="module" src="specials.js?v=4"></script></body></html>
