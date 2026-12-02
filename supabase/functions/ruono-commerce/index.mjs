@@ -148,7 +148,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions','management/expense-allocations','management/contribution','management/settlement','management/variant-controls','management/finance-readiness','management/profit-basis','management/earnings','management/payouts'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active','management/allocate-expense','management/confirm-settlement','management/variant-control','management/agreement-activate','management/profit-review','management/payout-action','management/profit-review-void'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions','management/expense-allocations','management/contribution','management/settlement','management/variant-controls','management/finance-readiness','management/profit-basis','management/earnings','management/payouts','management/delivery-workspace'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active','management/allocate-expense','management/confirm-settlement','management/variant-control','management/agreement-activate','management/profit-review','management/payout-action','management/profit-review-void','management/delivery-assign','management/delivery-progress'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
@@ -353,6 +353,19 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           const start=Date.parse(x.start),end=Date.parse(x.end);
           need(typeof x.code==='string'&&/^[A-Z0-9-]{3,32}$/.test(x.code)&&['fixed','percentage','free_delivery'].includes(x.kind)&&Number.isSafeInteger(x.value)&&(x.kind==='fixed'?x.value>0&&x.value<=100000000000:x.kind==='percentage'?x.value>0&&x.value<=10000:x.value===0)&&Number.isSafeInteger(x.minimumKobo)&&x.minimumKobo>=0&&x.minimumKobo<=100000000000&&Number.isFinite(start)&&Number.isFinite(end)&&end>start&&Number.isInteger(x.maxUses)&&x.maxUses>=1&&x.maxUses<=1000000&&Number.isInteger(x.perCustomer)&&x.perCustomer>=1&&x.perCustomer<=Math.min(1000,x.maxUses),'Invalid promotion terms.');
           return json(await rpc('create_promotion',{p_actor:user.id,p_id:x.id,p_code:x.code,p_kind:x.kind,p_value:x.value,p_min:x.minimumKobo,p_start:new Date(start).toISOString(),p_end:new Date(end).toISOString(),p_max:x.maxUses,p_per:x.perCustomer}),201);
+        }
+        if(['management/delivery-workspace','management/delivery-assign','management/delivery-progress'].includes(path)){
+          if(method==='GET')return json(await rpc('delivery_workspace',{p_actor:user.id}));
+          const x=await readJson(request,4096);
+          need(typeof x.id==='string'&&orderId.test(x.id),'Invalid order reference.');
+          if(path==='management/delivery-assign'){
+            need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+            need(typeof x.staffId==='string'&&requestId.test(x.staffId),'Invalid staff reference.');
+            return json(await rpc('assign_delivery',{p_actor:user.id,p_order:x.id,p_staff:x.staffId}));
+          }
+          need(['in_transit','handover_recorded'].includes(x.state),'Invalid delivery state.');
+          if(x.state==='handover_recorded')need(typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.length<=200&&typeof x.note==='string'&&x.note.trim().length>=3&&x.note.length<=500,'Delivery evidence required.');
+          return json(await rpc('delivery_progress',{p_actor:user.id,p_order:x.id,p_state:x.state,p_reference:x.state==='handover_recorded'?x.reference.trim():null,p_note:x.state==='handover_recorded'?x.note.trim():null}));
         }
         if(path==='management/staff-access'||path==='management/staff-active'||path==='management/dispatch-status'){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
