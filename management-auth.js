@@ -1,4 +1,4 @@
-import {mountEarnings} from './management-earnings.js?v=1';
+import {mountEarnings} from './management-earnings.js?v=2';
 import {mountVariantControls,mountFinanceReadiness} from './management-release-controls.js?v=1';
 import {mountSettlement} from './management-settlement.js?v=1';
 import {mountContribution} from './management-contribution.js?v=1';
