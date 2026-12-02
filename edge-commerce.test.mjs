@@ -149,3 +149,13 @@ test('market requests and quotation controls cannot be accessed by operations st
  const response=await handler(new Request(root+path,{method,headers:{Authorization:'Bearer staff','Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})}));assert.equal(response.status,403);
  }
 });
+
+test('stock losses are administrator-only and validate positive quantities',async()=>{
+ const id=randomUUID();const data={id,sku:'sample',quantity:2,revision:1,reason:'spoilage',evidence:'Counted spoiled goods'};
+ const submit=(handler,body)=>handler(new Request(root+'management/stock-loss',{method:'POST',headers:{Authorization:'Bearer member','Content-Type':'application/json'},body:JSON.stringify(body)}));
+ const staff=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{assert.match(path,/^ruono_staff_members\?/);return [{role:'operations_staff'}];}});
+ assert.equal((await submit(staff,data)).status,403);
+ const owner=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{if(path.startsWith('ruono_staff_members?'))return [{role:'owner'}];assert.equal(path,'rpc/ruono_record_stock_loss');assert.equal(args.p_actor,actor);assert.equal(args.p_quantity,2);return {id,after_qty:3};}});
+ assert.equal((await submit(owner,{...data,quantity:0})).status,400);
+ assert.equal((await submit(owner,data)).status,201);
+});
