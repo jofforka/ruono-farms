@@ -175,7 +175,7 @@ test('staff access changes derive actor from verified identity',async()=>{
 test('promotion quotes require authentication and use server-computed totals',async()=>{
  const promotion={id:randomUUID(),code:'TEST10',kind:'percentage',discountKobo:1000};
  const handler=commerceHandler({authenticate:async auth=>auth==='Bearer customer'?{id:actor}:null,db:async(path,args)=>{
- if(path.startsWith('ruono_catalogue?'))return [{revision:1,data:{products:[{id:'p',name:'Product',variants:[{id:'sku',name:'Pack',priceKobo:10000,stock:5}]}]}}];
+ if(path.startsWith('ruono_catalogue?'))return [{revision:1,data:{products:[{id:'p',name:'Product',active:true,variants:[{id:'sku',name:'Pack',active:true,priceKobo:10000,stock:5}]}]}}];
  assert.equal(path,'rpc/ruono_promotion_quote');assert.equal(args.p_customer,actor);assert.equal(args.p_subtotal,10000);assert.equal(args.p_delivery,0);return promotion;
  }});
  const input={lines:[{kind:'product',sku:'sku',quantity:1}],fulfillment:'Pickup',promotionCode:'TEST10',discountKobo:9999};
