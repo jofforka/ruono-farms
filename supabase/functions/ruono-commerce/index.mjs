@@ -139,7 +139,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
@@ -174,6 +174,18 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(typeof x.requestId==='string'&&requestId.test(x.requestId)&&typeof x.sku==='string'&&x.sku.length>0&&x.sku.length<=128&&Number.isInteger(x.quantity)&&x.quantity>0&&x.quantity<=1000000000&&Number.isInteger(x.revision)&&x.revision>=0&&(x.unitCostKobo===null||(Number.isSafeInteger(x.unitCostKobo)&&x.unitCostKobo>=0&&x.unitCostKobo<=100000000000))&&typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.trim().length<=200&&['opening','purchase'].includes(x.kind),'Invalid acquisition.');
           need(x.supplierId==null||(typeof x.supplierId==='string'&&requestId.test(x.supplierId)&&x.kind==='purchase'),'Invalid supplier.');
           return json(await rpc('acquire_stock',{p_actor:user.id,p_request:x.requestId,p_sku:x.sku,p_quantity:x.quantity,p_revision:x.revision,p_unit_cost:x.unitCostKobo,p_reference:x.reference.trim(),p_kind:x.kind,p_supplier:x.supplierId??null}),201);
+        }
+        if(path==='management/agreement-draft'||path==='management/agreement-withdraw'){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          const x=await readJson(request,4096);
+          need(typeof x.id==='string'&&requestId.test(x.id),'Invalid draft identifier.');
+          if(path==='management/agreement-withdraw'){
+            need(typeof x.reason==='string'&&x.reason.trim().length>=3&&x.reason.trim().length<=500,'Invalid withdrawal reason.');
+            return json(await rpc('withdraw_investor_draft',{p_actor:user.id,p_id:x.id,p_reason:x.reason.trim()}));
+          }
+          const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+          need(typeof x.email==='string'&&x.email.trim().length<=254&&x.email.includes('@')&&['capital','strategic_partner'].includes(x.type)&&Number.isSafeInteger(x.capitalKobo)&&x.capitalKobo>=0&&x.capitalKobo<=100000000000000&&(x.type!=='capital'||x.capitalKobo>0)&&Number.isInteger(x.shareBps)&&x.shareBps>=1&&x.shareBps<=10000&&date(x.start)&&(x.end===null||(date(x.end)&&x.end>=x.start))&&['monthly','quarterly','annual','manual'].includes(x.cadence)&&typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.trim().length<=200,'Invalid agreement terms.');
+          return json(await rpc('create_investor_draft',{p_actor:user.id,p_id:x.id,p_email:x.email.trim(),p_type:x.type,p_capital:x.capitalKobo,p_bps:x.shareBps,p_start:x.start,p_end:x.end,p_cadence:x.cadence,p_reference:x.reference.trim()}),201);
         }
         if(path==='management/reconciliation'||path==='management/payment-event'){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
