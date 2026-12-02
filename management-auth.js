@@ -9,26 +9,51 @@ const modules = {
  owner:['Business reports','Staff management','Approvals','Sales','Inventory','Finance','Dispatch'],
  operations_staff:['Sales','Inventory','Finance','Dispatch']
 };
+let viewSequence=0;
+async function openModule(name,button) {
+ const seq=++viewSequence;
+ const target=document.getElementById('management-content');
+ for(const b of document.querySelectorAll('#management-modules button')) b.setAttribute('aria-current',b===button?'page':'false');
+ target.replaceChildren();
+ const heading=document.createElement('h2');heading.textContent=name;target.append(heading);
+ const note=document.createElement('p');target.append(note);
+ const staff=['Staff management','Staff permissions'].includes(name);
+ const orders=['Overview','Sales','Business reports','Dispatch'].includes(name);
+ if(!staff&&!orders){note.textContent='This module is not operational yet. No records can be changed here.';return;}
+ note.textContent='Loading verified business records…';
+ try{
+ const response=await fetch(base+'/functions/v1/ruono-commerce/management/'+(staff?'staff':'orders'),{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
+ if(!response.ok)throw Error('Unable to load records ('+response.status+').');
+ const rows=await response.json();
+ if(seq!==viewSequence||!session)return;
+ note.textContent=staff?'Active and inactive staff accounts. Read-only.':'Latest 100 online orders only. Physical sales and accounting are not yet integrated.';
+ if(!rows.length){const p=document.createElement('p');p.textContent='No records found.';target.append(p);return;}
+ const table=document.createElement('table');const head=table.createTHead().insertRow();
+ for(const label of staff?['Name','Role','Status']:['Order','Status','Date','Order value']){const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);}
+ const body=table.createTBody();
+ for(const row of rows){const tr=body.insertRow();for(const value of staff?[row.display_name,row.role,row.active?'Active':'Inactive']:[row.id,row.status,new Date(row.createdAt).toLocaleDateString('en-NG'),Number.isFinite(row.totalKobo)?new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format(row.totalKobo/100):'Unavailable'])tr.insertCell().textContent=value;}
+ const wrap=document.createElement('div');wrap.className='management-table';wrap.append(table);target.append(wrap);
+ }catch(error){if(seq===viewSequence&&session)note.textContent=error.message;}
+}
 function renderWorkspace(role) {
  const grid=document.getElementById('management-modules');
  grid.replaceChildren();
- for(const name of modules[role]) {
-   const card=document.createElement('article');
-   const heading=document.createElement('h3');
-   heading.textContent=name;
-   const note=document.createElement('p');
-   note.textContent='Integration pending';
-   card.append(heading,note);
-   grid.append(card);
+ for(const name of ['Overview',...modules[role]]) {
+ const button=document.createElement('button');button.type='button';button.textContent=name;
+ button.addEventListener('click',()=>openModule(name,button));grid.append(button);
  }
+ openModule('Overview',grid.firstElementChild);
 }
 let session;
 let timer;
 async function signOut() {
   const token = session?.access_token;
   session = undefined;
+  viewSequence++;
+  document.getElementById('management-content').replaceChildren();
   clearTimeout(timer);
   panel.hidden = true;
+  document.body.classList.remove('management-signed-in');
   document.getElementById('management-modules').replaceChildren();
   document.getElementById('management-role').textContent = '';
   form.hidden = false;
@@ -60,7 +85,8 @@ form.addEventListener('submit',async event=>{
     form.reset();
     form.hidden=true;
     panel.hidden=false;
-    status.textContent='Identity verified. Operational controls are not yet enabled.';
+    document.body.classList.add('management-signed-in');
+    status.textContent='Identity verified.';
     timer=setTimeout(signOut,Math.max(0,Math.min(900,Number(session.expires_in)||0))*1000);
   }catch(error){
     await signOut();
