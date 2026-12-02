@@ -18,6 +18,21 @@ async function openModule(name,button) {
  const heading=document.createElement('h2');heading.textContent=name;target.append(heading);
  const note=document.createElement('p');target.append(note);
  const staff=['Staff management','Staff permissions'].includes(name);
+ if(name==='Inventory'){
+ note.textContent='Loading live catalogue…';
+ try{
+ const response=await fetch(base+'/functions/v1/ruono-commerce/catalogue',{cache:'no-store'});
+ if(!response.ok)throw Error('Catalogue unavailable.');
+ const data=await response.json();
+ if(seq!==viewSequence||!session)return;
+ const rows=data.products.flatMap(p=>p.variants.map(v=>({product:p.name,variant:v.name,stock:v.stock,price:v.priceKobo})));
+ note.textContent='Published catalogue inventory. Untracked stock is not treated as zero. Read-only.';
+ const search=document.createElement('input');search.type='search';search.placeholder='Search products or variants';search.setAttribute('aria-label','Search inventory');target.append(search);
+ const wrap=document.createElement('div');wrap.className='management-table';target.append(wrap);
+ function draw(){wrap.replaceChildren();const table=document.createElement('table');const head=table.createTHead().insertRow();for(const label of ['Product','Variant','Stock','Price']){const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);}const body=table.createTBody();for(const row of rows.filter(r=>(r.product+' '+r.variant).toLowerCase().includes(search.value.toLowerCase()))){const tr=body.insertRow();for(const value of [row.product,row.variant,row.stock==null?'Untracked':row.stock,row.price==null?'Enquire':new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format(row.price/100)])tr.insertCell().textContent=value;}wrap.append(table);}
+ search.addEventListener('input',draw);draw();
+ }catch(error){if(seq===viewSequence&&session)note.textContent=error.message;}return;
+ }
  const orders=['Overview','Sales','Business reports','Dispatch'].includes(name);
  if(!staff&&!orders){note.textContent='This module is not operational yet. No records can be changed here.';return;}
  note.textContent='Loading verified business records…';
