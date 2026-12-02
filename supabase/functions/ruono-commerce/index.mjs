@@ -139,12 +139,16 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
         const [member] = await db('ruono_staff_members?user_id=eq.' + encodeURIComponent(user.id) + '&active=eq.true&select=role,display_name');
         need(member && ['super_admin','owner','operations_staff'].includes(member.role), 'Management access denied.', 403);
+        if (path === 'management/valuation') {
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          return json(await rpc('inventory_valuation_report',{p_actor:user.id}));
+        }
         if (path === 'management/suppliers' || path === 'management/acquisitions') {
           need(['owner', 'super_admin'].includes(member.role), 'Administrator access required.', 403);
           if (path === 'management/acquisitions') {
