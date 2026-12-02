@@ -58,6 +58,7 @@ function restClient(url, secret) {
     const result = await response.json();
     if (!response.ok) {
       need(result?.message !== 'ruono_reserved_variant', 'Keep variants with open orders in inventory. They may be made inactive.', 409);
+      need(result?.message !== 'ruono_promotion_unavailable','Promotion is no longer available. Review your order.',409);
       throw new Error(`Ruono database request failed (${response.status}, ${result?.code ?? 'unknown'}).`);
     }
     return result;
@@ -77,6 +78,14 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
   };
   const rpc = (name, data) => db(`rpc/ruono_${name}`, data);
 
+  async function applyPromotion(quote,input,customerId){
+    if(input.promotionCode==null||input.promotionCode==='')return quote;
+    need(customerId,'Sign in to use a promotion.',401);
+    need(typeof input.promotionCode==='string'&&/^[A-Z0-9-]{3,32}$/.test(input.promotionCode),'Invalid promotion code.');
+    const promo=await rpc('promotion_quote',{p_code:input.promotionCode,p_customer:customerId,p_subtotal:quote.subtotalKobo,p_delivery:quote.deliveryKobo});
+    need(promo,'Promotion is unavailable or its limit has been reached.',409);
+    return {...quote,promotion:promo,discountKobo:promo.discountKobo,totalKobo:quote.totalKobo-promo.discountKobo};
+  }
   async function placeOrder(input, client, customerId = null) {
     need(typeof input.requestId === 'string' && requestId.test(input.requestId), 'Invalid order request key.');
     const requestHash = digest(JSON.stringify(input)).toString('hex');
@@ -93,11 +102,11 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
         need(await rpc('attempt', { client:clientHash }), 'Too many order attempts. Try again later.', 429);
       }
       const customer = orderCustomer(input);
-      const quote = resolve(config, input, true);
+      const quote = await applyPromotion(resolve(config, input, true),input,customerId);
       need(input.expectedKobo === quote.totalKobo, 'The order total changed. Review the new quote before placing the order.', 409);
       takeStock(config, quote.stock, -1);
       const orderData = { ...quote, stock:[...quote.stock], fulfillment:input.fulfillment, customer };
-      if (await rpc(customerId ? 'place_customer_order' : 'place_order', {
+      if (await rpc(quote.promotion?'place_promoted_order':customerId ? 'place_customer_order' : 'place_order', quote.promotion?{p_revision:config.revision,p_next:catalogueData(config),p_order:order,p_request:input.requestId,p_hash:requestHash,p_data:orderData,p_customer:customerId,p_code:input.promotionCode}: {
         expected_revision:config.revision, next_data:catalogueData(config), order_id:order,
         idempotency_id:input.requestId, payload_hash:requestHash, order_data:orderData, ...(customerId ? {customer_id:customerId} : {})
       })) return publicOrder({ id:order, status:'pending_confirmation', data:orderData });
@@ -139,7 +148,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
@@ -288,6 +297,16 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           return json({revision:await rpc('set_opening_stock',{p_actor:user.id,p_sku:sku,p_quantity:quantity,p_revision:revision})});
         }
         if (path === 'management/orders') return json((await db('ruono_orders?select=id,status,created_at,data&order=created_at.desc&limit=100')).map(row=>({id:row.id,status:row.status,createdAt:row.created_at,totalKobo:row.data.totalKobo})));
+        if(['management/promotions','management/promotion-draft','management/promotion-active'].includes(path)){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          if(method==='GET')return json(await db('ruono_promotions?select=id,code,kind,value,minimum_kobo,starts_at,ends_at,max_uses,per_customer,active&order=created_at.desc&limit=100'));
+          const x=await readJson(request,4096);
+          need(typeof x.id==='string'&&requestId.test(x.id),'Invalid promotion identifier.');
+          if(path==='management/promotion-active'){need(typeof x.active==='boolean','Invalid status.');return json(await rpc('set_promotion_active',{p_actor:user.id,p_id:x.id,p_active:x.active}));}
+          const start=Date.parse(x.start),end=Date.parse(x.end);
+          need(typeof x.code==='string'&&/^[A-Z0-9-]{3,32}$/.test(x.code)&&['fixed','percentage','free_delivery'].includes(x.kind)&&Number.isSafeInteger(x.value)&&(x.kind==='fixed'?x.value>0&&x.value<=100000000000:x.kind==='percentage'?x.value>0&&x.value<=10000:x.value===0)&&Number.isSafeInteger(x.minimumKobo)&&x.minimumKobo>=0&&x.minimumKobo<=100000000000&&Number.isFinite(start)&&Number.isFinite(end)&&end>start&&Number.isInteger(x.maxUses)&&x.maxUses>=1&&x.maxUses<=1000000&&Number.isInteger(x.perCustomer)&&x.perCustomer>=1&&x.perCustomer<=Math.min(1000,x.maxUses),'Invalid promotion terms.');
+          return json(await rpc('create_promotion',{p_actor:user.id,p_id:x.id,p_code:x.code,p_kind:x.kind,p_value:x.value,p_min:x.minimumKobo,p_start:new Date(start).toISOString(),p_end:new Date(end).toISOString(),p_max:x.maxUses,p_per:x.perCustomer}),201);
+        }
         if(path==='management/staff-access'||path==='management/staff-active'||path==='management/dispatch-status'){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
           const x=await readJson(request,4096);
@@ -335,7 +354,8 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
       if (path === 'catalogue' && method === 'GET') return json({ ...publishCatalogue(await read()), checkoutEnabled });
       if (path === 'quote' && method === 'POST') {
         const input = await readJson(request);
-        const { stock, ...quote } = resolve(await read(), input, input.fulfillment != null);
+        let customerId=null;if(input.promotionCode){const user=authenticate&&await authenticate(request.headers.get('authorization'));need(user?.id,'Sign in to use a promotion.',401);customerId=user.id;}
+        const { stock, ...quote } = await applyPromotion(resolve(await read(), input, input.fulfillment != null),input,customerId);
         return json(quote);
       }
       if (path === 'orders' && method === 'POST') {
