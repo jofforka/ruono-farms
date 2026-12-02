@@ -1,0 +1,1 @@
+do $$ declare f record; begin for f in select pg_get_functiondef(oid) as definition from pg_proc where pronamespace='public'::regnamespace and proname in ('ruono_restock','ruono_set_opening_stock') loop execute replace(f.definition,'''owner'',''super_admin'',''operations_staff''','''owner'',''super_admin'''); end loop; end $$;

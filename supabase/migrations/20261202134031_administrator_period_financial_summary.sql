@@ -1,0 +1,8 @@
+create function public.ruono_financial_summary(p_actor uuid,p_start timestamptz,p_end timestamptz) returns jsonb language plpgsql security invoker set search_path='' as $$
+begin
+if not exists(select 1 from public.ruono_staff_members where user_id=p_actor and active and role in ('owner','super_admin')) then raise exception 'Access denied'; end if;
+if p_start is null or p_end is null or p_end<=p_start or p_end-p_start>interval '366 days' then raise exception 'Invalid reporting period'; end if;
+return jsonb_build_object('physical_sales_kobo',(select coalesce(sum(total_kobo),0) from public.ruono_pos_sales where created_at>=p_start and created_at<p_end),'physical_sales_count',(select count(*) from public.ruono_pos_sales where created_at>=p_start and created_at<p_end),'approved_expenses_kobo',(select coalesce(sum(amount_kobo),0) from public.ruono_expenses where status='approved' and created_at>=p_start and created_at<p_end),'pending_expenses_kobo',(select coalesce(sum(amount_kobo),0) from public.ruono_expenses where status='pending' and created_at>=p_start and created_at<p_end),'online_order_count',(select count(*) from public.ruono_orders where status<>'cancelled' and created_at>=p_start and created_at<p_end),'online_order_value_kobo',(select coalesce(sum((data->>'totalKobo')::numeric),0) from public.ruono_orders where status<>'cancelled' and created_at>=p_start and created_at<p_end),'profit_kobo',null,'online_verified_receipts_kobo',null);
+end; $$;
+revoke all on function public.ruono_financial_summary(uuid,timestamptz,timestamptz) from public,anon,authenticated;
+grant execute on function public.ruono_financial_summary(uuid,timestamptz,timestamptz) to service_role;

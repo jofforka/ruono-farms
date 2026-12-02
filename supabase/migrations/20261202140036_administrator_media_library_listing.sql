@@ -1,0 +1,1 @@
+create policy ruono_admin_image_list on storage.objects for select to authenticated using(bucket_id='ruono-product-images' and exists(select 1 from public.ruono_staff_members where user_id=(select auth.uid()) and active and role in ('owner','super_admin')));
