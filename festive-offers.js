@@ -18,12 +18,10 @@ async function load(){
  const search=make('input');search.type='search';search.placeholder='Find a package or ingredient';search.setAttribute('aria-label','Search festive packages');
  const category=make('select');category.setAttribute('aria-label','Filter package collection');
  for(const key of ['',...groups]){const option=make('option',key?(titles[key]||key):'All collections');option.value=key;category.append(option);}
- const chooser=make('div',undefined,'festive-category-grid');chooser.setAttribute('role','group');chooser.setAttribute('aria-label','Choose a package collection');
- for(const key of groups){const b=make('button',undefined,'festive-category-card');b.type='button';b.dataset.key=key;b.setAttribute('aria-pressed','false');const img=offerPhoto({collection:key});img.alt='';b.append(img,make('strong',titles[key]||key),make('small',offers.filter(o=>o.collection===key).length+' packages'));b.onclick=()=>{category.value=key;render();};chooser.append(b);}
- category.value=groups[0]||'';
+ category.value='';
  const sort=make('select');sort.setAttribute('aria-label','Sort packages');
  for(const [key,label] of [['default','Recommended'],['low','Price: low to high'],['high','Price: high to low']]){const option=make('option',label);option.value=key;sort.append(option);}
- const budget=make('input');budget.type='number';budget.min='0';budget.step='1';budget.placeholder='Max budget (₦)';budget.setAttribute('aria-label','Maximum package budget in naira');filters.append(search,category,sort,budget);
+ const budget=make('input');budget.type='number';budget.min='0';budget.step='1';budget.placeholder='Max budget (₦)';budget.setAttribute('aria-label','Maximum package budget in naira');filters.append(search,sort,budget); const picker=make('label','Choose a hamper collection','festive-picker');picker.append(category);const advanced=make('details',undefined,'festive-advanced');advanced.append(make('summary','Search, sort & budget'),filters);
  const status=make('p',undefined,'festive-count');status.setAttribute('role','status');
  const grid=make('div',undefined,'festive-market-grid');
  const dialog=make('dialog',undefined,'festive-dialog');dialog.setAttribute('aria-labelledby','festive-dialog-title');
@@ -54,7 +52,6 @@ async function load(){
  body.append(form);dialog.showModal();close.focus();
  }
  function render(){
- for(const b of chooser.children)b.setAttribute('aria-pressed',String(b.dataset.key===category.value));
  const q=search.value.trim().toLowerCase();let visible=offers.filter(o=>(!category.value||o.collection===category.value)&&(!budget.value||o.priceKobo<=Number(budget.value)*100)&&[o.name,titles[o.collection]||o.collection,...o.contents].join(' ').toLowerCase().includes(q));
  if(sort.value!=='default')visible.sort((a,b)=>sort.value==='low'?a.priceKobo-b.priceKobo:b.priceKobo-a.priceKobo);
  status.textContent=visible.length+' package'+(visible.length===1?'':'s');grid.replaceChildren();
@@ -69,7 +66,7 @@ async function load(){
  }
  if(!visible.length)grid.append(make('p','No matching packages. Try another search or collection.'));
  }
- budget.addEventListener('input',render);search.addEventListener('input',render);category.addEventListener('change',render);sort.addEventListener('change',render);root.replaceChildren(chooser,make('p','Photos illustrate collections; exact contents are listed in each package.'),filters,status,grid,dialog);render();
+ budget.addEventListener('input',render);search.addEventListener('input',render);category.addEventListener('change',render);sort.addEventListener('change',render);root.replaceChildren(picker,advanced,status,grid,make('small','Collection photos are illustrative; see exact package contents.'),dialog);render();
  }catch{const retry=make('button','Try again','festive-view');retry.type='button';retry.addEventListener('click',load);const a=make('a','Contact our team');a.href='https://wa.me/2348137216136';root.replaceChildren(make('p','Unable to load festive packages.'),retry,a);}
 }
 load();
