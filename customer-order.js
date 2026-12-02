@@ -1,4 +1,4 @@
-import {getCustomerProfile} from './customer-session.js';
+import {getCustomerProfile,getSession} from './customer-session.js';
 import { money, request, element } from './commerce-api.js';
 import { clearCartAfterOrder, orderLines } from './store.js?v=20261002-sources-v1';
 
@@ -26,6 +26,7 @@ if (checkout) {
   const submit = checkout.querySelector('button[type=submit]');
   let reviewed;
   let pending;
+  let pendingToken;
   let booked = false;
   let enabled = false;
   let busy = false;
@@ -81,12 +82,13 @@ if (checkout) {
           status.textContent = 'Your cart changed. Review the updated total.';
           return;
         }
+        pendingToken=getSession()?.access_token;
         pending = {
           ...reviewed.input, requestId:crypto.randomUUID(), expectedKobo:reviewed.quote.totalKobo,
           customer:{ name:byId('customerName').value, phone:byId('customerPhone').value, address:address.value, note:byId('orderNote').value }
         };
       }
-      const order = await request('orders', { method:'POST', data:pending });
+      const order = await request('orders', { method:'POST', data:pending,token:pendingToken });
       booked = true;
       clearCartAfterOrder();
       sessionStorage.setItem('runo-last-order', order.id);
@@ -97,6 +99,7 @@ if (checkout) {
       status.textContent = error.message;
       if (pending && error.status && error.status < 500 && error.status !== 429) {
         pending = undefined;
+        pendingToken=undefined;
         resetReview();
       } else if (pending) submit.textContent = 'Retry the same order';
     } finally {
