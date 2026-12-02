@@ -169,6 +169,13 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   }
   const budget = view('hamper-budget');
   const quick = element('a'); quick.className='hamper-quick-review'; quick.href='#hamper-selection'; quick.setAttribute('aria-label','Review selected basket products'); form.append(quick);
+  let step=1;
+  const showStep = (next, focus=true) => { step=next; form.querySelectorAll('[data-hamper-step]').forEach(p=>{p.hidden=Number(p.dataset.hamperStep)!==step});form.querySelectorAll('[data-step]').forEach(p=>{if(Number(p.dataset.step)===step)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current')});if(focus){const heading=form.querySelector('[data-hamper-step="'+step+'"] h3, [data-hamper-step="'+step+'"] h4');if(heading){heading.tabIndex=-1;heading.focus();heading.scrollIntoView({block:'start'});}}};
+  view('hamper-next').onclick=()=>{if(currentSize()&&currentWrap())showStep(2);else form.reportValidity()};
+  view('hamper-back').onclick=()=>showStep(1);
+  view('hamper-review').onclick=()=>showStep(3);
+  view('hamper-edit').onclick=()=>showStep(2);
+  quick.onclick=e=>{e.preventDefault();if(currentSize()&&currentWrap())showStep(3)};
   budget.oninput = () => { updateSummary(); };
   function photoFor(item) {
     const photo = element('img');
@@ -233,7 +240,10 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
       ? (total <= target * 100 ? money(Math.round(target * 100) - total) + ' remaining in your budget' : money(total - Math.round(target * 100)) + ' above your budget')
       : '';
     quick.textContent = [...selected.values()].reduce((sum,qty)=>sum+qty,0)+' packs · '+money(total)+' · Review basket';
-    quick.hidden = !size;
+    quick.hidden = !size || !wrap;
+    view('hamper-next').disabled = pending || !size || !wrap;
+    view('hamper-review').disabled = pending || !selected.size;
+    view('hamper-back').disabled = view('hamper-edit').disabled = pending;
     addHamper.disabled = pending || !size || !wrap || selected.size === 0;
   }
 
@@ -364,6 +374,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   form.onsubmit = async event => {
     event.preventDefault();
     if (addHamper.disabled) return;
+    if(step!==3){showStep(3);return;}
     const gift = { recipient:view('gift-recipient').value, phone:view('gift-phone').value, message:view('gift-message').value };
     const components = [...selected].map(([sku, quantity]) => ({ sku, quantity }));
     pending = true;
@@ -420,8 +431,9 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   clear.onclick=()=>{try{localStorage.removeItem(draftKey);draftStatus.textContent='Saved hamper deleted.';}catch{draftStatus.textContent='Unable to delete saved hamper.';}};
   draftPanel.append(save,resume,clear,draftStatus);
   draftPanel.className='hamper-draft-panel';
-  form.append(draftPanel);
+  const optional=element('details');optional.append(element('summary','Saved hamper options'),draftPanel);form.append(optional);
   form.parentElement.hidden = false;
+  showStep(1,false);
   render();
 }
 
