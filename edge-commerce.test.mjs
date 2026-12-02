@@ -171,3 +171,21 @@ test('staff access changes derive actor from verified identity',async()=>{
  const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{if(path.startsWith('ruono_staff_members?'))return [{role:'owner'}];assert.equal(path,'rpc/ruono_set_operations_active');assert.equal(args.p_actor,actor);assert.equal(args.p_target,id);assert.equal(args.p_active,false);return {user_id:id,active:false};}});
  const response=await handler(new Request(root+'management/staff-active',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({id,active:false,actor:randomUUID()})}));assert.equal(response.status,200);
 });
+
+test('promotion quotes require authentication and use server-computed totals',async()=>{
+ const promotion={id:randomUUID(),code:'TEST10',kind:'percentage',discountKobo:1000};
+ const handler=commerceHandler({authenticate:async auth=>auth==='Bearer customer'?{id:actor}:null,db:async(path,args)=>{
+ if(path.startsWith('ruono_catalogue?'))return [{revision:1,data:{products:[{id:'p',name:'Product',variants:[{id:'sku',name:'Pack',priceKobo:10000,stock:5}]}]}}];
+ assert.equal(path,'rpc/ruono_promotion_quote');assert.equal(args.p_customer,actor);assert.equal(args.p_subtotal,10000);assert.equal(args.p_delivery,0);return promotion;
+ }});
+ const input={lines:[{kind:'product',sku:'sku',quantity:1}],fulfillment:'Pickup',promotionCode:'TEST10',discountKobo:9999};
+ const send=auth=>handler(new Request(root+'quote',{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:auth}:{})},body:JSON.stringify(input)}));
+ assert.equal((await send()).status,401);
+ const response=await send('Bearer customer');assert.equal(response.status,200);const q=await response.json();assert.equal(q.totalKobo,9000);assert.equal(q.discountKobo,1000);
+});
+test('promotion administration rejects operational staff',async()=>{
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{assert.match(path,/^ruono_staff_members\?/);return [{role:'operations_staff'}];}});
+ for(const [path,method] of [['promotions','GET'],['promotion-draft','POST'],['promotion-active','POST']]){
+ const response=await handler(new Request(root+'management/'+path,{method,headers:{Authorization:'Bearer staff','Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})}));assert.equal(response.status,403);
+ }
+});
