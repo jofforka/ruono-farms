@@ -189,3 +189,17 @@ test('promotion administration rejects operational staff',async()=>{
  const response=await handler(new Request(root+'management/'+path,{method,headers:{Authorization:'Bearer staff','Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})}));assert.equal(response.status,403);
  }
 });
+
+test('contribution and expense allocation are administrator-only',async()=>{
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{assert.match(path,/^ruono_staff_members\?/);return [{role:'operations_staff'}];}});
+ for(const [path,method] of [['expense-allocations','GET'],['contribution','GET'],['allocate-expense','POST']]){
+ const response=await handler(new Request(root+'management/'+path,{method,headers:{Authorization:'Bearer staff','Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})}));assert.equal(response.status,403);
+ }
+});
+test('expense allocation uses authenticated actor and validates positive amount',async()=>{
+ const id=randomUUID(),expenseId=randomUUID(),transaction=randomUUID();
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{if(path.startsWith('ruono_staff_members?'))return [{role:'owner'}];assert.equal(path,'rpc/ruono_allocate_expense');assert.equal(args.p_actor,actor);assert.equal(args.p_expense,expenseId);assert.equal(args.p_amount,1000);assert.equal(args.p_reverse,null);return {id};}});
+ const data={id,expenseId,channel:'pos',transaction,amountKobo:1000,note:'Documented cost allocation',actor:randomUUID()};
+ const send=x=>handler(new Request(root+'management/allocate-expense',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify(x)}));
+ assert.equal((await send({...data,amountKobo:0})).status,400);assert.equal((await send(data)).status,201);
+});
