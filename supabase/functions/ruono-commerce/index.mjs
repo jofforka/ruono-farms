@@ -77,7 +77,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
   };
   const rpc = (name, data) => db(`rpc/ruono_${name}`, data);
 
-  async function placeOrder(input, client) {
+  async function placeOrder(input, client, customerId = null) {
     need(typeof input.requestId === 'string' && requestId.test(input.requestId), 'Invalid order request key.');
     const requestHash = digest(JSON.stringify(input)).toString('hex');
     const order = randomBytes(18).toString('base64url');
@@ -85,7 +85,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
       const config = await read();
       const previous = await findOrder('request_id', input.requestId);
       if (previous) {
-        need(previous.request_hash === requestHash, 'This request key already belongs to another order.', 409);
+        need((previous.customer_user_id ?? null) === customerId && previous.request_hash === requestHash, 'This request key already belongs to another order.', 409);
         return publicOrder(previous);
       }
       if (attempt === 0) {
@@ -97,9 +97,9 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
       need(input.expectedKobo === quote.totalKobo, 'The order total changed. Review the new quote before placing the order.', 409);
       takeStock(config, quote.stock, -1);
       const orderData = { ...quote, stock:[...quote.stock], fulfillment:input.fulfillment, customer };
-      if (await rpc('place_order', {
+      if (await rpc(customerId ? 'place_customer_order' : 'place_order', {
         expected_revision:config.revision, next_data:catalogueData(config), order_id:order,
-        idempotency_id:input.requestId, payload_hash:requestHash, order_data:orderData
+        idempotency_id:input.requestId, payload_hash:requestHash, order_data:orderData, ...(customerId ? {customer_id:customerId} : {})
       })) return publicOrder({ id:order, status:'pending_confirmation', data:orderData });
     }
     need(false, 'The store is busy. Retry the same order.', 503);
@@ -230,8 +230,9 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
       if (path === 'orders' && method === 'POST') {
         need(checkoutEnabled, 'Online ordering is currently closed.', 503);
         const client = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
-        return json(await placeOrder(await readJson(request), client), 201);
+        const authorization=request.headers.get('authorization');let customerId=null;if(authorization){const user=authenticate&&await authenticate(authorization);need(user?.id,'Sign in again before placing your order.',401);customerId=user.id;}return json(await placeOrder(await readJson(request), client, customerId), 201);
       }
+      if(path==='customer/orders'&&method==='GET'){const user=authenticate&&await authenticate(request.headers.get('authorization'));need(user?.id,'Authentication required.',401);const rows=await db('ruono_orders?customer_user_id=eq.'+encodeURIComponent(user.id)+'&select=id,status,created_at,data&order=created_at.desc&limit=100');return json(rows.map(row=>({...publicOrder(row),createdAt:row.created_at})));}
       if (path === 'track' && method === 'POST') {
         const { id } = await readJson(request, 1024);
         need(typeof id === 'string' && orderId.test(id), 'Order not found.', 404);
