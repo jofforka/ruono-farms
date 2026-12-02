@@ -139,12 +139,18 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
         const [member] = await db('ruono_staff_members?user_id=eq.' + encodeURIComponent(user.id) + '&active=eq.true&select=role,display_name');
         need(member && ['super_admin','owner','operations_staff'].includes(member.role), 'Management access denied.', 403);
+        if(path==='management/acquire-stock'){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          const x=await readJson(request,4096);
+          need(typeof x.requestId==='string'&&requestId.test(x.requestId)&&typeof x.sku==='string'&&x.sku.length>0&&x.sku.length<=128&&Number.isInteger(x.quantity)&&x.quantity>0&&x.quantity<=1000000000&&Number.isInteger(x.revision)&&x.revision>=0&&Number.isSafeInteger(x.unitCostKobo)&&x.unitCostKobo>=0&&x.unitCostKobo<=100000000000&&typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.trim().length<=200&&['opening','purchase'].includes(x.kind),'Invalid acquisition.');
+          return json(await rpc('acquire_stock',{p_actor:user.id,p_request:x.requestId,p_sku:x.sku,p_quantity:x.quantity,p_revision:x.revision,p_unit_cost:x.unitCostKobo,p_reference:x.reference.trim(),p_kind:x.kind,p_supplier:null}),201);
+        }
         if(path==='management/financial-summary'){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
           const x=await readJson(request,1024);
