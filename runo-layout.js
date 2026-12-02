@@ -13,6 +13,7 @@ for (const nav of document.querySelectorAll('.runo-mobile-nav, .runo-desktop-nav
  gift.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8H8a3 3 0 1 1 3-3zM12 8h4a3 3 0 1 0-3-3z"/></svg><span>Specials</span>';
  gift.setAttribute('aria-label','Ruono Specials');
  const market=find('farmers-market.html')||document.createElement('a');market.href='farmers-market.html';market.setAttribute('aria-label','Farmers Market');market.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9m0 4C5 13 3 9 3 4c5 0 9 3 9 9zm0 3c7 0 9-4 9-9-5 0-9 3-9 9z"/></svg><span>Market</span>';
+ label(market,mobile?'Market':'Farmers Market');
  nav.classList.add('runo-nav-six');
  nav.replaceChildren(home,shop,market,gift,cart,...(!mobile&&orders?[orders]:[]),account);
  for(const a of nav.querySelectorAll('a')){a.removeAttribute('aria-current');if(a.getAttribute('href')===currentPage)a.setAttribute('aria-current','page');}
