@@ -99,7 +99,7 @@ function imageControl(row,field){
  async function load(reset){const run=++generation;if(reset){offset=0;grid.replaceChildren();}more.disabled=true;try{const prefix=folder.value;const page=await list(prefix,offset);if(run!==generation||!isCurrent())return;for(const f of page){if(!f.id||!/^[a-f0-9-]{36}\.jpg$/i.test(f.name))continue;const url=root+'public/ruono-product-images/'+prefix+'/'+f.name;const b=addButton('Use image',()=>{row.image=url;field.value=url;refresh();box.dispatchEvent(new Event('catalogue-image-change',{bubbles:true}));library.hidden=true;message.textContent='Image selected. Publish changes to apply.';});const img=element('img');img.src=url;img.alt='Uploaded catalogue photograph';img.loading='lazy';b.prepend(img);grid.append(b);}offset+=page.length;more.hidden=page.length<100;if(!grid.children.length)grid.append(element('p','No photographs in this collection.'));}catch(e){message.textContent=e.message;}finally{if(run===generation)more.disabled=false;}}
  if(!folders.length){library.append(element('p','No uploaded photographs yet.'));return;}folder.onchange=()=>load(true);library.append(folder,grid,more);await load(true);
  }catch(e){library.replaceChildren(element('p',e.message));}finally{browse.disabled=false;}});
- box.append(preview,picker,message,browse,library,addButton('Remove image from draft',()=>{if(confirm('Remove the current image from this entry?')){row.image='';field.value='';refresh();box.dispatchEvent(new Event('catalogue-image-change',{bubbles:true}));}}));return box;
+ box.append(preview,picker,message,browse,library,addButton('Remove image from draft',()=>{if(uploads){message.textContent='Wait for uploads to finish.';return;}if(confirm('Remove the current image from this entry?')){row.image='';field.value='';refresh();box.dispatchEvent(new Event('catalogue-image-change',{bubbles:true}));}}));return box;
 }
 function basketChoices(row) {
   const group = element('fieldset');
@@ -177,7 +177,7 @@ function renderRows(group, rows, host) {
         const count = parts.reduce((sum,part)=>sum+(Number(part.quantity)||0),0);
         item.append(element('p', count + ' total product packs · ' + (row.active ? 'Published' : 'Draft')));
         item.append(addButton('Duplicate as draft', () => {
-          const copy = structuredClone(row);
+          if(uploads){status.textContent='Wait for image uploads to finish.';return;}const copy = structuredClone(row);
           copy.id = '';
           copy.name = (row.name || 'Hamper') + ' — copy';
           copy.active = false;
@@ -185,20 +185,20 @@ function renderRows(group, rows, host) {
           draw();
         }));
       }
-      if (row.id !== 'runo-specials') item.append(addButton('Remove entry', () => { if(confirm('Remove this entry from the draft? Changes take effect only after publishing.')){rows.splice(index,1); draw();} }));
+      if (row.id !== 'runo-specials') item.append(addButton('Remove entry', () => { if(uploads){status.textContent='Wait for image uploads to finish.';return;}if(confirm('Remove this entry from the draft? Changes take effect only after publishing.')){rows.splice(index,1); draw();} }));
       list.append(item);
     });applyFilters();
   }
   draw();
   const entryNames = { hampers:'ready-made hamper', components:'product', baskets:'basket size', packaging:'packaging option' };
-  host.append(addButton(`Add ${entryNames[group] ?? 'entry'}`, () => { rows.push({});search.value=''; draw(); }));
+  host.append(addButton(`Add ${entryNames[group] ?? 'entry'}`, () => { if(uploads){status.textContent='Wait for image uploads to finish.';return;}rows.push({});search.value='';filter.value='all';draw(); }));
 }
 function renderCatalogue() {
   const editor = byId('catalogue-editor');
   editor.replaceChildren();
   fieldNumber = 0;
   const tabs=element('nav');tabs.className='cms-tabs';tabs.setAttribute('aria-label','Catalogue sections');
-  for(const key of groups){const b=addButton((key==='festiveOffers'?'Festive packages':labels[key])+' · '+(config[key]?.length??0),()=>{selected=key;renderCatalogue();});b.setAttribute('aria-pressed',String(selected===key));tabs.append(b);}editor.append(tabs);
+  for(const key of groups){const b=addButton((key==='festiveOffers'?'Festive packages':labels[key])+' · '+(config[key]?.length??0),()=>{if(uploads){status.textContent='Wait for image uploads to finish.';return;}selected=key;renderCatalogue();});b.setAttribute('aria-pressed',String(selected===key));tabs.append(b);}editor.append(tabs);
   const guidance = {
     hampers:'Choose the products and pack sizes that go into each hamper. Add a photo, price and collection, then mark it available to publish. Stock is checked from its contents.',
     baskets:'Set a price, capacity and allowed storage classes. For products you want customers to add, set confirmed stock, capacity units and a matching storage class under Products.',
@@ -206,7 +206,7 @@ function renderCatalogue() {
   };
   const offers = element('section'); offers.className='commerce-panel'; offers.append(element('h2','Seasonal enquiry packages'));
   if (config.festiveOffers === undefined) offers.append(addButton('Import initial 13 festive packages', async()=>{try{const response=await fetch('festive-hampers-2026.json');if(!response.ok)throw Error('Import unavailable');const rows=await response.json();config.festiveOffers=rows.map(o=>({...o,active:true}));renderCatalogue();status.textContent='Review imported packages and save catalogue.';}catch(e){status.textContent=e.message;}}));
-  else renderRows('festiveOffers',config.festiveOffers,offers);
+  else if(selected==='festiveOffers')renderRows('festiveOffers',config.festiveOffers,offers);
   if(selected==='festiveOffers') editor.append(offers);
   for (const key of groups.filter(k=>k===selected&&k!=='festiveOffers')) {
     const label = labels[key];
