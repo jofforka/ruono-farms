@@ -32,3 +32,9 @@ Baseline reviewed December 2, 2026 against main at `29c1391`, the live GitHub Pa
 - Service worker scope and asset fallback corrected in a73faed; product cards, festive marketplace and hamper controls refined in 8eef95e.
 - Browser rendering, accessibility, offline cache behaviour and signed-in supplier workflow still require controlled verification. No claim of completed visual acceptance.
 - Financial dependencies and checkout gates remain unchanged.
+
+## Inventory costing foundation
+
+- Applied live migration 20261202161239_inventory_weighted_cost_foundation and persisted it in commit 4cf424e. Private valuation table tracks quantities and weighted unit costs at 12 decimal places. Catalogue stock changes synchronize balances; acquisitions update cost under the existing catalogue transaction lock. Existing historical balances are not backfilled; unknown costs remain null. Uncosted increases, including cancellation restoration, conservatively invalidate valuation. This is not yet a complete COGS engine.
+- Live SQL checks passed for weighted mean, unknown starting cost, empty-stock acquisition, unknown acquisition cost and explicitly documented zero cost. RLS enabled; anonymous read and authenticated update denied; service update allowed; stock-sync trigger enabled.
+- Pending: rollback transaction tests of acquisition and replay, sale cost snapshots, reservation restoration using original costs, authorized valuation reporting, concurrency and migration replay tests, advisor review. Do not calculate or distribute profit until payment/refund/fee reconciliation and cost completeness are verified. Checkout gate unchanged.
