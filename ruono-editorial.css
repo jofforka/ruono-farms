@@ -60,3 +60,18 @@ body[data-destination]{background:radial-gradient(ellipse at 12% 0%,#e4eddf 0,tr
 }
 @media(max-width:740px){.runo-mobile-nav{border-radius:30px;padding:6px;bottom:calc(8px + env(safe-area-inset-bottom));gap:2px}.runo-mobile-nav a{border-radius:24px;min-height:52px;min-width:0}.runo-mobile-nav a[aria-current=page],.runo-mobile-nav .runo-nav-special[aria-current=page]{background:#173b2c;color:#fff;box-shadow:inset 0 1px 1px #ffffff30}.runo-mobile-nav a:focus-visible{outline:3px solid #a57837;outline-offset:1px}.runo-home .runo-hero,.commerce-page .gifting-hero{border-radius:24px}.runo-browse .productGrid .card{border-radius:18px}}
 @media(prefers-reduced-transparency:reduce){.runo-header,.runo-mobile-nav{background:#f5f8f2;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* Premium tactile marketplace controls */
+.runo-browse .productGrid .card{padding:0;isolation:isolate}
+.runo-browse .productImageButton{border:0;border-radius:17px 17px 0 0;background:#f1f3eb}
+.runo-browse .productActionRow .addBtn{border-radius:999px;min-height:44px}
+.runo-browse .variantBox select{border-radius:12px;border:1px solid #c8d6c4;background:#f8faf6;color:#173b2c}
+.ruono-discover-grid a,.festive-market-card,.runo-browse .productGrid .card{transition:box-shadow .2s ease,transform .2s ease}
+@media(hover:hover) and (pointer:fine){.ruono-discover-grid a:hover,.festive-market-card:hover,.runo-browse .productGrid .card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #173b2c19}}
+.festive-category-card,.festive-market-card{border-radius:22px}.festive-market-art,.festive-category-card img{border-radius:15px}
+.festive-dialog{border-radius:28px;box-shadow:0 24px 80px #102d2240}
+.hamper-steps{gap:4px;padding:5px;border-radius:999px;background:#e7eee2}.hamper-steps span{border-radius:999px;background:transparent}.hamper-steps [aria-current=step]{background:#173b2c;color:#fff}
+.gift-summary{border-radius:26px;background:#f5f7ef;box-shadow:0 10px 32px #173b2c14}
+.hamper-quick-review:not([hidden]){border-radius:22px;bottom:calc(92px + env(safe-area-inset-bottom))}
+@media(max-width:740px){.festive-dialog{max-height:calc(100dvh - 24px);padding:16px}.hamper-steps span{font-size:.75rem}.runo-browse .cardBody{gap:8px}}
+@media(prefers-reduced-motion:reduce){.ruono-discover-grid a,.festive-market-card,.runo-browse .productGrid .card{transition:none;transform:none}}
