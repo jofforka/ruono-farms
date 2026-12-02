@@ -133,7 +133,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
       if (path?.startsWith('admin/')) {
         need(adminHash && timingSafeEqual(adminHash, digest(request.headers.get('authorization') ?? '')), 'Admin authentication required.', 401);
       }
-      if ((['management/me','management/orders','management/staff','management/inventory'].includes(path) && method === 'GET') || (path === 'management/opening-stock' && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
@@ -143,7 +143,14 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           const c=await read();
           return json({revision:c.revision,products:c.products.map(p=>({name:p.name,active:p.active,variants:p.variants.map(v=>({id:v.id,name:v.name,stock:v.stock,priceKobo:v.priceKobo,active:v.active}))}))});
         }
-        if (path === 'management/opening-stock') {
+        if (path === 'management/restock') {
+ const {sku,quantity,revision,reason}=await readJson(request,2048);
+ need(typeof sku==='string' && /^[a-zA-Z0-9-]{1,64}$/.test(sku) && Number.isInteger(quantity) && quantity>0 && quantity<=1000000000 && Number.isInteger(revision) && revision>=0 && typeof reason==='string' && reason.trim().length>=3 && reason.trim().length<=200,'Invalid restock entry.');
+ const c=await read();need(c.revision===revision,'Catalogue changed. Refresh inventory.',409);
+ const v=c.products.flatMap(p=>p.variants).find(v=>v.id===sku);need(v && Number.isInteger(v.stock) && v.stock+quantity<=1000000000,'Record opening stock first or check quantity.',409);
+ return json({revision:await rpc('restock',{p_actor:user.id,p_sku:sku,p_quantity:quantity,p_revision:revision,p_reason:reason.trim()})});
+ }
+ if (path === 'management/opening-stock') {
           const {sku,quantity,revision}=await readJson(request,2048);
           need(typeof sku==='string' && /^[a-zA-Z0-9-]{1,64}$/.test(sku) && Number.isInteger(quantity) && quantity>=0 && quantity<=1000000000 && Number.isInteger(revision) && revision>=0,'Invalid stock entry.');
           const c=await read();
