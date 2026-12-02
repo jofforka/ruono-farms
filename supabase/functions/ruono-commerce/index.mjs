@@ -190,7 +190,7 @@ if (globalThis.Deno) {
     db:restClient(env.get('SUPABASE_URL'), env.get('SUPABASE_SERVICE_ROLE_KEY')),
     adminToken,
     authenticate: async authorization => {
-      if (!/^Bearer [^\\s]+$/.test(authorization ?? '')) return null;
+      if (!/^Bearer [^\s]+$/.test(authorization ?? '')) return null;
       const response = await fetch(env.get('SUPABASE_URL') + '/auth/v1/user', {headers:{apikey:env.get('SUPABASE_ANON_KEY'),Authorization:authorization}});
       return response.ok ? await response.json() : null;
     },
