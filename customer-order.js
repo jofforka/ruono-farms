@@ -1,3 +1,4 @@
+import {getCustomerProfile} from './customer-session.js';
 import { money, request, element } from './commerce-api.js';
 import { clearCartAfterOrder, orderLines } from './store.js?v=20261002-sources-v1';
 
@@ -42,6 +43,7 @@ if (checkout) {
     byId('checkoutDeliveryFee').textContent = delivering ? 'Calculated at review' : money(0);
     resetReview();
   };
+  getCustomerProfile().then(p=>{if(!p||busy||pending||booked)return;for(const [id,value] of [['customerName',p.full_name],['customerPhone',p.phone],['deliveryAddress',p.delivery_address]]){const field=byId(id);if(field&&!field.value&&value)field.value=value;}}).catch(()=>{});
   fulfillment.value = 'Pickup';
   updateDelivery();
   fulfillment.addEventListener('change', updateDelivery);
