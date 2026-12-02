@@ -25,3 +25,17 @@ body[data-destination]{--green:#17432b;--green2:#103421;--cream:#faf8f0}
 .runo-home .runo-hero-image img{object-fit:cover}
 .runo-mobile-nav a[aria-current]{background:#124628;color:white}
 @media(max-width:740px){.runo-browse .runo-catalogue-tools{display:block;padding:12px}.runo-browse .runo-category-picker{margin-top:10px}.runo-browse .runo-routes{gap:8px}.runo-browse .runo-route{padding:10px}.runo-home .runo-hero-image{height:210px;max-height:210px}.runo-mobile-nav a{min-height:52px}body[data-destination]{padding-bottom:calc(88px + env(safe-area-inset-bottom))}}
+
+/* 2.0 shared customer journey */
+body[data-destination] {--green:#173b2c;--cream:#faf8f2;line-height:1.5}
+body[data-destination] :where(button,a,input,select,textarea):focus-visible{outline:3px solid #a57837;outline-offset:3px}
+body[data-destination] :where(input,select,textarea){font-size:16px}
+body[data-destination] :where(.btn,.runo-button){min-height:44px;border-radius:12px}
+body[data-destination] :where(.pageHero.compactHero){background:#173b2c;color:#fff;border-radius:18px;padding:clamp(20px,4vw,40px);margin:16px auto;max-width:1200px}
+body[data-destination] .pageHero.compactHero :where(h1,h2,p,.sectionLabel){color:#fff}
+body[data-destination] :where(.checkoutForm,.checkoutSummary,.trackPanel,.cartSection){background:#fff;border:1px solid #deded3;border-radius:16px;padding:clamp(14px,3vw,24px);box-shadow:none;min-width:0}
+body[data-destination] :where(.checkoutForm,.accountForm) :where(input,select,textarea){min-height:48px;border-radius:10px}
+body[data-destination] :where(.checkoutGrid,.cartFooter,.grid2){min-width:0}
+body[data-destination] .checkout{max-width:1200px;margin-inline:auto;width:calc(100% - 28px)}
+@media(max-width:740px){body[data-destination] .pageHero.compactHero{width:calc(100% - 28px)}body[data-destination] .checkoutGrid{grid-template-columns:minmax(0,1fr)}body[data-destination] .checkoutForm .grid2{grid-template-columns:minmax(0,1fr)}body[data-destination] .cartFooter{flex-wrap:wrap}body[data-destination] .cartFooter .btn{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){body[data-destination] *,body[data-destination] *::before,body[data-destination] *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
