@@ -139,17 +139,37 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
         const [member] = await db('ruono_staff_members?user_id=eq.' + encodeURIComponent(user.id) + '&active=eq.true&select=role,display_name');
         need(member && ['super_admin','owner','operations_staff'].includes(member.role), 'Management access denied.', 403);
+        if (path === 'management/suppliers' || path === 'management/acquisitions') {
+          need(['owner', 'super_admin'].includes(member.role), 'Administrator access required.', 403);
+          if (path === 'management/acquisitions') {
+            const supplier = new URL(request.url).searchParams.get('supplier');
+            need(supplier === null || requestId.test(supplier), 'Invalid supplier.', 400);
+            const filter = supplier ? '&supplier_id=eq.' + supplier : '';
+            return json(await db('ruono_inventory_acquisitions?select=id,supplier_id,sku,quantity,unit_cost_kobo,reference,kind,created_at&order=created_at.desc,id.desc&limit=100' + filter));
+          }
+          if (method === 'GET') return json(await db('ruono_suppliers?select=id,name,active&order=name.asc,id.asc'));
+          const { id, name, active, create } = await readJson(request, 4096);
+          need(typeof id === 'string' && requestId.test(id) &&
+            typeof name === 'string' && name.trim().length >= 1 && name.trim().length <= 160 &&
+            typeof active === 'boolean' && typeof create === 'boolean', 'Invalid supplier record.');
+          const supplier = await rpc('save_supplier', {
+            p_actor: user.id, p_id: id, p_name: name.trim(), p_active: active, p_create: create
+          });
+          need(supplier, 'The supplier record changed. Refresh and try again.', 409);
+          return json(supplier, create ? 201 : 200);
+        }
         if(path==='management/acquire-stock'){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
           const x=await readJson(request,4096);
-          need(typeof x.requestId==='string'&&requestId.test(x.requestId)&&typeof x.sku==='string'&&x.sku.length>0&&x.sku.length<=128&&Number.isInteger(x.quantity)&&x.quantity>0&&x.quantity<=1000000000&&Number.isInteger(x.revision)&&x.revision>=0&&Number.isSafeInteger(x.unitCostKobo)&&x.unitCostKobo>=0&&x.unitCostKobo<=100000000000&&typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.trim().length<=200&&['opening','purchase'].includes(x.kind),'Invalid acquisition.');
-          return json(await rpc('acquire_stock',{p_actor:user.id,p_request:x.requestId,p_sku:x.sku,p_quantity:x.quantity,p_revision:x.revision,p_unit_cost:x.unitCostKobo,p_reference:x.reference.trim(),p_kind:x.kind,p_supplier:null}),201);
+          need(typeof x.requestId==='string'&&requestId.test(x.requestId)&&typeof x.sku==='string'&&x.sku.length>0&&x.sku.length<=128&&Number.isInteger(x.quantity)&&x.quantity>0&&x.quantity<=1000000000&&Number.isInteger(x.revision)&&x.revision>=0&&(x.unitCostKobo===null||(Number.isSafeInteger(x.unitCostKobo)&&x.unitCostKobo>=0&&x.unitCostKobo<=100000000000))&&typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.trim().length<=200&&['opening','purchase'].includes(x.kind),'Invalid acquisition.');
+          need(x.supplierId==null||(typeof x.supplierId==='string'&&requestId.test(x.supplierId)&&x.kind==='purchase'),'Invalid supplier.');
+          return json(await rpc('acquire_stock',{p_actor:user.id,p_request:x.requestId,p_sku:x.sku,p_quantity:x.quantity,p_revision:x.revision,p_unit_cost:x.unitCostKobo,p_reference:x.reference.trim(),p_kind:x.kind,p_supplier:x.supplierId??null}),201);
         }
         if(path==='management/financial-summary'){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
