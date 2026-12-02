@@ -1,0 +1,7 @@
+# WhatsApp billing
+
+Management centre → Finance → Billing and invoices. Owner saves verified Nigerian bank name, 10-digit account number and registered account name. Owner and super admin can create bills. Select a live catalogue variant or custom item, review quantity, unit price, delivery and discount. Save before sharing; WhatsApp opens the customer chat, and the operator taps Send. Confirm full payment only after checking the bank, using a unique bank reference; a receipt is then available.
+
+Bills are immutable amount/account snapshots and do not reserve inventory, create sales, or count as ledger receipts. Record the corresponding actual sale/payment via existing POS or online reconciliation, avoiding double counting. Partial payments, cancellation and correction workflow are not implemented. Old unpaid bills cannot be shared after account changes; notify affected customers and create a replacement. Recent history is limited to 100. No WhatsApp API, subscription or unattended sending. The owner must configure genuine details. Do not enter test account details in production. 
+
+Database migration 20261202193615 was applied to the existing Ruono project. Regression tests: node --test billing-core.test.mjs. Browser acceptance: owner configures verified details, prepares bill, verifies totals, checks WhatsApp target and message, confirms real payment only, checks receipt; ensure operations staff and customers cannot access billing data.
