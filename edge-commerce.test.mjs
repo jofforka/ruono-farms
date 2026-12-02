@@ -132,3 +132,20 @@ test('agreement draft uses proposed basis points, not active obligations', async
  const response=await handler(new Request(root+'management/agreement-draft',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({id,email:'test@example.test',type:'strategic_partner',capitalKobo:0,shareBps:100,start:'2027-01-01',end:null,cadence:'monthly',reference:'DRAFT-TEST'})}));
  assert.equal(response.status,201);assert.equal((await response.json()).status,'draft');
 });
+
+test('market request accepts WhatsApp contact and does not require or send email',async()=>{
+ const id=randomUUID(),token=randomUUID();
+ const handler=commerceHandler({db:async(path,args)=>{
+ assert.equal(path,'rpc/ruono_submit_market');assert.equal(args.p_id,id);assert.equal(args.p_token,token);assert.equal(args.p_phone,'2348000000000');assert.equal(args.p_email,null);return {id,status:'submitted'};
+ }});
+ const data={id,token,name:'Test',phone:'2348000000000',locality:'Lugbe',list:'Tomatoes 2kg',website:''};
+ const send=x=>handler(new Request(root+'market/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}));
+ assert.equal((await send({...data,phone:''})).status,400);
+ const response=await send(data);assert.equal(response.status,201);assert.deepEqual(await response.json(),{id,status:'submitted'});
+});
+test('market requests and quotation controls cannot be accessed by operations staff',async()=>{
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{assert.match(path,/^ruono_staff_members\?/);return [{role:'operations_staff'}];}});
+ for(const [path,method] of [['management/market-requests','GET'],['management/market-quote','POST'],['management/market-fulfil','POST']]){
+ const response=await handler(new Request(root+path,{method,headers:{Authorization:'Bearer staff','Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})}));assert.equal(response.status,403);
+ }
+});
