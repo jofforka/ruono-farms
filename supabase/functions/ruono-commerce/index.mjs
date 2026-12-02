@@ -148,7 +148,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions','management/expense-allocations','management/contribution'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active','management/allocate-expense'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
@@ -297,6 +297,15 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           return json({revision:await rpc('set_opening_stock',{p_actor:user.id,p_sku:sku,p_quantity:quantity,p_revision:revision})});
         }
         if (path === 'management/orders') return json((await db('ruono_orders?select=id,status,created_at,data&order=created_at.desc&limit=100')).map(row=>({id:row.id,status:row.status,createdAt:row.created_at,totalKobo:row.data.totalKobo})));
+        if(['management/expense-allocations','management/contribution','management/allocate-expense'].includes(path)){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          if(path==='management/expense-allocations')return json(await rpc('expense_allocation_register',{p_actor:user.id}));
+          const x=method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await readJson(request,4096);
+          need(['pos','online'].includes(x.channel)&&typeof x.transaction==='string'&&(x.channel==='pos'?requestId:orderId).test(x.transaction),'Invalid transaction.');
+          if(path==='management/contribution')return json(await rpc('transaction_contribution',{p_actor:user.id,p_channel:x.channel,p_transaction:x.transaction}));
+          need(typeof x.id==='string'&&requestId.test(x.id)&&typeof x.expenseId==='string'&&requestId.test(x.expenseId)&&Number.isSafeInteger(x.amountKobo)&&x.amountKobo>0&&x.amountKobo<=100000000000&&typeof x.note==='string'&&x.note.trim().length>=3&&x.note.length<=500&&(x.reverse==null||(typeof x.reverse==='string'&&requestId.test(x.reverse))),'Invalid expense allocation.');
+          return json(await rpc('allocate_expense',{p_actor:user.id,p_id:x.id,p_expense:x.expenseId,p_channel:x.channel,p_transaction:x.transaction,p_amount:x.amountKobo,p_note:x.note.trim(),p_reverse:x.reverse??null}),201);
+        }
         if(['management/promotions','management/promotion-draft','management/promotion-active'].includes(path)){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
           if(method==='GET')return json(await db('ruono_promotions?select=id,code,kind,value,minimum_kobo,starts_at,ends_at,max_uses,per_customer,active&order=created_at.desc&limit=100'));
