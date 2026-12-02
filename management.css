@@ -18,3 +18,36 @@ body{background:radial-gradient(ellipse at top left,#dce9dc,transparent 38rem)}
 input,select,button{border-radius:14px}
 @media(max-width:760px){.management-workspace{grid-template-columns:minmax(0,1fr)}.management-workspace aside{min-width:0}.management-grid{scrollbar-width:thin}.management-grid button{flex-shrink:0}#management-content{border-radius:20px}.inventory-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Responsive grouped business navigation, with solid fallback and readable glass surfaces */
+.management-workspace{grid-template-columns:minmax(220px,258px) minmax(0,1fr)}
+.management-workspace aside{max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.management-grid{display:block}
+.management-nav-body{display:grid;gap:12px}
+.management-nav-body input{width:100%;background:#f5f8f1;border-color:#b9cfbd;color:#173c2b}
+.management-nav-group{display:grid;gap:3px}
+.management-nav-group h3{color:#cfddcc;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:6px 8px 0;font-weight:650}
+.management-nav-group button{text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:14px;min-height:44px}
+.management-grid .management-nav-toggle{display:none}
+.management-nav-empty{color:#e7efe6;padding:8px}
+#management-content:focus{outline:none}
+#management-content .commerce-panel{border-radius:20px}
+#management-content form:not(.inventory-tools){max-width:100%}
+#management-content .commerce-panel>form:not(.inventory-tools){display:grid;gap:10px}
+#management-content .commerce-panel>label{margin:10px 0}
+#management-content .commerce-panel button{margin-block:4px}
+.inventory-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}
+.inventory-summary strong{font-size:clamp(18px,2vw,25px);overflow-wrap:anywhere}
+.inventory-summary span{display:block}
+@supports (backdrop-filter:blur(12px)){.management-header{position:relative}.management-body>.commerce-page>.commerce-panel{background:#ffffffde;backdrop-filter:blur(18px) saturate(135%)}}
+@media(max-width:760px){
+.management-workspace{grid-template-columns:minmax(0,1fr);gap:12px}
+.management-workspace aside{max-height:none;overflow:visible;padding:12px}
+.management-grid .management-nav-toggle{display:block;background:#edf3e8;color:#173c2b;font-weight:750}
+.management-nav-body{display:none;margin-top:12px;max-height:50dvh;overflow:auto;padding-right:4px}
+.management-nav-body.is-open{display:grid}
+.management-nav-group button{width:100%;white-space:normal}
+.inventory-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+#management-content{padding:12px}
+}
+@media(prefers-reduced-transparency:reduce){.management-body>.commerce-page>.commerce-panel{background:#fff;backdrop-filter:none}}
