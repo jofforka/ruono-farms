@@ -1,4 +1,4 @@
-import {mountCatalogue} from './management-catalogue.js?v=1';
+import {mountCatalogue} from './management-catalogue.js?v=2';
 import {mountPOS} from './management-pos.js?v=1';
 const base = 'https://vfdhiovzzuaaqnsaithj.supabase.co';
 const key = 'sb_publishable__0ojGJBRXwH3LQIvRxKKgQ_NFc1ys1W';
