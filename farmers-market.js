@@ -2,7 +2,7 @@ import {element as el,request,money} from './commerce-api.js';
 const form=document.getElementById('marketRequestForm'),status=document.getElementById('marketRequestStatus'),review=document.getElementById('market-review'),body=document.getElementById('market-review-content');
 let pending=null,credentials=null,busy=false;
 const phoneNumber=value=>{let n=value.replace(/[\s()+-]/g,'');if(/^0\d{10}$/.test(n))n='234'+n.slice(1);return /^[1-9]\d{7,14}$/.test(n)?n:null;};
-const contact=async()=>{try{const key='sb_publishable__0ojGJBRXwH3LQIvRxKKgQ_NFc1ys1W';const res=await fetch('https://vfdhiovzzuaaqnsaithj.supabase.co/rest/v1/ruono_site_content?id=eq.1&select=whatsapp_number',{headers:{apikey:key},cache:'no-store'});const [c]=await res.json();if(/^[1-9]\d{7,14}$/.test(c?.whatsapp_number))return c.whatsapp_number;}catch{}return '2348137216136';};
+const contact=async()=>{try{const key='sb_publishable__0ojGJBRXwH3LQIvRxKKgQ_NFc1ys1W';const res=await fetch('https://vfdhiovzzuaaqnsaithj.supabase.co/rest/v1/ruono_site_content?id=eq.1&select=whatsapp_number',{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(3000)});const [c]=await res.json();if(/^[1-9]\d{7,14}$/.test(c?.whatsapp_number))return c.whatsapp_number;}catch{}return '2348137216136';};
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const labels={submitted:'Awaiting quotation',quoted:'Quotation ready',accepted:'Accepted',declined:'Declined',preparing:'Preparing your order',delivered:'Delivered'};
 const readLink=()=>{const s=new URLSearchParams(location.hash.slice(1)).get('request');if(!s)return null;const [id,token]=s.split('.');return uuid.test(id||'')&&uuid.test(token||'')?{id,token}:null;};
