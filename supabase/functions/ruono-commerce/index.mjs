@@ -64,7 +64,7 @@ function restClient(url, secret) {
   };
 }
 
-export function commerceHandler({ db, adminToken, checkoutEnabled }) {
+export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate }) {
   const adminHash = adminToken?.length >= 32 ? digest(`Bearer ${adminToken}`) : null;
   const read = async () => {
     const [row] = await db('ruono_catalogue?id=eq.1&select=revision,data');
@@ -133,6 +133,14 @@ export function commerceHandler({ db, adminToken, checkoutEnabled }) {
       if (path?.startsWith('admin/')) {
         need(adminHash && timingSafeEqual(adminHash, digest(request.headers.get('authorization') ?? '')), 'Admin authentication required.', 401);
       }
+      if (path === 'management/me' && method === 'GET') {
+        need(authenticate, 'Management authentication unavailable.', 503);
+        const user = await authenticate(request.headers.get('authorization'));
+        need(user?.id, 'Authentication required.', 401);
+        const [member] = await db('ruono_staff_members?user_id=eq.' + encodeURIComponent(user.id) + '&active=eq.true&select=role,display_name');
+        need(member && ['super_admin','owner','operations_staff'].includes(member.role), 'Management access denied.', 403);
+        return json(member);
+      }
       if (path === 'catalogue' && method === 'GET') return json({ ...publishCatalogue(await read()), checkoutEnabled });
       if (path === 'quote' && method === 'POST') {
         const input = await readJson(request);
@@ -181,6 +189,11 @@ if (globalThis.Deno) {
   serve(commerceHandler({
     db:restClient(env.get('SUPABASE_URL'), env.get('SUPABASE_SERVICE_ROLE_KEY')),
     adminToken,
+    authenticate: async authorization => {
+      if (!/^Bearer [^\\s]+$/.test(authorization ?? '')) return null;
+      const response = await fetch(env.get('SUPABASE_URL') + '/auth/v1/user', {headers:{apikey:env.get('SUPABASE_ANON_KEY'),Authorization:authorization}});
+      return response.ok ? await response.json() : null;
+    },
     checkoutEnabled:env.get('RUNO_ORDERS_ENABLED') === 'true' && adminToken?.length >= 32
   }));
 }
