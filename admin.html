@@ -12,10 +12,10 @@
 </head>
 <body>
   <main class="runo-shell commerce-page">
-    <a href="index.html">Ruono Farms storefront</a>
+    <a href="management.html">Back to management centre</a>
     <h1>Ruono Farms Admin</h1>
     <form class="commerce-panel" id="admin-login">
-      <label>Admin access token<input id="admin-token" type="password" required autocomplete="off"></label>
+      <label>Administrator email<input id="admin-email" type="email" required autocomplete="username"></label><label>Password<input id="admin-token" type="password" required autocomplete="current-password"></label>
       <button class="runo-button">Open dashboard</button>
     </form>
     <p id="admin-status" role="status"></p>
@@ -45,6 +45,6 @@
       <section id="admin-orders" hidden><h2>Orders</h2><div id="order-list"></div></section>
     </div>
   </main>
-  <script type="module" src="admin.js"></script>
+  <script type="module" src="admin.js?v=2"></script>
 </body>
 </html>
