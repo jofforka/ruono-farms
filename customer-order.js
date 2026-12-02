@@ -34,6 +34,8 @@ if (checkout) {
   const syncSubmit = () => { submit.disabled = !enabled || busy || booked || (!pending && !orderLines().length); fields.forEach(field=>{field.disabled=busy || !!pending || booked;}); };
   const resetReview = () => {
     reviewed = undefined;
+    byId('checkoutDiscount').textContent='Not applied';
+    byId('checkoutTotal').textContent='Calculated at review';
     if (!pending && !booked) submit.textContent = 'Review order';
     syncSubmit();
   };
@@ -49,6 +51,7 @@ if (checkout) {
   updateDelivery();
   fulfillment.addEventListener('change', updateDelivery);
   zone.addEventListener('change', resetReview);
+  byId('promotionCode').addEventListener('input',resetReview);
   document.addEventListener('runo:cart', resetReview);
   submit.disabled = true;
   request('catalogue').then(data => {
@@ -63,14 +66,16 @@ if (checkout) {
     if (submit.disabled || booked) return;
     busy = true;
     syncSubmit();
-    const input = { lines: orderLines(), fulfillment:fulfillment.value, zone:zone.value };
+    const code=byId('promotionCode').value.trim().toUpperCase();
+    const input = { lines: orderLines(), fulfillment:fulfillment.value, zone:zone.value, ...(code?{promotionCode:code}:{}) };
     try {
       if (!reviewed && !pending) {
-        const quote = await request('quote', { method:'POST', data:input });
+        const quote = await request('quote', { method:'POST', data:input,token:code?getSession()?.access_token:undefined });
         reviewed = { input, quote };
         byId('checkoutProductTotal').textContent = money(quote.subtotalKobo);
         byId('checkoutDeliveryFee').textContent = money(quote.deliveryKobo);
         byId('checkoutTotal').textContent = money(quote.totalKobo);
+        byId('checkoutDiscount').textContent = quote.discountKobo? '−'+money(quote.discountKobo):money(0);
         byId('checkoutPreview').replaceChildren(...quote.lines.map(line => element('p', `${line.quantity} × ${line.name}: ${money(line.unitPriceKobo * line.quantity)}`)));
         status.textContent = 'Check your total and place your order when ready.';
         submit.textContent = 'Place order';
