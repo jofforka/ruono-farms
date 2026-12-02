@@ -1,4 +1,4 @@
-import {mountMarketRequests} from './management-market.js?v=1';
+import {mountMarketRequests} from './management-market.js?v=2';
 import {mountPayments} from './management-payments.js?v=1';
 import {mountValuation} from './management-valuation.js?v=1';
 import {mountSuppliers} from './management-suppliers.js?v=1';
