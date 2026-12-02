@@ -26,9 +26,14 @@ if (checkout) {
   let reviewed;
   let pending;
   let booked = false;
+  let enabled = false;
+  let busy = false;
+  const fields = [...checkout.querySelectorAll('input,select,textarea')];
+  const syncSubmit = () => { submit.disabled = !enabled || busy || booked || (!pending && !orderLines().length); fields.forEach(field=>{field.disabled=busy || !!pending || booked;}); };
   const resetReview = () => {
     reviewed = undefined;
-    if (!pending) submit.textContent = 'Review order';
+    if (!pending && !booked) submit.textContent = 'Review order';
+    syncSubmit();
   };
   const updateDelivery = () => {
     const delivering = fulfillment.value === 'Delivery';
@@ -45,14 +50,16 @@ if (checkout) {
   submit.disabled = true;
   request('catalogue').then(data => {
     zone.append(...data.delivery.map(item => new Option(item.name, item.id)));
-    submit.disabled = data.checkoutEnabled === false;
-    if (submit.disabled) status.textContent = 'Online ordering is currently closed.';
+    enabled = data.checkoutEnabled !== false;
+    syncSubmit();
+    if (!enabled) status.textContent = 'Online ordering is currently closed.';
   }).catch(error => { status.textContent = error.message; });
 
   checkout.onsubmit = async event => {
     event.preventDefault();
     if (submit.disabled || booked) return;
-    submit.disabled = true;
+    busy = true;
+    syncSubmit();
     const input = { lines: orderLines(), fulfillment:fulfillment.value, zone:zone.value };
     try {
       if (!reviewed && !pending) {
@@ -81,7 +88,7 @@ if (checkout) {
       booked = true;
       clearCartAfterOrder();
       sessionStorage.setItem('runo-last-order', order.id);
-      status.textContent = `Order received. Reference: ${order.id}. Runo Farms will confirm your order.`;
+      status.textContent = `Order received. Reference: ${order.id}. Ruono Farms will confirm your order.`;
       byId('order-track-link').hidden = false;
       submit.textContent = 'Order received';
     } catch (error) {
@@ -91,7 +98,8 @@ if (checkout) {
         resetReview();
       } else if (pending) submit.textContent = 'Retry the same order';
     } finally {
-      submit.disabled = booked;
+      busy = false;
+      syncSubmit();
     }
   };
 }
