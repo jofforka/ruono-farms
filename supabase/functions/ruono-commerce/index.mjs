@@ -139,12 +139,31 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
         const [member] = await db('ruono_staff_members?user_id=eq.' + encodeURIComponent(user.id) + '&active=eq.true&select=role,display_name');
         need(member && ['super_admin','owner','operations_staff'].includes(member.role), 'Management access denied.', 403);
+        if(path==='management/transactions'){
+          const sales=await db('ruono_pos_sales?select=id,total_kobo,payment_method,created_at&order=created_at.desc&limit=100');
+          const orders=await db('ruono_orders?select=id,status,created_at,data&order=created_at.desc&limit=100');
+          return json({sales,orders:orders.map(o=>({id:o.id,status:o.status,created_at:o.created_at,total_kobo:o.data.totalKobo}))});
+        }
+        if(path==='management/expenses'){
+          if(method==='GET')return json(await db('ruono_expenses?select=id,amount_kobo,category,description,payment_method,status,created_at,review_note&order=created_at.desc&limit=100'+(member.role==='operations_staff'?'&actor_id=eq.'+encodeURIComponent(user.id):'')));
+          const x=await readJson(request,4096);
+          need(typeof x.requestId==='string'&&requestId.test(x.requestId)&&Number.isSafeInteger(x.amountKobo)&&x.amountKobo>0&&x.amountKobo<=100000000000&&typeof x.category==='string'&&x.category.trim().length>=1&&x.category.trim().length<=80&&typeof x.description==='string'&&x.description.trim().length>=3&&x.description.trim().length<=500&&['cash','transfer','card'].includes(x.paymentMethod),'Invalid expense.');
+          const e=await rpc('submit_expense',{p_actor:user.id,p_request:x.requestId,p_amount:x.amountKobo,p_category:x.category.trim(),p_description:x.description.trim(),p_payment:x.paymentMethod});
+          need(e,'Expense request conflict.',409);return json(e,201);
+        }
+        if(path==='management/expense-review'){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          const x=await readJson(request,4096);
+          need(typeof x.id==='string'&&requestId.test(x.id)&&['approved','rejected'].includes(x.status)&&typeof x.note==='string'&&x.note.trim().length>=3&&x.note.trim().length<=500,'Invalid review.');
+          const e=await rpc('review_expense',{p_actor:user.id,p_id:x.id,p_status:x.status,p_note:x.note.trim()});
+          need(e,'Expense already reviewed or missing.',409);return json(e);
+        }
         if (path === 'management/pos') {
           const input=await readJson(request);
           need(typeof input.requestId==='string' && requestId.test(input.requestId) && ['cash','transfer','card'].includes(input.paymentMethod) && Number.isSafeInteger(input.expectedKobo) && input.expectedKobo>0 && Array.isArray(input.lines) && input.lines.every(l=>l?.kind==='product'),'Invalid POS sale.');
