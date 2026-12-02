@@ -172,7 +172,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   const budget = view('hamper-budget');
   const quick = element('a'); quick.className='hamper-quick-review'; quick.href='#hamper-selection'; quick.setAttribute('aria-label','Review selected basket products'); form.append(quick);
   let step=1;
-  const showStep = (next, focus=true) => { step=next; form.querySelectorAll('[data-hamper-step]').forEach(p=>{p.hidden=Number(p.dataset.hamperStep)!==step});form.querySelectorAll('[data-step]').forEach(p=>{if(Number(p.dataset.step)===step)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current')});if(focus){const heading=form.querySelector('[data-hamper-step="'+step+'"] h3, [data-hamper-step="'+step+'"] h4');if(heading){heading.tabIndex=-1;heading.focus();heading.scrollIntoView({block:'start'});}}};
+  const showStep = (next, focus=true) => { step=next; form.querySelectorAll('[data-hamper-step]').forEach(p=>{p.hidden=Number(p.dataset.hamperStep)!==step});form.querySelectorAll('[data-step]').forEach(p=>{if(Number(p.dataset.step)===step)p.setAttribute('aria-current','step');else p.removeAttribute('aria-current')});quick.hidden=step===3||!currentSize()||!currentWrap()||!selected.size;if(focus){const heading=form.querySelector('[data-hamper-step="'+step+'"] h3, [data-hamper-step="'+step+'"] h4');if(heading){heading.tabIndex=-1;heading.focus();heading.scrollIntoView({block:'start'});}}};
   view('hamper-next').onclick=()=>{if(currentSize()&&currentWrap())showStep(2);else form.reportValidity()};
   view('hamper-back').onclick=()=>showStep(1);
   view('hamper-review').onclick=()=>showStep(3);
@@ -242,7 +242,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
       ? (total <= target * 100 ? money(Math.round(target * 100) - total) + ' remaining in your budget' : money(total - Math.round(target * 100)) + ' above your budget')
       : '';
     quick.textContent = [...selected.values()].reduce((sum,qty)=>sum+qty,0)+' packs · '+money(total)+' · Review basket';
-    quick.hidden = !size || !wrap || !selected.size;
+    quick.hidden = step===3 || !size || !wrap || !selected.size;
     view('hamper-next').disabled = pending || !size || !wrap;
     view('hamper-review').disabled = pending || !selected.size;
     view('hamper-back').disabled = view('hamper-edit').disabled = pending;
