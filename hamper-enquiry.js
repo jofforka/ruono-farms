@@ -22,7 +22,7 @@ try{
  const live=el('p');live.className='gift-live';live.setAttribute('role','status');
  const link=el('a','Request quotation on WhatsApp');link.className='runo-button';link.target='_blank';link.rel='noopener noreferrer';
  const note=el('p','Product subtotal is an estimate. Basket, packaging and delivery prices are confirmed by our team. This is not a confirmed order.');
- const quick=el('a');quick.href='#gift-review';quick.className='gift-quick-review';
+ const quick=el('a');quick.href='#gift-review';quick.className='gift-quick-review';quick.hidden=true;let builderVisible=false,reviewVisible=false;const syncQuick=()=>quick.classList.toggle('is-visible',builderVisible&&!reviewVisible&&!root.hidden);
  const gift=el('textarea');gift.rows=2;gift.maxLength=320;gift.placeholder='Optional gift message or special preference';gift.setAttribute('aria-label','Gift message or preferences');
  const subtotal=el('strong');subtotal.className='gift-subtotal';
  const cards=new Map();
@@ -34,7 +34,7 @@ try{
   for(const [id,controls] of cards){const q=selected.get(id)||0;controls.qty.textContent=q?String(q):'0';controls.minus.disabled=q===0;controls.plus.disabled=q>=99||(selected.size>=30&&!q);controls.plus.setAttribute('aria-label','Add one '+controls.label);}
   if(!selected.size){preview.append(el('p','Your basket is waiting to be filled.'));summary.append(el('p','Select products to begin.'));}
   subtotal.textContent=money(total);budgetStatus.textContent=Number(budget.value)>0?(total>Number(budget.value)*100?'Above your product budget by '+money(total-Number(budget.value)*100):'Remaining product budget: '+money(Number(budget.value)*100-total)):'';
-  quick.textContent=packs+' packs · '+money(total)+' · Review';quick.hidden=link.hidden=!selected.size;
+  quick.textContent=packs+' packs · '+money(total)+' · Review';quick.hidden=link.hidden=!selected.size;syncQuick();
   link.href='https://wa.me/2348137216136?text='+encodeURIComponent('Hello Ruono Farms, please quote my custom hamper.\nBasket: '+basket.selectedOptions[0].textContent+'\nPackaging: '+packaging.selectedOptions[0].textContent+'\n'+lines.join('\n')+'\nEstimated products: '+money(total)+(gift.value.trim()?'\nPreferences: '+gift.value.trim():'')+'\nPlease confirm availability, fit, packaging and delivery.');
  }
  function render(){
@@ -47,5 +47,5 @@ try{
  const controls=el('div');controls.className='gift-search-controls';controls.append(search,category);
  const browse=el('div');browse.className='gift-browse';browse.append(el('h3','1. Choose products'),controls,count,live,products);
  const aside=el('aside');aside.className='gift-summary';aside.id='gift-review';aside.append(el('h3','2. Review your gift'),preview,summary,el('p','Preferred basket and packaging'),basket,packaging,budget,budgetStatus,gift,el('p','Estimated product subtotal'),subtotal,link,note);
- const layout=el('div');layout.className='gift-studio-layout';layout.append(browse,aside);root.replaceChildren(header,layout,quick);render();
+ const layout=el('div');layout.className='gift-studio-layout';layout.append(browse,aside);root.replaceChildren(header,layout,quick);aside.tabIndex=-1;quick.addEventListener('click',()=>{aside.focus({preventScroll:true});});if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.target===root)builderVisible=e.isIntersecting;else if(e.target===aside)reviewVisible=e.isIntersecting;}syncQuick();},{threshold:0,rootMargin:'0px 0px -120px 0px'});observer.observe(root);observer.observe(aside);}else{builderVisible=true;syncQuick();}render();
 }catch{root.replaceChildren(el('p','Unable to load products right now. Please contact our team for a custom hamper quotation.'));const a=el('a','Contact on WhatsApp');a.href='https://wa.me/2348137216136';root.append(a);}
