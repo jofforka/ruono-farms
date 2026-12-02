@@ -64,7 +64,7 @@ function restClient(url, secret) {
   };
 }
 
-export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate }) {
+export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate, marketMail }) {
   const adminHash = adminToken?.length >= 32 ? digest(`Bearer ${adminToken}`) : null;
   const read = async () => {
     const [row] = await db('ruono_catalogue?id=eq.1&select=revision,data');
@@ -76,6 +76,15 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
     return row;
   };
   const rpc = (name, data) => db(`rpc/ruono_${name}`, data);
+  const sendMarketMail=async(id,kind)=>{
+    if(!marketMail)return 'pending';
+    const claimed=await rpc('claim_market_mail',{p_id:id,p_kind:kind});
+    if(!claimed)return 'pending';
+    let provider=null;
+    try{provider=await marketMail(claimed.mail,claimed.request);}catch{/* Keep email failures separate from saved requests. */}
+    await rpc('finish_market_mail',{p_id:claimed.mail.id,p_attempt:claimed.mail.attempts,p_provider:provider});
+    return provider?'sent':'failed';
+  };
 
   async function placeOrder(input, client, customerId = null) {
     need(typeof input.requestId === 'string' && requestId.test(input.requestId), 'Invalid order request key.');
@@ -139,12 +148,34 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/market-mail'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
         const [member] = await db('ruono_staff_members?user_id=eq.' + encodeURIComponent(user.id) + '&active=eq.true&select=role,display_name');
         need(member && ['super_admin','owner','operations_staff'].includes(member.role), 'Management access denied.', 403);
+        if(path==='management/market-requests'||path==='management/market-quote'||path==='management/market-fulfil'||path==='management/market-mail'){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          if(method==='GET'){
+            const rows=await db('ruono_market_requests?select=id,name,email,phone,locality,shopping_list,status,quote_items,goods_kobo,delivery_kobo,quote_expires,created_at,updated_at,ruono_market_mail(kind,state,attempts)&order=created_at.desc&limit=100');
+            return json(rows);
+          }
+          const x=await readJson(request,16000);
+          need(typeof x.id==='string'&&requestId.test(x.id),'Invalid request.');
+          if(path==='management/market-mail'){
+            need(['admin_notice','customer_quote'].includes(x.kind),'Invalid email type.');
+            return json({email:await sendMarketMail(x.id,x.kind)});
+          }
+          if(path==='management/market-fulfil'){
+            need(['preparing','delivered'].includes(x.status),'Invalid status.');
+            return json(await rpc('market_fulfil',{p_actor:user.id,p_id:x.id,p_status:x.status}));
+          }
+          const expiry=Date.parse(x.expires);
+          need(typeof x.items==='string'&&x.items.trim().length>=3&&x.items.length<=4000&&Number.isSafeInteger(x.goodsKobo)&&x.goodsKobo>0&&x.goodsKobo<=100000000000&&Number.isSafeInteger(x.deliveryKobo)&&x.deliveryKobo>=0&&x.deliveryKobo<=100000000000&&Number.isFinite(expiry)&&expiry>Date.now()&&expiry<=Date.now()+30*86400000,'Invalid quotation.');
+          const result=await rpc('quote_market',{p_actor:user.id,p_id:x.id,p_items:x.items.trim(),p_goods:x.goodsKobo,p_delivery:x.deliveryKobo,p_expiry:new Date(expiry).toISOString()});
+          let email='pending';try{email=await sendMarketMail(x.id,'customer_quote');}catch{}
+          return json({...result,email});
+        }
         if (path === 'management/valuation') {
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
           return json(await rpc('inventory_valuation_report',{p_actor:user.id}));
@@ -270,6 +301,23 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
         }
         return json(member);
       }
+      if(path==='market/request'&&method==='POST'){
+        const x=await readJson(request,20000);
+        const str=(v,min,max)=>typeof v==='string'&&v.trim().length>=min&&v.length<=max;
+        need(typeof x.id==='string'&&requestId.test(x.id)&&typeof x.token==='string'&&requestId.test(x.token)&&str(x.name,1,120)&&str(x.email,3,254)&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email.trim())&&str(x.phone,0,30)&&str(x.locality,2,200)&&str(x.list,3,4000)&&x.website==='','Invalid shopping list or contact details.');
+        const client=request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()||'unknown';
+        const result=await rpc('submit_market',{p_id:x.id,p_token:x.token,p_name:x.name,p_email:x.email.trim(),p_phone:x.phone,p_locality:x.locality,p_list:x.list,p_client:digest(client).toString('hex')});
+        need(!result.limited,'Too many requests. Try again later.',429);
+        let email='pending';try{email=await sendMarketMail(x.id,'admin_notice');}catch{}
+        return json({...result,email},201);
+      }
+      if(path==='market/status'&&method==='POST'){
+        const x=await readJson(request,2048);
+        need(typeof x.id==='string'&&requestId.test(x.id)&&typeof x.token==='string'&&requestId.test(x.token)&&(x.decision==null||['accepted','declined'].includes(x.decision)),'Invalid private request link.');
+        const result=await rpc('market_customer',{p_id:x.id,p_token:x.token,p_decision:x.decision??null});
+        need(result,'Request not found.',404);
+        return json(result);
+      }
       if (path === 'catalogue' && method === 'GET') return json({ ...publishCatalogue(await read()), checkoutEnabled });
       if (path === 'quote' && method === 'POST') {
         const input = await readJson(request);
@@ -324,6 +372,14 @@ if (globalThis.Deno) {
       const response = await fetch(env.get('SUPABASE_URL') + '/auth/v1/user', {headers:{apikey:env.get('SUPABASE_ANON_KEY'),Authorization:authorization}});
       return response.ok ? await response.json() : null;
     },
+    marketMail:env.get('MARKET_RESEND_KEY')&&env.get('MARKET_MAIL_FROM')?async(mail,row)=>{
+      const admin=mail.kind==='admin_notice';
+      const link='https://jofforka.github.io/ruono-farms/farmers-market.html#request='+row.id+'.'+row.access_token;
+      const ngn=k=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format(Number(k)/100);
+      const message=admin?'New market request '+row.id+'\nName: '+row.name+'\nLocality: '+row.locality+'\nShopping list:\n'+row.shopping_list+'\nReview in https://jofforka.github.io/ruono-farms/management.html':'Your Ruono Farms quotation\n'+row.quote_items+'\nGoods: '+ngn(row.goods_kobo)+'\nDelivery: '+ngn(row.delivery_kobo)+'\nTotal: '+ngn(Number(row.goods_kobo)+Number(row.delivery_kobo))+'\nExpires: '+row.quote_expires+'\nReview and accept or decline privately: '+link+'\nNo payment has been collected.';
+      const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.get('MARKET_RESEND_KEY'),'Content-Type':'application/json','Idempotency-Key':'ruono-market-'+mail.id},body:JSON.stringify({from:env.get('MARKET_MAIL_FROM'),to:[admin?(env.get('MARKET_ADMIN_EMAIL')||'ruonofarms@gmail.com'):row.email],subject:admin?'New Ruono Farmers Market request':'Your Ruono Farmers Market quotation',text:message}),signal:AbortSignal.timeout(10000)});
+      if(!response.ok)return null;const result=await response.json();return typeof result.id==='string'?result.id:null;
+    }:undefined,
     checkoutEnabled:env.get('RUNO_ORDERS_ENABLED') === 'true' && adminToken?.length >= 32
   }));
 }
