@@ -4,6 +4,24 @@ const form = document.getElementById('management-login');
 const status = document.getElementById('management-status');
 const panel = document.getElementById('management-profile');
 const logout = document.getElementById('management-logout');
+const modules = {
+ super_admin:['Storefront configuration','Backend configuration','Staff permissions','Security and audit','Sales','Inventory','Finance','Dispatch'],
+ owner:['Business reports','Staff management','Approvals','Sales','Inventory','Finance','Dispatch'],
+ operations_staff:['Sales','Inventory','Finance','Dispatch']
+};
+function renderWorkspace(role) {
+ const grid=document.getElementById('management-modules');
+ grid.replaceChildren();
+ for(const name of modules[role]) {
+   const card=document.createElement('article');
+   const heading=document.createElement('h3');
+   heading.textContent=name;
+   const note=document.createElement('p');
+   note.textContent='Integration pending';
+   card.append(heading,note);
+   grid.append(card);
+ }
+}
 let session;
 let timer;
 async function signOut() {
@@ -11,6 +29,7 @@ async function signOut() {
   session = undefined;
   clearTimeout(timer);
   panel.hidden = true;
+  document.getElementById('management-modules').replaceChildren();
   document.getElementById('management-role').textContent = '';
   form.hidden = false;
   form.reset();
@@ -37,6 +56,7 @@ form.addEventListener('submit',async event=>{
     const roles={super_admin:'Developer Super Admin',owner:'Business Owner',operations_staff:'Operations Staff'};
     if(!Object.hasOwn(roles,member.role))throw Error('Management access denied.');
     document.getElementById('management-role').textContent=roles[member.role];
+    renderWorkspace(member.role);
     form.reset();
     form.hidden=true;
     panel.hidden=false;
