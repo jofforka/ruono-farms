@@ -1,3 +1,4 @@
+import {mountSettlement} from './management-settlement.js?v=1';
 import {mountContribution} from './management-contribution.js?v=1';
 import {mountPromotions} from './management-promotions.js?v=1';
 import {mountOperations} from './management-operations.js?v=1';
@@ -20,8 +21,8 @@ const status = document.getElementById('management-status');
 const panel = document.getElementById('management-profile');
 const logout = document.getElementById('management-logout');
 const modules = {
- super_admin:['Investors','Business reports','Products','Ruono Specials','Market requests','Promotions','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Inventory valuation','Stock losses','Suppliers','Finance','Payment reconciliation','Transaction contribution','Dispatch'],
- owner:['Investors','Storefront configuration','Products','Ruono Specials','Market requests','Promotions','Delivery settings','Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Inventory valuation','Stock losses','Suppliers','Finance','Payment reconciliation','Transaction contribution','Dispatch'],
+ super_admin:['Investors','Business reports','Products','Ruono Specials','Market requests','Promotions','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Inventory valuation','Stock losses','Suppliers','Finance','Payment reconciliation','Settlement review','Transaction contribution','Dispatch'],
+ owner:['Investors','Storefront configuration','Products','Ruono Specials','Market requests','Promotions','Delivery settings','Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Inventory valuation','Stock losses','Suppliers','Finance','Payment reconciliation','Settlement review','Transaction contribution','Dispatch'],
  operations_staff:['Point of sale','Sales','Inventory','Finance']
 };
 let viewSequence=0;
@@ -42,6 +43,7 @@ async function openModule(name,button) {
  if(Object.hasOwn(groups,name)){if(!['owner','super_admin'].includes(currentRole)){note.textContent='Administrator access required.';return;}note.remove();await mountCatalogue(target,session.access_token,()=>seq===viewSequence&&!!session,groups[name]);return;}
  if(name==='Promotions'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountPromotions(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Market requests'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountMarketRequests(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
+ if(name==='Settlement review'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountSettlement(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Transaction contribution'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountContribution(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Payment reconciliation'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountPayments(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Stock losses'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountStockLoss(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
