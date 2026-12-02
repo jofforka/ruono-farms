@@ -139,7 +139,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
@@ -288,9 +288,31 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           return json({revision:await rpc('set_opening_stock',{p_actor:user.id,p_sku:sku,p_quantity:quantity,p_revision:revision})});
         }
         if (path === 'management/orders') return json((await db('ruono_orders?select=id,status,created_at,data&order=created_at.desc&limit=100')).map(row=>({id:row.id,status:row.status,createdAt:row.created_at,totalKobo:row.data.totalKobo})));
+        if(path==='management/staff-access'||path==='management/staff-active'||path==='management/dispatch-status'){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          const x=await readJson(request,4096);
+          if(path==='management/staff-access'){
+            need(typeof x.email==='string'&&x.email.trim().length>=3&&x.email.trim().length<=254&&x.email.includes('@')&&typeof x.name==='string'&&x.name.trim().length>=1&&x.name.trim().length<=120&&typeof x.active==='boolean','Invalid staff details.');
+            return json(await rpc('manage_operations_staff',{p_actor:user.id,p_email:x.email.trim(),p_name:x.name.trim(),p_active:x.active}));
+          }
+          if(path==='management/staff-active'){
+            need(typeof x.id==='string'&&requestId.test(x.id)&&typeof x.active==='boolean','Invalid staff access change.');
+            return json(await rpc('set_operations_active',{p_actor:user.id,p_target:x.id,p_active:x.active}));
+          }
+          need(typeof x.id==='string'&&orderId.test(x.id)&&typeof x.status==='string'&&['confirmed','packed','fulfilled','cancelled'].includes(x.status)&&typeof x.note==='string'&&x.note.trim().length>=3&&x.note.length<=500,'Invalid dispatch update.');
+          for(let attempt=0;attempt<4;attempt++){
+            const config=await read(),row=await findOrder('id',x.id);
+            need(row,'Order not found.',404);
+            if(row.status===x.status)return json(publicOrder(row));
+            need(transitions[row.status]?.includes(x.status),'Invalid status transition.',409);
+            if(x.status==='cancelled')takeStock(config,new Map(row.data.stock),1);
+            if(await rpc('dispatch_transition',{p_actor:user.id,p_revision:config.revision,p_next:x.status==='cancelled'?catalogueData(config):null,p_order:x.id,p_expected:row.status,p_status:x.status,p_note:x.note.trim()}))return json(publicOrder({...row,status:x.status}));
+          }
+          need(false,'Order changed. Refresh and retry.',409);
+        }
         if (path === 'management/staff') {
           need(['super_admin','owner'].includes(member.role), 'Management access denied.', 403);
-          return json(await db('ruono_staff_members?select=display_name,role,active&order=display_name'));
+          return json(await db('ruono_staff_members?select=user_id,display_name,role,active&order=display_name'));
         }
         return json(member);
       }
