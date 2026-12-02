@@ -248,3 +248,21 @@ test('delivery handover requires evidence and derives actor from verified identi
  assert.equal((await send({id:order,state:'handover_recorded'})).status,400);
  assert.equal((await send({id:order,state:'handover_recorded',reference:'Receipt 1',note:'Recipient confirmed handover',actor:randomUUID()})).status,200);
 });
+
+test('accounting reports and payout corrections require administrator access',async()=>{
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{assert.match(path,/^ruono_staff_members\?/);return [{role:'operations_staff'}];}});
+ for(const [path,method] of [['accounting-report','POST'],['payout-corrections','GET'],['payout-correction','POST']]){
+ const response=await handler(new Request(root+'management/'+path,{method,headers:{Authorization:'Bearer staff','Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})}));assert.equal(response.status,403);
+ }
+});
+test('payout recovery requires actual evidence and verified administrator',async()=>{
+ const id=randomUUID(),payoutId=randomUUID();
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{
+ if(path.startsWith('ruono_staff_members?'))return [{role:'owner'}];
+ assert.equal(path,'rpc/ruono_payout_correction_action');assert.equal(args.p_actor,actor);assert.equal(args.p_payout,payoutId);assert.equal(args.p_amount,50);return {status:'recovered'};
+ }});
+ const send=x=>handler(new Request(root+'management/payout-correction',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify(x)}));
+ const data={id,payoutId,action:'record_recovered',amountKobo:50,reference:'Actual recovery evidence',note:'External recovery confirmed',recoveredAt:'2026-01-01T00:00:00Z',attested:true,actor:randomUUID()};
+ assert.equal((await send({...data,attested:false})).status,400);
+ assert.equal((await send(data)).status,200);
+});
