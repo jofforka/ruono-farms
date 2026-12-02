@@ -147,7 +147,7 @@ function renderRows(group, rows, host) {
           draw();
         }));
       }
-      if (row.id !== 'runo-specials') item.append(addButton('Remove entry', () => { rows.splice(index,1); draw(); }));
+      if (row.id !== 'runo-specials') item.append(addButton('Remove entry', () => { if(confirm('Remove this entry from the draft? Changes take effect only after saving.')){rows.splice(index,1); draw();} }));
       list.append(item);
     });
   }
@@ -183,8 +183,13 @@ function renderCatalogue() {
 byId('admin-login').onsubmit = async event => {
   event.preventDefault();
   const password = byId('admin-token');
-  token = password.value;
   try {
+    const response=await fetch('https://vfdhiovzzuaaqnsaithj.supabase.co/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:'sb_publishable__0ojGJBRXwH3LQIvRxKKgQ_NFc1ys1W','Content-Type':'application/json'},body:JSON.stringify({email:byId('admin-email').value.trim(),password:password.value})});
+    if(!response.ok)throw Error('Sign in failed.');
+    const session=await response.json();
+    token=session.access_token;
+    if(!token)throw Error('Authentication unavailable.');
+    setTimeout(()=>location.reload(),Math.min(900,Number(session.expires_in)||0)*1000);
     config = await request('admin/catalogue', { token });
     renderCatalogue();
     dashboard.hidden = false;
@@ -195,7 +200,7 @@ byId('admin-login').onsubmit = async event => {
     token = undefined;
   } finally { password.value = ''; }
 };
-byId('admin-logout').onclick = () => location.reload();
+byId('admin-logout').onclick = async () => {const prior=token;token=undefined;dashboard.hidden=true;try{await fetch('https://vfdhiovzzuaaqnsaithj.supabase.co/auth/v1/logout',{method:'POST',headers:{apikey:'sb_publishable__0ojGJBRXwH3LQIvRxKKgQ_NFc1ys1W',Authorization:'Bearer '+prior}});}finally{location.reload();}};
 byId('catalogue-import').onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
