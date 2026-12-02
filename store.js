@@ -47,7 +47,10 @@ function initHeroSlider(){const slides=[...document.querySelectorAll(".heroSlide
 
 async function loadProducts(){
   if (!productGrid && !featuredGrid) return;
-  const live = await request('catalogue').catch(() => sourceCatalogue);
+  const market = document.body.dataset.destination === 'farmers-market';
+  const produce = new Set(['fresh-fruits','fresh-vegetables','fresh-herbs']);
+  const live = await request('catalogue').catch(() => market ? {categories:[],products:[]} : sourceCatalogue);
+  if (market) { live.categories = live.categories.filter(c=>produce.has(c.id)); live.products = live.products.filter(p=>produce.has(p.category)); }
   managedCategories = live.categories.filter(category => category.id !== 'runo-specials' && live.products.some(product => product.category === category.id));
   products = live.products.map(product => ({
     ...product, imageUrl: product.image, isFeatured: product.featured === true, hasVariants: true, variantLabel: 'Option',
@@ -87,7 +90,7 @@ function renderHomeCategories() {
       visual.setAttribute('aria-hidden', 'true');
       visual.textContent = catalogueCategoryIcon(category.id);
     }
-    link.href = 'shop.html?category=' + encodeURIComponent(category.id);
+    link.href = (['fresh-fruits','fresh-vegetables','fresh-herbs'].includes(category.id) ? 'farmers-market.html' : 'shop.html') + '?category=' + encodeURIComponent(category.id);
     link.className = 'runo-collection';
     name.textContent = catalogueCategoryLabel(category);
     link.append(visual, name);
@@ -98,12 +101,12 @@ function renderHomeCategories() {
 
 function applyUrlCategory() {
   const params = new URLSearchParams(location.search);
-  currentSource = params.get('source') === 'wholesale' ? 'wholesale' : 'fresh';
+  currentSource = document.body.dataset.destination !== 'farmers-market' && params.get('source') === 'wholesale' ? 'wholesale' : 'fresh';
   currentCategory = params.get('category')?.toLowerCase() || 'all';
   if (searchInput && params.has('q')) searchInput.value = params.get('q');
 }
 function updateSourceUi() {
-  if (!catalogueTitle) return;
+  if (!catalogueTitle || document.body.dataset.destination === 'farmers-market') return;
   const bulk = currentSource === 'wholesale';
   document.querySelector('[data-route="everyday"]').toggleAttribute('aria-current', !bulk);
   document.querySelector('[data-route="bulk"]').toggleAttribute('aria-current', bulk);
@@ -192,7 +195,7 @@ function renderProducts(){
     productGrid.innerHTML=currentCategory==="all"&&!term?groupedProductHtml(filtered):filtered.map(productCard).join("");
   }else{
     const emptyTitle=term?"No matching products":currentSource==="wholesale"?"No bulk packs in this view":"No products found";
-    const emptyText=term?"Check the spelling or try a shorter product name.":currentSource==="wholesale"?"Try another category or ask Ruono Farms about a custom bulk order.":"Try another category.";
+    const emptyText=term?"Check the spelling or try a shorter product name.":currentSource==="wholesale"?"Try another category or ask Ruono Farms about a custom bulk order.":document.body.dataset.destination === "farmers-market"?"Ask us for a fresh market quote using the shopping list below.": "Try another category.";
     productGrid.innerHTML=`<div class="emptyState premiumEmpty sourceEmptyState"><strong>${emptyTitle}</strong><br><span>${emptyText}</span></div>`;
   }
 }
