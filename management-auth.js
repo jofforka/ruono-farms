@@ -1,3 +1,4 @@
+import {mountReports} from './management-reports.js?v=1';
 import {mountFinance} from './management-finance.js?v=1';
 import {mountCatalogue} from './management-catalogue.js?v=2';
 import {mountPOS} from './management-pos.js?v=1';
@@ -8,7 +9,7 @@ const status = document.getElementById('management-status');
 const panel = document.getElementById('management-profile');
 const logout = document.getElementById('management-logout');
 const modules = {
- super_admin:['Products','Ruono Specials','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Finance','Dispatch'],
+ super_admin:['Business reports','Products','Ruono Specials','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Finance','Dispatch'],
  owner:['Products','Ruono Specials','Delivery settings','Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Finance','Dispatch'],
  operations_staff:['Point of sale','Sales','Inventory','Finance']
 };
@@ -23,6 +24,7 @@ async function openModule(name,button) {
  const note=document.createElement('p');target.append(note);
  if(name==='Point of sale'){note.remove();await mountPOS(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(['Finance','Approvals','Sales'].includes(name)){note.remove();await mountFinance(target,session.access_token,()=>seq===viewSequence&&!!session,currentRole,name==='Sales'?'transactions':name==='Approvals'?'approvals':'expenses');return;}
+ if(name==='Business reports'){if(!['owner','super_admin'].includes(currentRole)){note.textContent='Administrator access required.';return;}note.remove();mountReports(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  const groups={'Products':['products','categories'],'Ruono Specials':['hampers','festiveOffers','baskets','packaging'],'Delivery settings':['delivery']};
  if(Object.hasOwn(groups,name)){if(!['owner','super_admin'].includes(currentRole)){note.textContent='Administrator access required.';return;}note.remove();await mountCatalogue(target,session.access_token,()=>seq===viewSequence&&!!session,groups[name]);return;}
  const staff=['Staff management','Staff permissions'].includes(name);
