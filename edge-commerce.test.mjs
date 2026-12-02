@@ -266,3 +266,20 @@ test('payout recovery requires actual evidence and verified administrator',async
  assert.equal((await send({...data,attested:false})).status,400);
  assert.equal((await send(data)).status,200);
 });
+
+test('developer diagnostics and audit are restricted to active super administrators',async()=>{
+ for(const role of ['owner','operations_staff']){
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{assert.match(path,/^ruono_staff_members\?/);return [{role}];}});
+ for(const path of ['system-status','audit'])assert.equal((await handler(new Request(root+'management/'+path,{headers:{Authorization:'Bearer user'}}))).status,403);
+ }
+});
+test('developer audit uses verified actor and cursor and excludes internal numeric identifier',async()=>{
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{
+ if(path.startsWith('ruono_staff_members?'))return [{role:'super_admin'}];
+ assert.equal(path,'rpc/ruono_admin_audit_page');assert.equal(args.p_actor,actor);assert.equal(args.p_before,'999');
+ return [{audit_id:998,id:'998',action:'test',entity_type:'order'}];
+ }});
+ const send=before=>handler(new Request(root+'management/audit?before='+before,{headers:{Authorization:'Bearer developer'}}));
+ assert.equal((await send('9999999999999999999')).status,400);
+ const r=await send('999');assert.equal(r.status,200);assert.deepEqual(await r.json(),[{id:'998',action:'test',entity_type:'order'}]);
+});

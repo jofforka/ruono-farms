@@ -1,3 +1,4 @@
+import {mountDeveloper} from './management-developer.js?v=1';
 import {mountAccountingReport,mountPayoutCorrections} from './management-accounting.js?v=1';
 import {mountDelivery} from './management-delivery.js?v=1';
 import {mountEarnings} from './management-earnings.js?v=2';
@@ -38,6 +39,7 @@ async function openModule(name,button) {
  target.replaceChildren();
  const heading=document.createElement('h2');heading.textContent=name;target.append(heading);
  const note=document.createElement('p');target.append(note);
+ if(name==='Backend configuration'||name==='Security and audit'){if(currentRole!=='super_admin')return;note.remove();await mountDeveloper(target,session.access_token,()=>seq===viewSequence&&!!session,name==='Backend configuration'?'status':'audit');return;}
  if(name==='Accounting reports'||name==='Payout corrections'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await (name==='Accounting reports'?mountAccountingReport:mountPayoutCorrections)(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Earnings and payouts'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountEarnings(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Delivery assignments'){note.remove();await mountDelivery(target,session.access_token,()=>seq===viewSequence&&!!session,currentRole);return;}
@@ -93,7 +95,7 @@ async function openModule(name,button) {
  if(!response.ok)throw Error('Unable to load records ('+response.status+').');
  const rows=await response.json();
  if(seq!==viewSequence||!session)return;
- note.textContent=staff?'Active and inactive staff accounts. Read-only.':'Latest 100 online orders only. Physical sales and accounting are not yet integrated.';
+ note.textContent=staff?'Active and inactive staff accounts. Read-only.':'Latest 100 online orders. Use Sales for POS records and Accounting reports for reviewed financial data.';
  if(!rows.length){const p=document.createElement('p');p.textContent='No records found.';target.append(p);return;}
  const table=document.createElement('table');const head=table.createTHead().insertRow();
  for(const label of staff?['Name','Role','Status']:['Order','Status','Date','Order value']){const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);}
