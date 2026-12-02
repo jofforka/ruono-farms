@@ -159,3 +159,15 @@ test('stock losses are administrator-only and validate positive quantities',asyn
  assert.equal((await submit(owner,{...data,quantity:0})).status,400);
  assert.equal((await submit(owner,data)).status,201);
 });
+
+test('staff changes and dispatch transitions reject operations staff',async()=>{
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{assert.match(path,/^ruono_staff_members\?/);return [{role:'operations_staff'}];}});
+ for(const path of ['staff-access','staff-active','dispatch-status']){
+ const response=await handler(new Request(root+'management/'+path,{method:'POST',headers:{Authorization:'Bearer staff','Content-Type':'application/json'},body:'{}'}));assert.equal(response.status,403);
+ }
+});
+test('staff access changes derive actor from verified identity',async()=>{
+ const id=randomUUID();
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{if(path.startsWith('ruono_staff_members?'))return [{role:'owner'}];assert.equal(path,'rpc/ruono_set_operations_active');assert.equal(args.p_actor,actor);assert.equal(args.p_target,id);assert.equal(args.p_active,false);return {user_id:id,active:false};}});
+ const response=await handler(new Request(root+'management/staff-active',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({id,active:false,actor:randomUUID()})}));assert.equal(response.status,200);
+});
