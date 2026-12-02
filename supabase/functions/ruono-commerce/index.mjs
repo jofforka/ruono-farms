@@ -139,7 +139,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
@@ -175,12 +175,23 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(x.supplierId==null||(typeof x.supplierId==='string'&&requestId.test(x.supplierId)&&x.kind==='purchase'),'Invalid supplier.');
           return json(await rpc('acquire_stock',{p_actor:user.id,p_request:x.requestId,p_sku:x.sku,p_quantity:x.quantity,p_revision:x.revision,p_unit_cost:x.unitCostKobo,p_reference:x.reference.trim(),p_kind:x.kind,p_supplier:x.supplierId??null}),201);
         }
+        if(path==='management/reconciliation'||path==='management/payment-event'){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          const x=method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await readJson(request,4096);
+          need(['pos','online'].includes(x.channel)&&typeof x.transaction==='string'&&(x.channel==='pos'?requestId:orderId).test(x.transaction),'Invalid transaction.');
+          if(method==='GET')return json(await rpc('payment_reconciliation',{p_actor:user.id,p_channel:x.channel,p_transaction:x.transaction}));
+          const occurred=Date.parse(x.occurredAt);
+          need(typeof x.id==='string'&&requestId.test(x.id)&&['receipt','refund'].includes(x.kind)&&Number.isSafeInteger(x.amountKobo)&&x.amountKobo>0&&x.amountKobo<=100000000000&&(x.feeKobo===null||(Number.isSafeInteger(x.feeKobo)&&x.feeKobo>=0&&x.feeKobo<=100000000000))&&['cash','transfer','card'].includes(x.method)&&typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.trim().length<=200&&typeof x.note==='string'&&x.note.trim().length>=3&&x.note.trim().length<=500&&Number.isFinite(occurred)&&occurred<=Date.now(),'Invalid payment evidence.');
+          return json(await rpc('record_payment_event',{p_actor:user.id,p_id:x.id,p_channel:x.channel,p_transaction:x.transaction,p_kind:x.kind,p_amount:x.amountKobo,p_fee:x.feeKobo,p_method:x.method,p_reference:x.reference.trim(),p_note:x.note.trim(),p_occurred:new Date(occurred).toISOString()}),201);
+        }
         if(path==='management/financial-summary'){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
           const x=await readJson(request,1024);
           const start=Date.parse(x.start),end=Date.parse(x.end);
           need(typeof x.start==='string'&&typeof x.end==='string'&&Number.isFinite(start)&&Number.isFinite(end)&&end>start&&end-start<=366*86400000,'Invalid reporting period.');
-          return json(await rpc('financial_summary',{p_actor:user.id,p_start:new Date(start).toISOString(),p_end:new Date(end).toISOString()}));
+          const args={p_actor:user.id,p_start:new Date(start).toISOString(),p_end:new Date(end).toISOString()};
+          const [summary,cash]=await Promise.all([rpc('financial_summary',args),rpc('cash_period_summary',args)]);
+          return json({...summary,cash});
         }
         if(path==='management/transactions'){
           const sales=await db('ruono_pos_sales?select=id,total_kobo,payment_method,created_at&order=created_at.desc&limit=100');
