@@ -1,3 +1,4 @@
+import {mountMarketRequests} from './management-market.js?v=1';
 import {mountPayments} from './management-payments.js?v=1';
 import {mountValuation} from './management-valuation.js?v=1';
 import {mountSuppliers} from './management-suppliers.js?v=1';
@@ -15,8 +16,8 @@ const status = document.getElementById('management-status');
 const panel = document.getElementById('management-profile');
 const logout = document.getElementById('management-logout');
 const modules = {
- super_admin:['Investors','Business reports','Products','Ruono Specials','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Inventory valuation','Suppliers','Finance','Payment reconciliation','Dispatch'],
- owner:['Investors','Storefront configuration','Products','Ruono Specials','Delivery settings','Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Inventory valuation','Suppliers','Finance','Payment reconciliation','Dispatch'],
+ super_admin:['Investors','Business reports','Products','Ruono Specials','Market requests','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Inventory valuation','Suppliers','Finance','Payment reconciliation','Dispatch'],
+ owner:['Investors','Storefront configuration','Products','Ruono Specials','Market requests','Delivery settings','Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Inventory valuation','Suppliers','Finance','Payment reconciliation','Dispatch'],
  operations_staff:['Point of sale','Sales','Inventory','Finance']
 };
 let viewSequence=0;
@@ -35,6 +36,7 @@ async function openModule(name,button) {
  if(name==='Business reports'){if(!['owner','super_admin'].includes(currentRole)){note.textContent='Administrator access required.';return;}note.remove();mountReports(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  const groups={'Products':['products','categories'],'Ruono Specials':['hampers','festiveOffers','baskets','packaging'],'Delivery settings':['delivery']};
  if(Object.hasOwn(groups,name)){if(!['owner','super_admin'].includes(currentRole)){note.textContent='Administrator access required.';return;}note.remove();await mountCatalogue(target,session.access_token,()=>seq===viewSequence&&!!session,groups[name]);return;}
+ if(name==='Market requests'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountMarketRequests(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Payment reconciliation'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountPayments(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Inventory valuation'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountValuation(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Suppliers'){
