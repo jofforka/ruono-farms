@@ -24,3 +24,11 @@ Baseline reviewed December 2, 2026 against main at `29c1391`, the live GitHub Pa
 - Agreement activation requires approved terms and authorized business approval. Payouts require their own approval and reconciliation.
 - A clean migration replay and controlled role-based browser tests are pending. No production test orders, financial entries or agreements were created.
 - The new privilege migration is conditional so it can replay on installations without the managed event trigger.
+
+## Liquid Glass interface batch
+
+- Shared storefront glass styling: 07c3be9; management styling: 18a5772.
+- Nine stylesheet references refreshed through 5fcec07.
+- Service worker scope and asset fallback corrected in a73faed; product cards, festive marketplace and hamper controls refined in 8eef95e.
+- Browser rendering, accessibility, offline cache behaviour and signed-in supplier workflow still require controlled verification. No claim of completed visual acceptance.
+- Financial dependencies and checkout gates remain unchanged.
