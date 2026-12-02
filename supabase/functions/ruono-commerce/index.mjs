@@ -182,9 +182,11 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(typeof input.requestId==='string' && requestId.test(input.requestId) && ['cash','transfer','card'].includes(input.paymentMethod) && Number.isSafeInteger(input.expectedKobo) && input.expectedKobo>0 && Array.isArray(input.lines) && input.lines.every(l=>l?.kind==='product'),'Invalid POS sale.');
           const hash=digest(JSON.stringify(input)).toString('hex');
           for(let attempt=0;attempt<4;attempt++){
+            // Read the stock revision before looking up a concurrent retry's receipt.
+            const c=await read();
             const [previous]=await db('ruono_pos_sales?request_id=eq.'+encodeURIComponent(input.requestId)+'&limit=1');
             if(previous){need(previous.actor_id===user.id && previous.request_hash===hash,'Request conflict.',409);const {request_hash,...receipt}=previous;return json(receipt);}
-            const c=await read();const quote=resolve(c,input,false);
+            const quote=resolve(c,input,false);
             need(quote.totalKobo===input.expectedKobo,'Price changed. Review quote.',409);
             takeStock(c,quote.stock,-1);
             const receipt=await rpc('commit_pos',{p_actor:user.id,p_request:input.requestId,p_revision:c.revision,p_next:catalogueData(c),p_lines:quote.lines,p_total:quote.totalKobo,p_payment:input.paymentMethod,p_hash:hash});

@@ -1,4 +1,4 @@
-name: Hamper regression
+name: Commerce regression
 on:
   pull_request:
   push:
@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test hamper-weight.test.mjs
+      - run: node --test
       - run: node --check specials.js && node --check admin.js && node --check corporate-hamper.js

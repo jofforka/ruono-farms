@@ -1,0 +1,2 @@
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('ruono-product-images','ruono-product-images',true,2097152,array['image/jpeg','image/png','image/webp']);
+create policy ruono_admin_image_insert on storage.objects for insert to authenticated with check(bucket_id='ruono-product-images' and (storage.foldername(name))[1]=(select auth.uid())::text and exists(select 1 from public.ruono_staff_members where user_id=(select auth.uid()) and active and role in ('owner','super_admin')));
