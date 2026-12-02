@@ -133,12 +133,27 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
       if (path?.startsWith('admin/')) {
         need(adminHash && timingSafeEqual(adminHash, digest(request.headers.get('authorization') ?? '')), 'Admin authentication required.', 401);
       }
-      if ((['management/me','management/orders','management/staff','management/inventory'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
         const [member] = await db('ruono_staff_members?user_id=eq.' + encodeURIComponent(user.id) + '&active=eq.true&select=role,display_name');
         need(member && ['super_admin','owner','operations_staff'].includes(member.role), 'Management access denied.', 403);
+        if (path === 'management/pos') {
+          const input=await readJson(request);
+          need(typeof input.requestId==='string' && requestId.test(input.requestId) && ['cash','transfer','card'].includes(input.paymentMethod) && Number.isSafeInteger(input.expectedKobo) && input.expectedKobo>0 && Array.isArray(input.lines) && input.lines.every(l=>l?.kind==='product'),'Invalid POS sale.');
+          const hash=digest(JSON.stringify(input)).toString('hex');
+          for(let attempt=0;attempt<4;attempt++){
+            const [previous]=await db('ruono_pos_sales?request_id=eq.'+encodeURIComponent(input.requestId)+'&limit=1');
+            if(previous){need(previous.actor_id===user.id && previous.request_hash===hash,'Request conflict.',409);const {request_hash,...receipt}=previous;return json(receipt);}
+            const c=await read();const quote=resolve(c,input,false);
+            need(quote.totalKobo===input.expectedKobo,'Price changed. Review quote.',409);
+            takeStock(c,quote.stock,-1);
+            const receipt=await rpc('commit_pos',{p_actor:user.id,p_request:input.requestId,p_revision:c.revision,p_next:catalogueData(c),p_lines:quote.lines,p_total:quote.totalKobo,p_payment:input.paymentMethod,p_hash:hash});
+            if(receipt)return json(receipt,201);
+          }
+          need(false,'Inventory busy. Retry the same sale.',503);
+        }
         if (path === 'management/inventory') {
           const c=await read();
           return json({revision:c.revision,products:c.products.map(p=>({name:p.name,active:p.active,variants:p.variants.map(v=>({id:v.id,name:v.name,stock:v.stock,priceKobo:v.priceKobo,active:v.active}))}))});
