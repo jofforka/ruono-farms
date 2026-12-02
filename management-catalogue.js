@@ -88,7 +88,18 @@ function imageControl(row,field){
  const res=await fetch(root+path,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:'sb_publishable__0ojGJBRXwH3LQIvRxKKgQ_NFc1ys1W','Content-Type':'image/jpeg','x-upsert':'false'},body:blob});if(!res.ok)throw Error('Upload failed ('+res.status+').');
  row.image=root+'public/'+path;field.value=row.image;refresh();box.dispatchEvent(new Event('catalogue-image-change',{bubbles:true}));message.textContent='Uploaded. Publish changes to display on the storefront.';
  }catch(e){message.textContent=e.message+' If your phone uses HEIC, try a JPEG photo.';}finally{uploads--;picker.disabled=false;picker.value='';}};
- box.append(preview,picker,message,addButton('Remove image from draft',()=>{if(confirm('Remove the current image from this entry?')){row.image='';field.value='';refresh();box.dispatchEvent(new Event('catalogue-image-change',{bubbles:true}));}}));return box;
+ const library=element('div');library.hidden=true;library.className='media-library';
+ const browse=addButton('Choose from media library',async()=>{if(!library.hidden){library.hidden=true;return;}library.hidden=false;library.replaceChildren(element('p','Loading media…'));browse.disabled=true;try{
+ const root='https://vfdhiovzzuaaqnsaithj.supabase.co/storage/v1/object/';
+ const headers={Authorization:'Bearer '+token,apikey:'sb_publishable__0ojGJBRXwH3LQIvRxKKgQ_NFc1ys1W','Content-Type':'application/json'};
+ async function list(prefix,offset){const res=await fetch(root+'list/ruono-product-images',{method:'POST',headers,body:JSON.stringify({prefix,limit:100,offset,sortBy:{column:'name',order:'asc'}})});if(!res.ok)throw Error('Media library unavailable ('+res.status+').');return await res.json();}
+ const folders=[];for(let offset=0;;offset+=100){const page=await list('',offset);folders.push(...page.filter(f=>!f.id&&/^[a-f0-9-]{36}$/i.test(f.name)));if(page.length<100)break;}
+ if(!isCurrent())return;library.replaceChildren();const grid=element('div');grid.className='media-library-grid';const folder=element('select');folder.setAttribute('aria-label','Media collection');folders.forEach((f,i)=>folder.append(new Option('Upload collection '+(i+1),f.name)));let offset=0;let generation=0;
+ const more=addButton('Load more photographs',()=>load(false));
+ async function load(reset){const run=++generation;if(reset){offset=0;grid.replaceChildren();}more.disabled=true;try{const prefix=folder.value;const page=await list(prefix,offset);if(run!==generation||!isCurrent())return;for(const f of page){if(!f.id||!/^[a-f0-9-]{36}\.jpg$/i.test(f.name))continue;const url=root+'public/ruono-product-images/'+prefix+'/'+f.name;const b=addButton('Use image',()=>{row.image=url;field.value=url;refresh();box.dispatchEvent(new Event('catalogue-image-change',{bubbles:true}));library.hidden=true;message.textContent='Image selected. Publish changes to apply.';});const img=element('img');img.src=url;img.alt='Uploaded catalogue photograph';img.loading='lazy';b.prepend(img);grid.append(b);}offset+=page.length;more.hidden=page.length<100;if(!grid.children.length)grid.append(element('p','No photographs in this collection.'));}catch(e){message.textContent=e.message;}finally{if(run===generation)more.disabled=false;}}
+ if(!folders.length){library.append(element('p','No uploaded photographs yet.'));return;}folder.onchange=()=>load(true);library.append(folder,grid,more);await load(true);
+ }catch(e){library.replaceChildren(element('p',e.message));}finally{browse.disabled=false;}});
+ box.append(preview,picker,message,browse,library,addButton('Remove image from draft',()=>{if(confirm('Remove the current image from this entry?')){row.image='';field.value='';refresh();box.dispatchEvent(new Event('catalogue-image-change',{bubbles:true}));}}));return box;
 }
 function basketChoices(row) {
   const group = element('fieldset');
