@@ -148,7 +148,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions','management/expense-allocations','management/contribution','management/settlement','management/variant-controls','management/finance-readiness'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active','management/allocate-expense','management/confirm-settlement','management/variant-control'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions','management/expense-allocations','management/contribution','management/settlement','management/variant-controls','management/finance-readiness','management/profit-basis','management/earnings','management/payouts'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active','management/allocate-expense','management/confirm-settlement','management/variant-control','management/agreement-activate','management/profit-review','management/payout-action'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
@@ -200,6 +200,25 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(typeof x.requestId==='string'&&requestId.test(x.requestId)&&typeof x.sku==='string'&&x.sku.length>0&&x.sku.length<=128&&Number.isInteger(x.quantity)&&x.quantity>0&&x.quantity<=1000000000&&Number.isInteger(x.revision)&&x.revision>=0&&(x.unitCostKobo===null||(Number.isSafeInteger(x.unitCostKobo)&&x.unitCostKobo>=0&&x.unitCostKobo<=100000000000))&&typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.trim().length<=200&&['opening','purchase'].includes(x.kind),'Invalid acquisition.');
           need(x.supplierId==null||(typeof x.supplierId==='string'&&requestId.test(x.supplierId)&&x.kind==='purchase'),'Invalid supplier.');
           return json(await rpc('acquire_stock',{p_actor:user.id,p_request:x.requestId,p_sku:x.sku,p_quantity:x.quantity,p_revision:x.revision,p_unit_cost:x.unitCostKobo,p_reference:x.reference.trim(),p_kind:x.kind,p_supplier:x.supplierId??null}),201);
+        }
+        if(['management/agreement-activate','management/profit-basis','management/profit-review','management/earnings','management/payouts','management/payout-action'].includes(path)){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          if(path==='management/earnings')return json(await rpc('earnings_register',{p_actor:user.id}));
+          if(path==='management/payouts')return json(await rpc('payout_register',{p_actor:user.id}));
+          const x=method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await readJson(request,4096);
+          if(path==='management/agreement-activate'){need(typeof x.id==='string'&&requestId.test(x.id)&&typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.length<=200&&x.attested===true,'Approved agreement evidence required.');return json(await rpc('activate_agreement',{p_actor:user.id,p_id:x.id,p_reference:x.reference.trim()}));}
+          if(path==='management/payout-action'){
+            need(typeof x.id==='string'&&requestId.test(x.id)&&typeof x.earningId==='string'&&requestId.test(x.earningId)&&['request','approve','record_paid','cancel'].includes(x.action)&&typeof x.note==='string'&&x.note.trim().length>=3&&x.note.length<=500,'Invalid payout action.');
+            const t=Date.parse(x.paidAt);
+            if(x.action==='record_paid')need(typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.length<=200&&Number.isFinite(t)&&t<=Date.now()&&x.attested===true,'Actual external payment evidence required.');
+            return json(await rpc('payout_action',{p_actor:user.id,p_id:x.id,p_earning:x.earningId,p_action:x.action,p_note:x.note.trim(),p_reference:x.action==='record_paid'?x.reference.trim():null,p_paid_at:x.action==='record_paid'?new Date(t).toISOString():null}));
+          }
+          need(['pos','online'].includes(x.channel)&&typeof x.transaction==='string'&&(x.channel==='pos'?requestId:orderId).test(x.transaction),'Invalid transaction.');
+          const basis=await rpc('profit_review_basis',{p_actor:user.id,p_channel:x.channel,p_transaction:x.transaction});
+          const fingerprint=digest(JSON.stringify(basis)).toString('hex');
+          if(method==='GET')return json({basis,fingerprint});
+          need(typeof x.id==='string'&&requestId.test(x.id)&&x.fingerprint===fingerprint&&x.attested===true&&typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.length<=200&&typeof x.note==='string'&&x.note.trim().length>=3&&x.note.length<=500,'Review changed or all-cost evidence missing.',409);
+          return json(await rpc('record_profit_review',{p_actor:user.id,p_id:x.id,p_channel:x.channel,p_transaction:x.transaction,p_expected:basis,p_reference:x.reference.trim(),p_note:x.note.trim()}),201);
         }
         if(path==='management/agreement-draft'||path==='management/agreement-withdraw'){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
