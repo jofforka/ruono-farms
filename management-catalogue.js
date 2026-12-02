@@ -75,7 +75,7 @@ function imageControl(row,field){
  const box=element('div');box.className='catalogue-image-control';
  const preview=element('img');preview.alt='Current product photograph';preview.loading='lazy';
  const refresh=()=>{preview.hidden=!row.image; if(row.image)preview.src=row.image;else preview.removeAttribute('src');};
- refresh();field.addEventListener('input',refresh);
+ refresh();field.addEventListener('input',()=>{refresh();box.dispatchEvent(new Event('catalogue-image-change',{bubbles:true}));});
  const picker=element('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';picker.setAttribute('aria-label','Choose product photograph from device');
  const message=element('p');message.setAttribute('role','status');
  picker.onchange=async()=>{const file=picker.files[0];if(!file||!isCurrent())return;picker.disabled=true;uploads++;message.textContent='Preparing image…';try{
@@ -86,9 +86,9 @@ function imageControl(row,field){
  const root='https://vfdhiovzzuaaqnsaithj.supabase.co/storage/v1/object/';const path='ruono-product-images/'+claims.sub+'/'+crypto.randomUUID()+'.jpg';
  if(!isCurrent())return;
  const res=await fetch(root+path,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:'sb_publishable__0ojGJBRXwH3LQIvRxKKgQ_NFc1ys1W','Content-Type':'image/jpeg','x-upsert':'false'},body:blob});if(!res.ok)throw Error('Upload failed ('+res.status+').');
- row.image=root+'public/'+path;field.value=row.image;refresh();message.textContent='Uploaded. Publish changes to display on the storefront.';
+ row.image=root+'public/'+path;field.value=row.image;refresh();box.dispatchEvent(new Event('catalogue-image-change',{bubbles:true}));message.textContent='Uploaded. Publish changes to display on the storefront.';
  }catch(e){message.textContent=e.message+' If your phone uses HEIC, try a JPEG photo.';}finally{uploads--;picker.disabled=false;picker.value='';}};
- box.append(preview,picker,message,addButton('Remove image from draft',()=>{if(confirm('Remove the current image from this entry?')){row.image='';field.value='';refresh();}}));return box;
+ box.append(preview,picker,message,addButton('Remove image from draft',()=>{if(confirm('Remove the current image from this entry?')){row.image='';field.value='';refresh();box.dispatchEvent(new Event('catalogue-image-change',{bubbles:true}));}}));return box;
 }
 function basketChoices(row) {
   const group = element('fieldset');
@@ -115,8 +115,14 @@ function basketChoices(row) {
 function renderRows(group, rows, host) {
   const list = element('div');
   const search=element('input');search.type='search';search.placeholder='Search entries';search.setAttribute('aria-label','Search '+group);if(!['variants','components'].includes(group))host.append(search);
+  const imageGroup=['products','hampers','festiveOffers'].includes(group);
+  const filter=element('select');filter.setAttribute('aria-label','Filter by image status');
+  for(const [v,l] of [['all','All entries'],['missing','Missing image'],['present','Has image']])filter.append(new Option(l,v));
+  const count=element('p');count.setAttribute('role','status');
+  if(imageGroup)host.append(filter,count);
   host.append(list);
-  search.addEventListener('input',()=>{for(const item of list.children)item.hidden=!item.dataset.search.includes(search.value.toLowerCase());});
+  function applyFilters(){let shown=0,missing=0;Array.from(list.children).forEach((item,i)=>{const has=Boolean(String(rows[i]?.image??'').trim());if(!has)missing++;item.hidden=!item.dataset.search.includes(search.value.toLowerCase())||(imageGroup&&((filter.value==='missing'&&has)||(filter.value==='present'&&!has)));if(!item.hidden)shown++;});if(imageGroup)count.textContent=shown+' of '+rows.length+' entries · '+missing+' without an assigned image';}
+  search.addEventListener('input',applyFilters);filter.addEventListener('change',applyFilters);host.addEventListener('catalogue-image-change',applyFilters);
   function draw() {
     list.replaceChildren();
     rows.forEach((row, index) => {
@@ -125,6 +131,7 @@ function renderRows(group, rows, host) {
       item.className = 'commerce-panel commerce-order';item.dataset.search=[row.name,row.id,row.sku,row.collection].filter(Boolean).join(' ').toLowerCase();item.hidden=!!search.value&&!item.dataset.search.includes(search.value.toLowerCase());
       const summary = element('summary', row.name || row.sku || `Entry ${index + 1}`);
       item.open = !row.id && !row.sku;
+      if(imageGroup){const thumb=element('img');thumb.className='catalogue-thumb';thumb.alt='';thumb.loading='lazy';if(row.image)thumb.src=row.image;else thumb.hidden=true;summary.prepend(thumb);item.addEventListener('catalogue-image-change',()=>{thumb.hidden=!row.image;if(row.image)thumb.src=row.image;else thumb.removeAttribute('src');});}
       item.append(summary);
       for (const [key, label, kind] of fields[group]) {
         if (kind === 'rows') {
@@ -169,7 +176,7 @@ function renderRows(group, rows, host) {
       }
       if (row.id !== 'runo-specials') item.append(addButton('Remove entry', () => { if(confirm('Remove this entry from the draft? Changes take effect only after publishing.')){rows.splice(index,1); draw();} }));
       list.append(item);
-    });
+    });applyFilters();
   }
   draw();
   const entryNames = { hampers:'ready-made hamper', components:'product', baskets:'basket size', packaging:'packaging option' };
