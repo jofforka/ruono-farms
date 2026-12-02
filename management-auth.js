@@ -34,7 +34,7 @@ let currentRole;
 async function openModule(name,button) {
  const seq=++viewSequence;
  const target=document.getElementById('management-content');
- for(const b of document.querySelectorAll('#management-modules button')) b.setAttribute('aria-current',b===button?'page':'false');
+ for(const b of document.querySelectorAll('.management-nav-group button')) b.setAttribute('aria-current',b===button?'page':'false');
  target.replaceChildren();
  const heading=document.createElement('h2');heading.textContent=name;target.append(heading);
  const note=document.createElement('p');target.append(note);
@@ -106,11 +106,32 @@ function renderWorkspace(role) {
  currentRole=role;
  const grid=document.getElementById('management-modules');
  grid.replaceChildren();
- for(const name of ['Overview',...modules[role]]) {
- const button=document.createElement('button');button.type='button';button.textContent=name;
- button.addEventListener('click',()=>openModule(name,button));grid.append(button);
+ const allowed=new Set(['Overview',...modules[role]]);
+ const sections=[
+  ['Workspace',['Overview','Business reports','Accounting reports','Finance readiness']],
+  ['Store and customers',['Products','Ruono Specials','Market requests','Promotions','Storefront configuration','Delivery settings']],
+  ['Daily operations',['Point of sale','Sales','Dispatch','Delivery assignments']],
+  ['Inventory',['Inventory','Inventory valuation','Inventory controls','Stock losses','Suppliers']],
+  ['Finance',['Finance','Approvals','Payment reconciliation','Settlement review','Transaction contribution']],
+  ['Investors and partners',['Investors','Earnings and payouts','Payout corrections']],
+  ['Administration',['Staff management','Staff permissions','Backend configuration','Security and audit']]
+ ];
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='management-nav-toggle';toggle.textContent='Browse workspace';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','management-nav-body');
+ const content=document.createElement('div');content.id='management-nav-body';content.className='management-nav-body';
+ const search=document.createElement('input');search.type='search';search.placeholder='Find a module';search.setAttribute('aria-label','Find a management module');content.append(search);
+ const groups=[];const buttons=new Map();
+ for(const [title,names] of [...sections,['Other modules',[...allowed].filter(n=>!sections.some(([,items])=>items.includes(n)))]]){
+  const visible=names.filter(n=>allowed.has(n));if(!visible.length)continue;
+  const group=document.createElement('section');group.className='management-nav-group';
+  const heading=document.createElement('h3');heading.textContent=title;group.append(heading);
+  for(const name of visible){const button=document.createElement('button');button.type='button';button.textContent=name;button.addEventListener('click',()=>{openModule(name,button);toggle.setAttribute('aria-expanded','false');content.classList.remove('is-open');document.getElementById('management-content').focus({preventScroll:true});});group.append(button);buttons.set(name,button);}
+  groups.push(group);content.append(group);
  }
- openModule('Overview',grid.firstElementChild);
+ const empty=document.createElement('p');empty.className='management-nav-empty';empty.textContent='No matching modules.';empty.hidden=true;content.append(empty);
+ toggle.onclick=()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));content.classList.toggle('is-open',open);if(open)search.focus();};
+ search.oninput=()=>{const query=search.value.trim().toLowerCase();let found=0;for(const group of groups){let count=0;for(const button of group.querySelectorAll('button')){const visible=button.textContent.toLowerCase().includes(query);button.hidden=!visible;if(visible)count++;}group.hidden=!count;found+=count;}empty.hidden=found>0;};
+ grid.append(toggle,content);
+ openModule('Overview',buttons.get('Overview'));
 }
 let session;
 let timer;
