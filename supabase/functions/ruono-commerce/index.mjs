@@ -139,12 +139,19 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
         const [member] = await db('ruono_staff_members?user_id=eq.' + encodeURIComponent(user.id) + '&active=eq.true&select=role,display_name');
         need(member && ['super_admin','owner','operations_staff'].includes(member.role), 'Management access denied.', 403);
+        if(path==='management/financial-summary'){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          const x=await readJson(request,1024);
+          const start=Date.parse(x.start),end=Date.parse(x.end);
+          need(typeof x.start==='string'&&typeof x.end==='string'&&Number.isFinite(start)&&Number.isFinite(end)&&end>start&&end-start<=366*86400000,'Invalid reporting period.');
+          return json(await rpc('financial_summary',{p_actor:user.id,p_start:new Date(start).toISOString(),p_end:new Date(end).toISOString()}));
+        }
         if(path==='management/transactions'){
           const sales=await db('ruono_pos_sales?select=id,total_kobo,payment_method,created_at&order=created_at.desc&limit=100');
           const orders=await db('ruono_orders?select=id,status,created_at,data&order=created_at.desc&limit=100');
