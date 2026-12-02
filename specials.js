@@ -168,6 +168,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
     accept.focus();
   }
   const budget = view('hamper-budget');
+  const quick = element('a'); quick.className='hamper-quick-review'; quick.href='#hamper-selection'; quick.setAttribute('aria-label','Review selected basket products'); form.append(quick);
   budget.oninput = () => { updateSummary(); };
   function photoFor(item) {
     const photo = element('img');
@@ -231,6 +232,8 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
     view('hamper-budget-status').textContent = target > 0 && Number.isSafeInteger(Math.round(target * 100)) && size && wrap
       ? (total <= target * 100 ? money(Math.round(target * 100) - total) + ' remaining in your budget' : money(total - Math.round(target * 100)) + ' above your budget')
       : '';
+    quick.textContent = [...selected.values()].reduce((sum,qty)=>sum+qty,0)+' packs · '+money(total)+' · Review basket';
+    quick.hidden = !size;
     addHamper.disabled = pending || !size || !wrap || selected.size === 0;
   }
 
@@ -278,7 +281,9 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
       row.append(name, element('p', variantName(item)), element('strong', money(item.priceKobo)));
       if (selected.has(item.id)) row.append(element('small', selected.get(item.id) + ' in your basket'));
       if (item.tierStart) row.append(element('small', `${item.tierStart}+ · ${money(item.tierPriceKobo)} each`));
-      row.append(add);
+      const controls=element('div'); controls.className='hamper-quantity-controls';
+      if(selected.has(item.id)){const minus=button('−');minus.setAttribute('aria-label','Remove one '+item.product+' · '+variantName(item));minus.disabled=pending;minus.onclick=()=>{const qty=selected.get(item.id)||0;if(qty<=1)selected.delete(item.id);else selected.set(item.id,qty-1);render();const next=[...host.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===add.getAttribute('aria-label'));next?.focus();};controls.append(minus,element('strong',String(selected.get(item.id))));}
+      controls.append(add);row.append(controls);
       host.append(row);
     }
   }
