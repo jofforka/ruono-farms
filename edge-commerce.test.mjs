@@ -63,3 +63,44 @@ test('edge order history uses the verified customer ID and exposes only the publ
     id: row.id, status: row.status, createdAt: row.created_at, totalKobo: row.data.totalKobo
   }]);
 });
+
+test('supplier records and acquisition costs require a business administrator', async () => {
+  const handler = commerceHandler({
+    authenticate: async () => ({ id: actor }),
+    db: async path => {
+      assert.match(path, /^ruono_staff_members\?/);
+      return [{ role: 'operations_staff' }];
+    }
+  });
+  for (const path of ['management/suppliers', 'management/acquisitions']) {
+    const response = await handler(new Request(root + path, { headers: { Authorization: 'Bearer staff' } }));
+    assert.equal(response.status, 403);
+  }
+});
+
+test('administrator can link an unknown-cost purchase to a supplier', async () => {
+  const supplierId = randomUUID();
+  const acquisitionId = randomUUID();
+  const handler = commerceHandler({
+    authenticate: async () => ({ id: actor }),
+    db: async (path, args) => {
+      if (path.startsWith('ruono_staff_members?')) return [{ role: 'owner' }];
+      assert.equal(path, 'rpc/ruono_acquire_stock');
+      assert.equal(args.p_supplier, supplierId);
+      assert.equal(args.p_unit_cost, null);
+      assert.equal(args.p_actor, actor);
+      return { id: acquisitionId, replayed: false };
+    }
+  });
+  const input = { requestId: randomUUID(), sku: 'sample', quantity: 10, revision: 1, unitCostKobo: null, reference: 'PO-101', kind: 'purchase', supplierId };
+  const submit = data => handler(new Request(root + 'management/acquire-stock', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
+    body: JSON.stringify(data)
+  }));
+  assert.equal((await submit({ ...input, kind: 'opening' })).status, 400);
+  assert.equal((await submit({ ...input, unitCostKobo: -1 })).status, 400);
+  const response = await submit(input);
+  assert.equal(response.status, 201);
+  assert.equal((await response.json()).id, acquisitionId);
+});
