@@ -212,3 +212,19 @@ test('settlement evidence requires administrator and verified actor',async()=>{
  const owner=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{if(path.startsWith('ruono_staff_members?'))return [{role:'owner'}];assert.equal(path,'rpc/ruono_confirm_settlement');assert.equal(args.p_actor,actor);assert.equal(args.p_payment,paymentId);assert.equal(args.p_fee,100);return {id};}});
  assert.equal((await submit(owner,{...data,feeKobo:null})).status,400);assert.equal((await submit(owner,data)).status,201);
 });
+
+test('financial approval endpoints reject operations staff',async()=>{
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{assert.match(path,/^ruono_staff_members\?/);return [{role:'operations_staff'}];}});
+ for(const [path,method] of [['profit-basis','GET'],['earnings','GET'],['payouts','GET'],['agreement-activate','POST'],['profit-review','POST'],['profit-review-void','POST'],['payout-action','POST']]){
+ const response=await handler(new Request(root+'management/'+path,{method,headers:{Authorization:'Bearer staff','Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})}));assert.equal(response.status,403);
+ }
+});
+test('beneficiary earnings uses verified account and excludes other agreements',async()=>{
+ const id=randomUUID(),own=randomUUID(),other=randomUUID();
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{
+ if(path.startsWith('ruono_investor_agreements?')){assert.ok(path.includes('beneficiary_id=eq.'+actor));return [{id:own,reference:'Own agreement'}];}
+ assert.ok(path.includes('agreement_id=in.('+own+')'));
+ return [{id,agreement_id:own,amount_kobo:118,share_bps:200,created_at:'2026-12-02T00:00:00Z',ruono_profit_reviews:{ruono_profit_review_voids:null}},{id:randomUUID(),agreement_id:other,amount_kobo:999}];
+ }});
+ const response=await handler(new Request(root+'customer/earnings',{headers:{Authorization:'Bearer customer'}}));assert.equal(response.status,200);const rows=await response.json();assert.equal(rows.length,1);assert.equal(rows[0].amountKobo,'118');assert.equal(rows[0].status,'provisional');
+});
