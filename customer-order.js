@@ -56,7 +56,7 @@ if (checkout) {
   submit.disabled = true;
   request('catalogue').then(data => {
     zone.append(...data.delivery.map(item => new Option(item.name, item.id)));
-    enabled = data.checkoutEnabled !== false;
+    enabled = data.checkoutEnabled === true;
     syncSubmit();
     if (!enabled) status.textContent = 'Online ordering is currently closed.';
   }).catch(error => { status.textContent = error.message; });
