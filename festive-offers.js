@@ -3,6 +3,9 @@ import { optionsFor } from './festive-choices.mjs';
 const root=document.getElementById('festive-offers');
 const make=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;return e;};
 const titles={'pantry':'Christmas Pantry','protein':'Christmas Protein','fried-dried':'Fried & Dried Protein','cow-mas':'Cow-Mas Bonus Deals'};
+const photos={pantry:'pantry-hamper',protein:'hero-protein','fried-dried':'seafood','cow-mas':'hero-protein'};
+const photoFor=o=>'assets/food/'+(photos[o.collection]||'pantry-hamper')+'.webp';
+function offerPhoto(o){const img=make('img');img.src=o.image||photoFor(o);img.alt='Illustrative collection photograph';img.loading='lazy';img.addEventListener('error',()=>{if(img.getAttribute('src')!==photoFor(o))img.src=photoFor(o);},{once:true});return img;}
 const money=new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0});
 async function load(){
  root.replaceChildren(make('p','Loading festive packages…'));
@@ -15,6 +18,9 @@ async function load(){
  const search=make('input');search.type='search';search.placeholder='Find a package or ingredient';search.setAttribute('aria-label','Search festive packages');
  const category=make('select');category.setAttribute('aria-label','Filter package collection');
  for(const key of ['',...groups]){const option=make('option',key?(titles[key]||key):'All collections');option.value=key;category.append(option);}
+ const chooser=make('div',undefined,'festive-category-grid');chooser.setAttribute('role','group');chooser.setAttribute('aria-label','Choose a package collection');
+ for(const key of groups){const b=make('button',undefined,'festive-category-card');b.type='button';b.dataset.key=key;b.setAttribute('aria-pressed','false');const img=offerPhoto({collection:key});img.alt='';b.append(img,make('strong',titles[key]||key),make('small',offers.filter(o=>o.collection===key).length+' packages'));b.onclick=()=>{category.value=key;render();};chooser.append(b);}
+ category.value=groups[0]||'';
  const sort=make('select');sort.setAttribute('aria-label','Sort packages');
  for(const [key,label] of [['default','Recommended'],['low','Price: low to high'],['high','Price: high to low']]){const option=make('option',label);option.value=key;sort.append(option);}
  const budget=make('input');budget.type='number';budget.min='0';budget.step='1';budget.placeholder='Max budget (₦)';budget.setAttribute('aria-label','Maximum package budget in naira');filters.append(search,category,sort,budget);
@@ -30,7 +36,7 @@ async function load(){
  body.replaceChildren(make('p',titles[offer.collection]||offer.collection,'gifting-kicker'),heading,make('strong',money.format(offer.priceKobo/100),'festive-price'));
  if(offer.freeAbujaDelivery)body.append(make('p','Free delivery within Abuja'));
  if(offer.bonus)body.append(make('p','Complimentary gift included'));
- body.append(make('h3','What is included'));
+ const picture=offerPhoto(offer);picture.className='festive-detail-photo';body.append(picture,make('small','Illustrative photo; see exact contents below.'),make('h3','What is included'));
  const list=make('ul');const form=make('form',undefined,'festive-choice-form');const selections=[];
  for(const [i,item] of offer.contents.entries()){
  const options=optionsFor(item);
@@ -48,13 +54,14 @@ async function load(){
  body.append(form);dialog.showModal();close.focus();
  }
  function render(){
+ for(const b of chooser.children)b.setAttribute('aria-pressed',String(b.dataset.key===category.value));
  const q=search.value.trim().toLowerCase();let visible=offers.filter(o=>(!category.value||o.collection===category.value)&&(!budget.value||o.priceKobo<=Number(budget.value)*100)&&[o.name,titles[o.collection]||o.collection,...o.contents].join(' ').toLowerCase().includes(q));
  if(sort.value!=='default')visible.sort((a,b)=>sort.value==='low'?a.priceKobo-b.priceKobo:b.priceKobo-a.priceKobo);
  status.textContent=visible.length+' package'+(visible.length===1?'':'s');grid.replaceChildren();
  for(const offer of visible){
  const card=make('article',undefined,'festive-market-card');
  const visual=make('div',undefined,'festive-market-art');visual.dataset.collection=offer.collection;
- if(offer.image){const img=make('img');img.src=offer.image;img.alt='';img.loading='lazy';img.addEventListener('error',()=>img.remove(),{once:true});visual.append(img);}
+ visual.append(offerPhoto(offer));
  visual.append(make('span',titles[offer.collection]||offer.collection,'festive-art-label'));card.append(visual,make('h3',offer.name),make('strong',money.format(offer.priceKobo/100),'festive-price'),make('p',offer.contents.length+' package contents','festive-meta'));
  if(offer.freeAbujaDelivery)card.append(make('p','Free Abuja delivery','festive-perk'));
  if(offer.bonus)card.append(make('p','Gift included','festive-perk'));
@@ -62,7 +69,7 @@ async function load(){
  }
  if(!visible.length)grid.append(make('p','No matching packages. Try another search or collection.'));
  }
- budget.addEventListener('input',render);search.addEventListener('input',render);category.addEventListener('change',render);sort.addEventListener('change',render);root.replaceChildren(filters,status,grid,dialog);render();
+ budget.addEventListener('input',render);search.addEventListener('input',render);category.addEventListener('change',render);sort.addEventListener('change',render);root.replaceChildren(chooser,make('p','Photos illustrate collections; exact contents are listed in each package.'),filters,status,grid,dialog);render();
  }catch{const retry=make('button','Try again','festive-view');retry.type='button';retry.addEventListener('click',load);const a=make('a','Contact our team');a.href='https://wa.me/2348137216136';root.replaceChildren(make('p','Unable to load festive packages.'),retry,a);}
 }
 load();
