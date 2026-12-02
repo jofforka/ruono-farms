@@ -1,3 +1,4 @@
+import {mountInvestors} from './management-investors.js?v=1';
 import {mountSiteContent} from './management-site.js?v=3';
 import {mountReports} from './management-reports.js?v=1';
 import {mountFinance} from './management-finance.js?v=1';
@@ -10,8 +11,8 @@ const status = document.getElementById('management-status');
 const panel = document.getElementById('management-profile');
 const logout = document.getElementById('management-logout');
 const modules = {
- super_admin:['Business reports','Products','Ruono Specials','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Finance','Dispatch'],
- owner:['Storefront configuration','Products','Ruono Specials','Delivery settings','Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Finance','Dispatch'],
+ super_admin:['Investors','Business reports','Products','Ruono Specials','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Finance','Dispatch'],
+ owner:['Investors','Storefront configuration','Products','Ruono Specials','Delivery settings','Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Finance','Dispatch'],
  operations_staff:['Point of sale','Sales','Inventory','Finance']
 };
 let viewSequence=0;
@@ -23,6 +24,7 @@ async function openModule(name,button) {
  target.replaceChildren();
  const heading=document.createElement('h2');heading.textContent=name;target.append(heading);
  const note=document.createElement('p');target.append(note);
+ if(name==='Investors'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountInvestors(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Storefront configuration'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountSiteContent(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Point of sale'){note.remove();await mountPOS(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(['Finance','Approvals','Sales'].includes(name)){note.remove();await mountFinance(target,session.access_token,()=>seq===viewSequence&&!!session,currentRole,name==='Sales'?'transactions':name==='Approvals'?'approvals':'expenses');return;}
