@@ -1,3 +1,4 @@
+import {mountOperations} from './management-operations.js?v=1';
 import {mountStockLoss} from './management-stock-loss.js?v=1';
 import {mountMarketRequests} from './management-market.js?v=2';
 import {mountPayments} from './management-payments.js?v=1';
@@ -46,6 +47,7 @@ async function openModule(name,button) {
   await mountSuppliers(target,session.access_token,()=>seq===viewSequence&&!!session);
   return;
  }
+ if(['Staff management','Staff permissions','Dispatch'].includes(name)){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountOperations(target,session.access_token,()=>seq===viewSequence&&!!session,name==='Dispatch'?'dispatch':'staff');return;}
  const staff=['Staff management','Staff permissions'].includes(name);
  if(name==='Inventory'){
  note.textContent='Loading live catalogue…';
