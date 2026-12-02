@@ -2,7 +2,7 @@ import { element, money, request } from './commerce-api.js';
 
 export async function mountCatalogue(target,token,isCurrent,groups){
 const status=element('p','Loading catalogue…');status.setAttribute('role','status');target.append(status);
-let config;let fieldNumber=0;
+let config;let fieldNumber=0;let selected=groups[0];
 const editor=element('div');const byId=id=>editor;
 const fields = {
   festiveOffers: [['id','Unique offer ID'],['name','Package name'],['collection','Collection name or ID'],['priceKobo','Price in kobo','number'],['image','HTTPS image URL or local file'],['contents','Contents (one item per line)','lines'],['freeAbujaDelivery','Free Abuja delivery','checkbox'],['bonus','Complimentary gift','checkbox'],['active','Published','checkbox']],
@@ -95,13 +95,15 @@ function basketChoices(row) {
 
 function renderRows(group, rows, host) {
   const list = element('div');
+  const search=element('input');search.type='search';search.placeholder='Search entries';search.setAttribute('aria-label','Search '+group);if(!['variants','components'].includes(group))host.append(search);
   host.append(list);
+  search.addEventListener('input',()=>{for(const item of list.children)item.hidden=!item.dataset.search.includes(search.value.toLowerCase());});
   function draw() {
     list.replaceChildren();
     rows.forEach((row, index) => {
       if (!row || typeof row !== 'object' || Array.isArray(row)) throw new Error('Each entry must be a JSON object.');
       const item = element('details');
-      item.className = 'commerce-panel commerce-order';
+      item.className = 'commerce-panel commerce-order';item.dataset.search=[row.name,row.id,row.sku,row.collection].filter(Boolean).join(' ').toLowerCase();item.hidden=!!search.value&&!item.dataset.search.includes(search.value.toLowerCase());
       const summary = element('summary', row.name || row.sku || `Entry ${index + 1}`);
       item.open = !row.id && !row.sku;
       item.append(summary);
@@ -145,18 +147,20 @@ function renderRows(group, rows, host) {
           draw();
         }));
       }
-      if (row.id !== 'runo-specials') item.append(addButton('Remove entry', () => { if(confirm('Remove this entry from the draft? Changes take effect only after saving.')){if(confirm('Remove this entry from the draft?')){rows.splice(index,1); draw();}} }));
+      if (row.id !== 'runo-specials') item.append(addButton('Remove entry', () => { if(confirm('Remove this entry from the draft? Changes take effect only after publishing.')){rows.splice(index,1); draw();} }));
       list.append(item);
     });
   }
   draw();
   const entryNames = { hampers:'ready-made hamper', components:'product', baskets:'basket size', packaging:'packaging option' };
-  host.append(addButton(`Add ${entryNames[group] ?? 'entry'}`, () => { rows.push({}); draw(); }));
+  host.append(addButton(`Add ${entryNames[group] ?? 'entry'}`, () => { rows.push({});search.value=''; draw(); }));
 }
 function renderCatalogue() {
   const editor = byId('catalogue-editor');
   editor.replaceChildren();
   fieldNumber = 0;
+  const tabs=element('nav');tabs.className='cms-tabs';tabs.setAttribute('aria-label','Catalogue sections');
+  for(const key of groups){const b=addButton((key==='festiveOffers'?'Festive packages':labels[key])+' · '+(config[key]?.length??0),()=>{selected=key;renderCatalogue();});b.setAttribute('aria-pressed',String(selected===key));tabs.append(b);}editor.append(tabs);
   const guidance = {
     hampers:'Choose the products and pack sizes that go into each hamper. Add a photo, price and collection, then mark it available to publish. Stock is checked from its contents.',
     baskets:'Set a price, capacity and allowed storage classes. For products you want customers to add, set confirmed stock, capacity units and a matching storage class under Products.',
@@ -165,8 +169,8 @@ function renderCatalogue() {
   const offers = element('section'); offers.className='commerce-panel'; offers.append(element('h2','Seasonal enquiry packages'));
   if (config.festiveOffers === undefined) offers.append(addButton('Import initial 13 festive packages', async()=>{try{const response=await fetch('festive-hampers-2026.json');if(!response.ok)throw Error('Import unavailable');const rows=await response.json();config.festiveOffers=rows.map(o=>({...o,active:true}));renderCatalogue();status.textContent='Review imported packages and save catalogue.';}catch(e){status.textContent=e.message;}}));
   else renderRows('festiveOffers',config.festiveOffers,offers);
-  if(groups.includes('festiveOffers')) editor.append(offers);
-  for (const key of groups.filter(k=>k!=='festiveOffers')) {
+  if(selected==='festiveOffers') editor.append(offers);
+  for (const key of groups.filter(k=>k===selected&&k!=='festiveOffers')) {
     const label = labels[key];
     const section = element('section');
     section.className = 'commerce-panel';
