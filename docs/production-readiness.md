@@ -49,3 +49,9 @@ Baseline reviewed December 2, 2026 against main at `29c1391`, the live GitHub Pa
 - Migration 20261202162646, commit b30316f: validates cancellation stock deltas against the original reservation; restores weighted cost using matching immutable reservation snapshots, leaving unknown costs null. Cancellation of already cancelled or fulfilled orders is rejected at the database boundary.
 - Rolled-back live SQL integration test passed: reserved two units at 1000 kobo, remaining eight units valued at 2000 kobo, cancellation restored ten units at 1800 kobo. Repeated cancellation rejected and historical snapshot unchanged. No test transaction retained.
 - Pending: legacy/unknown cost cancellation integration test, concurrent operation testing, valuation dashboard, payment/fee/refund reconciliation, migration replay and browser testing. Checkout remains gated; reservation cost is not recognized profit. Supabase changelog markdown could not be retrieved; database function security guidance was reviewed.
+
+## Owner inventory valuation dashboard
+
+- Database report migration committed c6d21f5. Authenticated commerce API route committed 4cf4081 and Edge Function v22 deployed. UI committed a5ffe39, role navigation 2e50d94 and entrypoint 3007bec.
+- Live owner report returned 269 variants, all uncounted, complete value null. Non-admin actor and direct anonymous/authenticated RPC execution denied in SQL checks. Known value is partial only. No invented costs or counts. Available stock excludes reserved stock.
+- Browser acceptance, endpoint authenticated integration and latest Pages deployment verification pending. Physical inventory count and documented acquisition costs are business-data prerequisites; do not infer zero valuation from missing data.
