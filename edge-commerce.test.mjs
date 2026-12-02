@@ -228,3 +228,23 @@ test('beneficiary earnings uses verified account and excludes other agreements',
  }});
  const response=await handler(new Request(root+'customer/earnings',{headers:{Authorization:'Bearer customer'}}));assert.equal(response.status,200);const rows=await response.json();assert.equal(rows.length,1);assert.equal(rows[0].amountKobo,'118');assert.equal(rows[0].status,'provisional');
 });
+
+test('delivery workspace is scoped to authenticated staff and assignment requires admin',async()=>{
+ const order='delivery-test-order-0001',staffId=randomUUID();
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{
+ if(path.startsWith('ruono_staff_members?'))return [{role:'operations_staff'}];
+ assert.equal(path,'rpc/ruono_delivery_workspace');assert.equal(args.p_actor,actor);return [];
+ }});
+ const get=await handler(new Request(root+'management/delivery-workspace',{headers:{Authorization:'Bearer staff'}}));assert.equal(get.status,200);
+ const post=await handler(new Request(root+'management/delivery-assign',{method:'POST',headers:{Authorization:'Bearer staff','Content-Type':'application/json'},body:JSON.stringify({id:order,staffId})}));assert.equal(post.status,403);
+});
+test('delivery handover requires evidence and derives actor from verified identity',async()=>{
+ const order='delivery-test-order-0001';
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{
+ if(path.startsWith('ruono_staff_members?'))return [{role:'operations_staff'}];
+ assert.equal(path,'rpc/ruono_delivery_progress');assert.equal(args.p_actor,actor);assert.equal(args.p_order,order);assert.equal(args.p_state,'handover_recorded');return {state:'handover_recorded'};
+ }});
+ const send=data=>handler(new Request(root+'management/delivery-progress',{method:'POST',headers:{Authorization:'Bearer staff','Content-Type':'application/json'},body:JSON.stringify(data)}));
+ assert.equal((await send({id:order,state:'handover_recorded'})).status,400);
+ assert.equal((await send({id:order,state:'handover_recorded',reference:'Receipt 1',note:'Recipient confirmed handover',actor:randomUUID()})).status,200);
+});
