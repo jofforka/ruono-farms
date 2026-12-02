@@ -148,7 +148,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions','management/expense-allocations','management/contribution','management/settlement'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active','management/allocate-expense','management/confirm-settlement'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses','management/promotions','management/expense-allocations','management/contribution','management/settlement','management/variant-controls','management/finance-readiness'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss','management/staff-access','management/staff-active','management/dispatch-status','management/promotion-draft','management/promotion-active','management/allocate-expense','management/confirm-settlement','management/variant-control'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
@@ -212,6 +212,16 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
           need(typeof x.email==='string'&&x.email.trim().length<=254&&x.email.includes('@')&&['capital','strategic_partner'].includes(x.type)&&Number.isSafeInteger(x.capitalKobo)&&x.capitalKobo>=0&&x.capitalKobo<=100000000000000&&(x.type!=='capital'||x.capitalKobo>0)&&Number.isInteger(x.shareBps)&&x.shareBps>=1&&x.shareBps<=10000&&date(x.start)&&(x.end===null||(date(x.end)&&x.end>=x.start))&&['monthly','quarterly','annual','manual'].includes(x.cadence)&&typeof x.reference==='string'&&x.reference.trim().length>=3&&x.reference.trim().length<=200,'Invalid agreement terms.');
           return json(await rpc('create_investor_draft',{p_actor:user.id,p_id:x.id,p_email:null,p_type:x.type,p_capital:x.capitalKobo,p_bps:x.shareBps,p_start:x.start,p_end:x.end,p_cadence:x.cadence,p_reference:x.reference.trim()}),201);
+        }
+        if(path==='management/variant-controls'){
+          return json(await db('ruono_variant_controls?select=sku,barcode,reorder_level&order=sku'));
+        }
+        if(path==='management/variant-control'||path==='management/finance-readiness'){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          if(method==='GET')return json(await rpc('financial_release_readiness',{p_actor:user.id}));
+          const x=await readJson(request,2048);
+          need(typeof x.sku==='string'&&x.sku.length>0&&x.sku.length<=128&&(x.barcode===null||(typeof x.barcode==='string'&&/^[0-9A-Z-]{4,32}$/.test(x.barcode)))&&Number.isInteger(x.reorderLevel)&&x.reorderLevel>=0&&x.reorderLevel<=1000000000,'Invalid variant controls.');
+          return json(await rpc('set_variant_controls',{p_actor:user.id,p_sku:x.sku,p_barcode:x.barcode,p_level:x.reorderLevel}));
         }
         if(path==='management/settlement'||path==='management/confirm-settlement'){
           need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
