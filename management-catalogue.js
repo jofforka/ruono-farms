@@ -2,7 +2,7 @@ import { element, money, request } from './commerce-api.js';
 
 export async function mountCatalogue(target,token,isCurrent,groups){
 const status=element('p','Loading catalogue…');status.setAttribute('role','status');target.append(status);
-let config;let fieldNumber=0;let selected=groups[0];
+let uploads=0;let config;let fieldNumber=0;let selected=groups[0];
 const editor=element('div');const byId=id=>editor;
 const fields = {
   festiveOffers: [['id','Unique offer ID'],['name','Package name'],['collection','Collection name or ID'],['priceKobo','Price in kobo','number'],['image','HTTPS image URL or local file'],['contents','Contents (one item per line)','lines'],['freeAbujaDelivery','Free Abuja delivery','checkbox'],['bonus','Complimentary gift','checkbox'],['active','Published','checkbox']],
@@ -71,6 +71,25 @@ function inputFor(row, key, kind) {
   };
   return input;
 }
+function imageControl(row,field){
+ const box=element('div');box.className='catalogue-image-control';
+ const preview=element('img');preview.alt='Current product photograph';preview.loading='lazy';
+ const refresh=()=>{preview.hidden=!row.image; if(row.image)preview.src=row.image;else preview.removeAttribute('src');};
+ refresh();field.addEventListener('input',refresh);
+ const picker=element('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';picker.setAttribute('aria-label','Choose product photograph from device');
+ const message=element('p');message.setAttribute('role','status');
+ picker.onchange=async()=>{const file=picker.files[0];if(!file||!isCurrent())return;picker.disabled=true;uploads++;message.textContent='Preparing image…';try{
+ if(file.size>25*1024*1024)throw Error('Choose an image smaller than 25 MB.');
+ const bitmap=await createImageBitmap(file);const canvas=element('canvas');const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));if(!blob||blob.size>2097152)throw Error('Image could not be compressed below 2 MB.');
+ const claims=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(!/^[a-f0-9-]{36}$/i.test(claims.sub))throw Error('Invalid session.');
+ const root='https://vfdhiovzzuaaqnsaithj.supabase.co/storage/v1/object/';const path='ruono-product-images/'+claims.sub+'/'+crypto.randomUUID()+'.jpg';
+ if(!isCurrent())return;
+ const res=await fetch(root+path,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:'sb_publishable__0ojGJBRXwH3LQIvRxKKgQ_NFc1ys1W','Content-Type':'image/jpeg','x-upsert':'false'},body:blob});if(!res.ok)throw Error('Upload failed ('+res.status+').');
+ row.image=root+'public/'+path;field.value=row.image;refresh();message.textContent='Uploaded. Publish changes to display on the storefront.';
+ }catch(e){message.textContent=e.message+' If your phone uses HEIC, try a JPEG photo.';}finally{uploads--;picker.disabled=false;picker.value='';}};
+ box.append(preview,picker,message,addButton('Remove image from draft',()=>{if(confirm('Remove the current image from this entry?')){row.image='';field.value='';refresh();}}));return box;
+}
 function basketChoices(row) {
   const group = element('fieldset');
   group.className = 'admin-basket-choices';
@@ -131,6 +150,7 @@ function renderRows(group, rows, host) {
           } else {
             container.append(field);
             item.append(container);
+            if(key==='image')item.append(imageControl(row,field));
           }
         }
       }
@@ -183,5 +203,5 @@ function renderCatalogue() {
 }
 
 
-try{config=await request('admin/catalogue',{token});if(!isCurrent())return;target.append(editor);const save=addButton('Publish changes',async()=>{if(save.disabled||!isCurrent()||!confirm('Publish these catalogue changes to the storefront?'))return;save.disabled=true;try{config=await request('admin/catalogue',{method:'PUT',token,data:config});if(isCurrent()){renderCatalogue();status.textContent='Changes published.';}}catch(e){status.textContent=e.message;}finally{save.disabled=false;}});target.append(save);renderCatalogue();status.textContent='Edit entries below. Changes remain local until published.';}catch(e){status.textContent=e.message;}
+try{config=await request('admin/catalogue',{token});if(!isCurrent())return;target.append(editor);const save=addButton('Publish changes',async()=>{if(uploads){status.textContent='Wait for image uploads to finish.';return;}if(save.disabled||!isCurrent()||!confirm('Publish these catalogue changes to the storefront?'))return;save.disabled=true;try{config=await request('admin/catalogue',{method:'PUT',token,data:config});if(isCurrent()){renderCatalogue();status.textContent='Changes published.';}}catch(e){status.textContent=e.message;}finally{save.disabled=false;}});target.append(save);renderCatalogue();status.textContent='Edit entries below. Changes remain local until published.';}catch(e){status.textContent=e.message;}
 }
