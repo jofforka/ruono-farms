@@ -13,7 +13,7 @@ export async function mountBilling(target,token,isCurrent,role){
  const btn=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=fn;return b;};
  const panel=(label)=>{const n=el('section');n.className='commerce-panel';n.append(el('h3',label));target.append(n);return n;};
  const accountPanel=panel('Bank transfer settings'), compose=panel('Create customer bill'), history=panel('Recent invoices and receipts');
- let account,products=[],busy=false,pending=null;
+ let account,products=[],busy=false,pending=null,draftId=crypto.randomUUID();
  const latest=async()=> (await api('ruono_billing_accounts?select=id,bank_name,account_number,account_name&order=id.desc&limit=1'))[0];
  const report=e=>{if(isCurrent())status.textContent=e.message;};
  function accountView(){
@@ -24,8 +24,8 @@ export async function mountBilling(target,token,isCurrent,role){
   if(account){bank.value=account.bank_name;number.value=account.account_number;name.value=account.account_name;}
   const check=field(form,'I verified these account details with the business bank.');check.type='checkbox';check.required=true;
   const save=el('button','Save verified payment details');save.type='submit';form.append(save);accountPanel.append(form);
-  form.onsubmit=async e=>{e.preventDefault();if(busy||!isCurrent())return;const data={bank_name:bank.value.trim(),account_number:number.value.trim(),account_name:name.value.trim()};if(account&&Object.keys(data).every(k=>account[k]===data[k])){status.textContent='These details are already saved.';return;}if(!confirm('Save this account for all new invoices? Old unpaid bills using a different account cannot be shared from billing.'))return;
-   busy=true;save.disabled=true;try{account=(await api('ruono_billing_accounts',data,'POST'))[0];if(isCurrent()){accountView();status.textContent='Payment account saved. Review invoice details before sharing.';}}catch(err){report(err);}finally{busy=false;save.disabled=false;}
+  form.onsubmit=async e=>{e.preventDefault();if(busy||pending||!isCurrent())return;const data={bank_name:bank.value.trim(),account_number:number.value.trim(),account_name:name.value.trim()};if(account&&Object.keys(data).every(k=>account[k]===data[k])){status.textContent='These details are already saved.';return;}if(!confirm('Save this account for all new invoices? Old unpaid bills using a different account cannot be shared from billing.'))return;
+   busy=true;save.disabled=true;try{account=(await api('ruono_billing_accounts',data,'POST'))[0];if(isCurrent()){accountView();preview.hidden=true;status.textContent='Payment account saved. Review invoice details before sharing.';}}catch(err){report(err);}finally{busy=false;save.disabled=false;}
   };
  }
  const form=el('form');compose.append(el('p','Create a bill for a WhatsApp or offline order. Billing alone does not reserve stock or record sales in the accounting ledger.'),form);
@@ -53,7 +53,7 @@ export async function mountBilling(target,token,isCurrent,role){
  function recalculate(){preview.hidden=true;for(const r of lines.children){try{const x={quantity:decimal(r.querySelector('[data-item=quantity]').value,3,10000000)/1000,unitKobo:decimal(r.querySelector('[data-item=price]').value,2,100000000000)};r.querySelector('[data-item=amount]').textContent='Line total: '+money(lineTotal(x));}catch{r.querySelector('[data-item=amount]').textContent='Line total: —';}}
   try{const a=amounts();total.textContent='Total: '+money(calculate(items(),a.delivery_kobo,a.discount_kobo).total);}catch{total.textContent='Total: —';}}
  form.oninput=recalculate;
- function draft(){if(!account)throw Error('Save verified payment account details first.');if(!form.reportValidity())throw Error('Complete the required fields.');const data={id:crypto.randomUUID(),customer_name:name.value.trim(),customer_phone:phoneNumber(phone.value),items:items(),...amounts(),account_id:account.id};calculate(data.items,data.delivery_kobo,data.discount_kobo);return data;}
+ function draft(){if(!account)throw Error('Save verified payment account details first.');if(!form.reportValidity())throw Error('Complete the required fields.');const data={id:draftId,customer_name:name.value.trim(),customer_phone:phoneNumber(phone.value),items:items(),...amounts(),account_id:account.id};calculate(data.items,data.delivery_kobo,data.discount_kobo);return data;}
  const freeze=value=>{for(const i of form.querySelectorAll('input,select,button'))i.disabled=value;};
  form.onsubmit=async e=>{e.preventDefault();if(busy||!isCurrent())return;
   try{if(!pending){pending=draft();if(!confirm('Save this invoice with the displayed amount and payment details?')){pending=null;return;}}
@@ -61,7 +61,7 @@ export async function mountBilling(target,token,isCurrent,role){
    let rows=await api('ruono_bills?select=*&id=eq.'+pending.id);
    if(!rows.length)rows=await api('ruono_bills',pending,'POST');
    if(!rows.length)throw Error('Invoice save was not confirmed.');
-   pending=null;if(!isCurrent())return;form.reset();delivery.value=discount.value='0';lines.replaceChildren();freeze(false);addLine();status.textContent='Invoice saved. Open it below to share via WhatsApp.';await loadHistory(rows[0].id);
+   pending=null;draftId=crypto.randomUUID();if(!isCurrent())return;form.reset();delivery.value=discount.value='0';lines.replaceChildren();freeze(false);addLine();status.textContent='Invoice saved. Open it below to share via WhatsApp.';await loadHistory(rows[0].id);
   }catch(err){report(err);if(pending&&isCurrent()){status.textContent+=' Retry the same invoice or reopen billing and check recent invoices.';save.disabled=false;save.textContent='Retry invoice save';}}finally{busy=false;if(!pending&&isCurrent()){freeze(false);save.textContent='Save invoice';}}
  };
  const search=el('input');search.type='search';search.placeholder='Search customer or invoice reference';search.setAttribute('aria-label','Search recent invoices');
