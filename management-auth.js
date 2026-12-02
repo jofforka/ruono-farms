@@ -21,15 +21,15 @@ async function openModule(name,button) {
  if(name==='Inventory'){
  note.textContent='Loading live catalogue…';
  try{
- const response=await fetch(base+'/functions/v1/ruono-commerce/catalogue',{cache:'no-store'});
+ const response=await fetch(base+'/functions/v1/ruono-commerce/management/inventory',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
  if(!response.ok)throw Error('Catalogue unavailable.');
  const data=await response.json();
  if(seq!==viewSequence||!session)return;
- const rows=data.products.flatMap(p=>p.variants.map(v=>({product:p.name,variant:v.name,stock:v.stock,price:v.priceKobo})));
- note.textContent='Published catalogue inventory. Untracked stock is not treated as zero. Read-only.';
+ const rows=data.products.flatMap(p=>p.variants.map(v=>({id:v.id,product:p.name,variant:v.name,stock:v.stock,price:v.priceKobo})));
+ note.textContent='Full catalogue inventory. Enter counted opening stock only for untracked variants.';
  const search=document.createElement('input');search.type='search';search.placeholder='Search products or variants';search.setAttribute('aria-label','Search inventory');target.append(search);
  const wrap=document.createElement('div');wrap.className='management-table';target.append(wrap);
- function draw(){wrap.replaceChildren();const table=document.createElement('table');const head=table.createTHead().insertRow();for(const label of ['Product','Variant','Stock','Price']){const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);}const body=table.createTBody();for(const row of rows.filter(r=>(r.product+' '+r.variant).toLowerCase().includes(search.value.toLowerCase()))){const tr=body.insertRow();for(const value of [row.product,row.variant,row.stock==null?'Untracked':row.stock,row.price==null?'Enquire':new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format(row.price/100)])tr.insertCell().textContent=value;}wrap.append(table);}
+ function draw(){wrap.replaceChildren();const table=document.createElement('table');const head=table.createTHead().insertRow();for(const label of ['Product','Variant','Stock','Price','Action']){const th=document.createElement('th');th.scope='col';th.textContent=label;head.append(th);}const body=table.createTBody();for(const row of rows.filter(r=>(r.product+' '+r.variant).toLowerCase().includes(search.value.toLowerCase()))){const tr=body.insertRow();for(const value of [row.product,row.variant,row.stock==null?'Untracked':row.stock,row.price==null?'Enquire':new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format(row.price/100)])tr.insertCell().textContent=value;const cell=tr.insertCell();if(row.stock==null){const entry=document.createElement('form');const qty=document.createElement('input');qty.type='number';qty.min='0';qty.max='1000000000';qty.step='1';qty.required=true;qty.placeholder='Count';qty.setAttribute('aria-label','Opening stock for '+row.product+' '+row.variant);const save=document.createElement('button');save.type='submit';save.textContent='Set stock';entry.append(qty,save);cell.append(entry);entry.addEventListener('submit',async e=>{e.preventDefault();if(save.disabled||!session)return;save.disabled=true;try{const res=await fetch(base+'/functions/v1/ruono-commerce/management/opening-stock',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({sku:row.id,quantity:Number(qty.value),revision:data.revision})});if(!res.ok)throw Error('Stock not saved. Refresh inventory and check the count.');if(seq===viewSequence&&session)await openModule(name,button);}catch(err){if(seq===viewSequence)note.textContent=err.message;}finally{save.disabled=false;}});}else cell.textContent='Recorded';}wrap.append(table);}
  search.addEventListener('input',draw);draw();
  }catch(error){if(seq===viewSequence&&session)note.textContent=error.message;}return;
  }
