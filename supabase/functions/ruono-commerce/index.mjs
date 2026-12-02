@@ -139,7 +139,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
           need(member && ['owner','super_admin'].includes(member.role),'Administrator access required.',403);
         }
       }
-      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil'].includes(path) && method === 'POST')) {
+      if ((['management/me','management/orders','management/staff','management/inventory','management/expenses','management/transactions','management/suppliers','management/acquisitions','management/valuation','management/reconciliation','management/market-requests','management/stock-losses'].includes(path) && method === 'GET') || (['management/opening-stock','management/restock','management/pos','management/expenses','management/expense-review','management/financial-summary','management/acquire-stock','management/suppliers','management/payment-event','management/agreement-draft','management/agreement-withdraw','management/market-quote','management/market-fulfil','management/stock-loss'].includes(path) && method === 'POST')) {
         need(authenticate, 'Management authentication unavailable.', 503);
         const user = await authenticate(request.headers.get('authorization'));
         need(user?.id, 'Authentication required.', 401);
@@ -257,6 +257,13 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
             if(receipt)return json(receipt,201);
           }
           need(false,'Inventory busy. Retry the same sale.',503);
+        }
+        if(path==='management/stock-losses'||path==='management/stock-loss'){
+          need(['owner','super_admin'].includes(member.role),'Administrator access required.',403);
+          if(method==='GET')return json(await db('ruono_stock_losses?select=id,sku,quantity,before_qty,after_qty,reason,evidence,unit_cost_kobo,loss_cost_kobo,created_at&order=created_at.desc&limit=100'));
+          const x=await readJson(request,4096);
+          need(typeof x.id==='string'&&requestId.test(x.id)&&typeof x.sku==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(x.sku)&&Number.isInteger(x.quantity)&&x.quantity>0&&x.quantity<=1000000000&&Number.isInteger(x.revision)&&x.revision>=0&&['spoilage','damage','theft','count_correction','other'].includes(x.reason)&&typeof x.evidence==='string'&&x.evidence.trim().length>=3&&x.evidence.length<=500,'Invalid stock adjustment.');
+          return json(await rpc('record_stock_loss',{p_actor:user.id,p_id:x.id,p_sku:x.sku,p_quantity:x.quantity,p_revision:x.revision,p_reason:x.reason,p_evidence:x.evidence.trim()}),201);
         }
         if (path === 'management/inventory') {
           const c=await read();
