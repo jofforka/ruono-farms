@@ -104,3 +104,31 @@ test('administrator can link an unknown-cost purchase to a supplier', async () =
   assert.equal(response.status, 201);
   assert.equal((await response.json()).id, acquisitionId);
 });
+
+test('financial reconciliation and agreement administration reject operations staff', async () => {
+  const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{assert.match(path,/^ruono_staff_members\?/);return [{role:'operations_staff'}];}});
+  for(const [path,method] of [['management/valuation','GET'],['management/reconciliation','GET'],['management/payment-event','POST'],['management/agreement-draft','POST'],['management/agreement-withdraw','POST']]){
+    const response=await handler(new Request(root+path,{method,headers:{Authorization:'Bearer staff','Content-Type':'application/json'},...(method==='POST'?{body:'{}'}:{})}));
+    assert.equal(response.status,403);
+  }
+});
+test('payment evidence preserves unknown fees and derives actor from authentication', async () => {
+ const transaction=randomUUID(),id=randomUUID();
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{
+  if(path.startsWith('ruono_staff_members?'))return [{role:'owner'}];
+  assert.equal(path,'rpc/ruono_record_payment_event');assert.equal(args.p_actor,actor);assert.equal(args.p_transaction,transaction);assert.equal(args.p_fee,null);assert.equal(args.p_amount,1000);return {id};
+ }});
+ const data={id,channel:'pos',transaction,kind:'receipt',amountKobo:1000,feeKobo:null,method:'cash',reference:'cash-101',note:'Receipt inspected',occurredAt:'2026-01-01T00:00:00Z',actor:randomUUID()};
+ const submit=data=>handler(new Request(root+'management/payment-event',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify(data)}));
+ assert.equal((await submit({...data,amountKobo:-1})).status,400);
+ assert.equal((await submit(data)).status,201);
+});
+test('agreement draft uses proposed basis points, not active obligations', async () => {
+ const id=randomUUID();
+ const handler=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{
+ if(path.startsWith('ruono_staff_members?'))return [{role:'owner'}];
+ assert.equal(path,'rpc/ruono_create_investor_draft');assert.equal(args.p_actor,actor);assert.equal(args.p_bps,100);assert.equal(args.p_type,'strategic_partner');return {id,status:'draft'};
+ }});
+ const response=await handler(new Request(root+'management/agreement-draft',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({id,email:'test@example.test',type:'strategic_partner',capitalKobo:0,shareBps:100,start:'2027-01-01',end:null,cadence:'monthly',reference:'DRAFT-TEST'})}));
+ assert.equal(response.status,201);assert.equal((await response.json()).status,'draft');
+});
