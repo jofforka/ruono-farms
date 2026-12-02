@@ -1,3 +1,4 @@
+import {mountEarnings} from './management-earnings.js?v=1';
 import {mountVariantControls,mountFinanceReadiness} from './management-release-controls.js?v=1';
 import {mountSettlement} from './management-settlement.js?v=1';
 import {mountContribution} from './management-contribution.js?v=1';
@@ -9,7 +10,7 @@ import {mountPayments} from './management-payments.js?v=1';
 import {mountValuation} from './management-valuation.js?v=1';
 import {mountSuppliers} from './management-suppliers.js?v=1';
 import {request} from './commerce-api.js';
-import {mountInvestors} from './management-investors.js?v=2';
+import {mountInvestors} from './management-investors.js?v=3';
 import {mountSiteContent} from './management-site.js?v=3';
 import {mountReports} from './management-reports.js?v=2';
 import {mountFinance} from './management-finance.js?v=1';
@@ -22,8 +23,8 @@ const status = document.getElementById('management-status');
 const panel = document.getElementById('management-profile');
 const logout = document.getElementById('management-logout');
 const modules = {
- super_admin:['Investors','Business reports','Products','Ruono Specials','Market requests','Promotions','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Inventory valuation','Inventory controls','Stock losses','Suppliers','Finance','Payment reconciliation','Settlement review','Transaction contribution','Finance readiness','Dispatch'],
- owner:['Investors','Storefront configuration','Products','Ruono Specials','Market requests','Promotions','Delivery settings','Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Inventory valuation','Inventory controls','Stock losses','Suppliers','Finance','Payment reconciliation','Settlement review','Transaction contribution','Finance readiness','Dispatch'],
+ super_admin:['Investors','Earnings and payouts','Business reports','Products','Ruono Specials','Market requests','Promotions','Delivery settings','Storefront configuration','Backend configuration','Staff permissions','Security and audit','Point of sale','Sales','Inventory','Inventory valuation','Inventory controls','Stock losses','Suppliers','Finance','Payment reconciliation','Settlement review','Transaction contribution','Finance readiness','Dispatch'],
+ owner:['Investors','Earnings and payouts','Storefront configuration','Products','Ruono Specials','Market requests','Promotions','Delivery settings','Business reports','Staff management','Approvals','Point of sale','Sales','Inventory','Inventory valuation','Inventory controls','Stock losses','Suppliers','Finance','Payment reconciliation','Settlement review','Transaction contribution','Finance readiness','Dispatch'],
  operations_staff:['Point of sale','Sales','Inventory','Finance']
 };
 let viewSequence=0;
@@ -35,6 +36,7 @@ async function openModule(name,button) {
  target.replaceChildren();
  const heading=document.createElement('h2');heading.textContent=name;target.append(heading);
  const note=document.createElement('p');target.append(note);
+ if(name==='Earnings and payouts'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountEarnings(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Investors'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountInvestors(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Storefront configuration'){if(!['owner','super_admin'].includes(currentRole))return;note.remove();await mountSiteContent(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
  if(name==='Point of sale'){note.remove();await mountPOS(target,session.access_token,()=>seq===viewSequence&&!!session);return;}
