@@ -203,3 +203,12 @@ test('expense allocation uses authenticated actor and validates positive amount'
  const send=x=>handler(new Request(root+'management/allocate-expense',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify(x)}));
  assert.equal((await send({...data,amountKobo:0})).status,400);assert.equal((await send(data)).status,201);
 });
+
+test('settlement evidence requires administrator and verified actor',async()=>{
+ const id=randomUUID(),paymentId=randomUUID();const data={id,paymentId,source:'bank_statement',reference:'Statement item 10',amountKobo:9900,feeKobo:100,settledAt:'2026-01-01T00:00:00Z',note:'Statement checked',actor:randomUUID()};
+ const submit=(handler,x)=>handler(new Request(root+'management/confirm-settlement',{method:'POST',headers:{Authorization:'Bearer member','Content-Type':'application/json'},body:JSON.stringify(x)}));
+ const staff=commerceHandler({authenticate:async()=>({id:actor}),db:async path=>{assert.match(path,/^ruono_staff_members\?/);return [{role:'operations_staff'}];}});
+ assert.equal((await submit(staff,data)).status,403);
+ const owner=commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{if(path.startsWith('ruono_staff_members?'))return [{role:'owner'}];assert.equal(path,'rpc/ruono_confirm_settlement');assert.equal(args.p_actor,actor);assert.equal(args.p_payment,paymentId);assert.equal(args.p_fee,100);return {id};}});
+ assert.equal((await submit(owner,{...data,feeKobo:null})).status,400);assert.equal((await submit(owner,data)).status,201);
+});
