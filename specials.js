@@ -97,7 +97,9 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   const variants = new Map(products.filter(product => product.active !== false).flatMap(product =>
     product.variants.map(variant => [variant.id, { ...variant, product:product.name, category:product.category, image:product.image }])
   ));
-  collection.disabled = !hampers.length;
+  const activeHampers = hampers.filter(item => item.active !== false);
+  view("ready-section").hidden = view("ready-nav").hidden = activeHampers.length === 0;
+  collection.disabled = !activeHampers.length;
   collection.onchange = () => renderReady(hampers, variants);
   renderReady(hampers, variants);
 
@@ -175,7 +177,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
   view('hamper-back').onclick=()=>showStep(1);
   view('hamper-review').onclick=()=>showStep(3);
   view('hamper-edit').onclick=()=>showStep(2);
-  quick.onclick=e=>{e.preventDefault();if(currentSize()&&currentWrap())showStep(3)};
+  quick.onclick=e=>{e.preventDefault();if(!pending&&currentSize()&&currentWrap()&&selected.size)showStep(3)};
   budget.oninput = () => { updateSummary(); };
   function photoFor(item) {
     const photo = element('img');
@@ -240,7 +242,7 @@ function start({ products, hampers, categories, baskets, packaging: wraps }) {
       ? (total <= target * 100 ? money(Math.round(target * 100) - total) + ' remaining in your budget' : money(total - Math.round(target * 100)) + ' above your budget')
       : '';
     quick.textContent = [...selected.values()].reduce((sum,qty)=>sum+qty,0)+' packs · '+money(total)+' · Review basket';
-    quick.hidden = !size || !wrap;
+    quick.hidden = !size || !wrap || !selected.size;
     view('hamper-next').disabled = pending || !size || !wrap;
     view('hamper-review').disabled = pending || !selected.size;
     view('hamper-back').disabled = view('hamper-edit').disabled = pending;
