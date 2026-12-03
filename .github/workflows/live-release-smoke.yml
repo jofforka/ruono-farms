@@ -1,0 +1,34 @@
+name: Live read-only release smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-release-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  publication:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify supplier module publication and management entry
+        run: |
+          set -eu
+          base=https://jofforka.github.io/ruono-farms
+          curl --fail --silent --show-error --location --max-time 30 --retry 3 "$base/management-suppliers.js" -o /tmp/supplier.js
+          cmp management-suppliers.js /tmp/supplier.js
+          echo 'Supplier module matches repository bytes'
+          curl --fail --silent --show-error --location --max-time 30 "$base/management-auth.js" -o /tmp/management-auth.js
+          grep -q 'mountSuppliers' /tmp/management-auth.js
+          echo 'Supplier route published'
+      - name: Verify public catalogue and unauthenticated management boundary
+        run: |
+          set -eu
+          api=https://vfdhiovzzuaaqnsaithj.supabase.co/functions/v1/ruono-commerce
+          curl --fail --silent --show-error --max-time 30 "$api/catalogue" -o /tmp/catalogue.json
+          node -e 'const c=require("/tmp/catalogue.json"); if(c.checkoutEnabled!==false||!Array.isArray(c.products)||!c.products.length)process.exit(1); console.log("Catalogue products:",c.products.length,"Checkout: gated")'
+          status=$(curl --silent --show-error --max-time 30 -o /dev/null -w '%{http_code}' "$api/management/suppliers")
+          test "$status" = 401
+          echo 'Unauthenticated supplier request rejected'
