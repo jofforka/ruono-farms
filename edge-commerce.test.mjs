@@ -283,3 +283,39 @@ test('developer audit uses verified actor and cursor and excludes internal numer
  assert.equal((await send('9999999999999999999')).status,400);
  const r=await send('999');assert.equal(r.status,200);assert.deepEqual(await r.json(),[{id:'998',action:'test',entity_type:'order'}]);
 });
+
+test('enabled checkout reserves confirmed inventory for guest pickup and signed-in delivery; retries do not duplicate orders',async()=>{
+ const customer=randomUUID();
+ let revision=1,writes=0;
+ let config={categories:[],products:[{id:'p',name:'Sample goods',active:true,variants:[{id:'sample',name:'Pack',active:true,priceKobo:50000,stock:2}]}],baskets:[],packaging:[],hampers:[],delivery:[{id:'local',name:'Local delivery',active:true,priceKobo:5000}]};
+ const orders=[];
+ const db=async(path,args)=>{
+  if(path.startsWith('ruono_catalogue?'))return [{revision,data:structuredClone(config)}];
+  if(path.startsWith('ruono_orders?')){const q=new URLSearchParams(path.split('?')[1]);return orders.filter(o=>q.has('request_id')?'eq.'+o.request_id===q.get('request_id'):q.has('customer_user_id')?'eq.'+o.customer_user_id===q.get('customer_user_id'):false);}
+  if(path==='rpc/ruono_attempt')return true;
+  if(['rpc/ruono_place_order','rpc/ruono_place_customer_order'].includes(path)){
+   assert.equal(args.expected_revision,revision);
+   assert.deepEqual(args.order_data.stock,[['sample',1]]);
+   assert.equal(args.next_data.products[0].variants[0].stock,config.products[0].variants[0].stock-1);
+   assert.equal(args.customer_id??null,path.endsWith('customer_order')?customer:null);
+   orders.push({id:args.order_id,request_id:args.idempotency_id,request_hash:args.payload_hash,customer_user_id:args.customer_id??null,status:'pending_confirmation',data:args.order_data});
+   config=structuredClone(args.next_data);revision++;writes++;return true;
+  }
+  assert.fail('Unexpected database operation: '+path);
+ };
+ const handler=commerceHandler({db,checkoutEnabled:true,authenticate:async auth=>auth==='Bearer customer'?{id:customer}:null});
+ const send=(path,data,token)=>handler(new Request(root+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:token}:{})},body:JSON.stringify(data)}));
+ const input={requestId:randomUUID(),lines:[{kind:'product',sku:'sample',quantity:1}],fulfillment:'Pickup',expectedKobo:50000,customer:{name:'Synthetic buyer',phone:'08000000000',address:'',note:''}};
+ assert.equal((await send('orders',{...input,expectedKobo:1})).status,409);assert.equal(writes,0);
+ const pickup=await send('orders',input);assert.equal(pickup.status,201);const receipt=await pickup.json();assert.equal(receipt.status,'pending_confirmation');assert.equal(receipt.totalKobo,50000);
+ assert.deepEqual(await (await send('orders',input)).json(),receipt);assert.equal(writes,1);
+ assert.equal((await send('orders',input,'Bearer customer')).status,409);
+ const delivery={...input,requestId:randomUUID(),fulfillment:'Delivery',zone:'local',expectedKobo:55000,customer:{...input.customer,address:'Synthetic delivery address'}};
+ assert.equal((await send('orders',delivery,'Bearer invalid')).status,401);
+ const placed=await send('orders',delivery,'Bearer customer');assert.equal(placed.status,201);assert.equal((await placed.json()).totalKobo,55000);assert.equal(writes,2);
+ assert.equal((await send('orders',{...input,requestId:randomUUID()})).status,409);assert.equal(writes,2);
+ config.products[0].variants[0].stock=null;
+ assert.equal((await send('orders',{...input,requestId:randomUUID()})).status,409);assert.equal(writes,2);
+ const gated=commerceHandler({db:async()=>assert.fail('Closed checkout must not query inventory'),checkoutEnabled:false});
+ assert.equal((await gated(new Request(root+'orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}))).status,503);
+});
