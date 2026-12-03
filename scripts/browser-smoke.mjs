@@ -15,14 +15,24 @@ const catalogue={...publishCatalogue(cfg),checkoutEnabled:false};
 let browser;
 async function fixture(viewport,role='operations_staff'){
  const ctx=await browser.newContext({viewport,serviceWorkers:'block',reducedMotion:'reduce'});
- let authCalls=0,mutationCalls=0;
+ let authCalls=0,mutationCalls=0; const bills=[]; const bank={id:1,bank_name:'Synthetic Bank',account_number:'0000000000',account_name:'Synthetic Ruono'};
  await ctx.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url()),path=url.pathname;
-  const json=(data,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,accept','Access-Control-Allow-Methods':'GET,POST,OPTIONS'},body:JSON.stringify(data)});
-  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,accept','Access-Control-Allow-Methods':'GET,POST,OPTIONS'}});
+  const json=(data,status=200)=>route.fulfill({status,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,accept,prefer','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS'},body:JSON.stringify(data)});
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,accept,prefer','Access-Control-Allow-Methods':'GET,POST,PATCH,OPTIONS'}});
   if(path.endsWith('/auth/v1/token')){authCalls++;return json({access_token:'synthetic-test-token',expires_in:900});}
   if(path.endsWith('/auth/v1/logout'))return json({});
   if(path.endsWith('/management/me'))return json({role,display_name:'Synthetic test user'});
+  if(path.endsWith('/management/inventory'))return json(catalogue);
+  if(path.endsWith('/rest/v1/ruono_billing_accounts')&&req.method()==='GET')return json([bank]);
+  if(path.endsWith('/rest/v1/ruono_bills')){
+   const id=url.searchParams.get('id')?.replace(/^eq\./,'');
+   if(req.method()==='GET')return json(id?bills.filter(b=>b.id===id):bills);
+   if(role==='owner'&&req.method()==='POST'){const x=req.postDataJSON();const b={...x,total_kobo:x.items.reduce((t,i)=>t+Math.round(i.quantity*i.unitKobo),0)+x.delivery_kobo-x.discount_kobo,bank_snapshot:bank,created_at:new Date().toISOString(),paid_at:null};bills.push(b);return json([b],201);}
+   if(role==='owner'&&req.method()==='PATCH'){const b=bills.find(b=>b.id===id&&!b.paid_at);if(!b)return json([]);b.paid_at=new Date().toISOString();b.payment_reference=req.postDataJSON().payment_reference;return json([b]);}
+   return json({error:'Access denied'},403);
+  }
+  if(url.hostname==='wa.me')return route.fulfill({status:200,contentType:'text/html',body:'<p>Isolated WhatsApp fixture</p>'});
   if(path.endsWith('/management/orders'))return json([]);
   if(path.endsWith('/management/system-status'))return json({catalogueRevision:1,products:catalogue.products.length,variants:269,checkoutEnabled:false,legacyAdminConfigured:true,role});
   if(path.endsWith('/management/audit'))return json([{id:'1',created_at:'2026-01-01T00:00:00Z',actor_name:'Synthetic test user',action:'test_record',entity_type:'order',entity_id:'test-only'}]);
@@ -62,9 +72,20 @@ try{
   const f=await fixture({width:390,height:844},role),p=f.page;
   try{await visit(p,'management.html');await p.locator('#management-login input[name=email]').fill('synthetic@example.invalid');await p.locator('#management-login input[name=password]').fill('synthetic-test-only-password');await p.locator('#management-login button[type=submit]').click();await p.locator('#management-profile').waitFor({state:'visible'});
    await p.getByRole('button',{name:'Browse workspace'}).click();await p.getByRole('button',{name:'Delivery assignments',exact:true}).waitFor({state:'visible'});
-   if(role==='operations_staff'){assert.equal(await p.getByRole('button',{name:'Investors',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'Security and audit',exact:true}).count(),0);}
+   if(role==='operations_staff'){assert.equal(await p.getByRole('button',{name:'Investors',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'Billing and invoices',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'Security and audit',exact:true}).count(),0);}
    else{await p.getByRole('button',{name:'Backend configuration',exact:true}).click();await p.getByText('Read-only live backend diagnostics.',{exact:false}).waitFor();assert.equal(await p.getByText('Gated',{exact:true}).count(),1);await p.getByRole('button',{name:'Browse workspace'}).click();await p.getByRole('button',{name:'Security and audit',exact:true}).click();await p.getByText('test_record',{exact:true}).waitFor();await screenshot(p,'developer-audit-mobile');}
    assert.equal(f.counts().authCalls,1);assert.equal(f.counts().mutationCalls,0);assert.deepEqual(f.errors,[]);console.log(role+' isolated management access passed');
   }finally{await f.ctx.close();}
  }
+
+ const f=await fixture({width:390,height:844},'owner'),p=f.page;
+ try{
+  await visit(p,'management.html');await p.locator('#management-login input[name=email]').fill('synthetic@example.invalid');await p.locator('#management-login input[name=password]').fill('synthetic-test-only-password');await p.locator('#management-login button[type=submit]').click();await p.locator('#management-profile').waitFor({state:'visible'});
+  await p.getByRole('button',{name:'Browse workspace'}).click();await p.getByRole('button',{name:'Billing and invoices',exact:true}).click();await p.getByText('Billing ready.',{exact:false}).waitFor();
+  await p.getByLabel('Customer name',{exact:true}).fill('Synthetic buyer');await p.getByLabel('Customer WhatsApp number').fill('08012345678');await p.getByLabel('Product / description').fill('Rice 1kg');await p.getByLabel('Quantity / weight').fill('1.5');await p.getByLabel('Unit price (₦)').fill('100.01');await p.getByLabel('Delivery fee (₦)').fill('5');await p.getByLabel('Discount (₦)').fill('1');
+  await p.getByRole('button',{name:'Preview invoice'}).click();const draft=await p.getByLabel('Invoice message preview').inputValue();assert.match(draft,/154\.02/);assert.match(draft,/0000000000/);const reference=draft.match(/Reference: RF-([^\n]+)/)[1];
+  p.once('dialog',d=>d.accept());await p.getByRole('button',{name:'Save invoice',exact:true}).click();await p.getByText('Invoice saved.',{exact:false}).waitFor();const saved=await p.getByLabel('Saved invoice message').inputValue();assert.ok(saved.includes(reference));assert.match(saved,/154\.02/);
+  const popupEvent=p.waitForEvent('popup');await p.getByRole('button',{name:'Open bill in WhatsApp'}).click();const popup=await popupEvent;await popup.waitForURL('https://wa.me/**');const wa=new URL(popup.url());assert.equal(wa.pathname,'/2348012345678');assert.equal(wa.searchParams.get('text'),saved);await popup.close();
+  await p.getByLabel('Verified full-payment bank reference').fill('SYNTHETIC-TEST');await p.getByLabel('I checked the bank and confirmed the full invoice amount was received.').check();p.once('dialog',d=>d.accept());await p.getByRole('button',{name:'Confirm full payment'}).click();await p.getByRole('button',{name:'Open receipt in WhatsApp'}).waitFor();const receipt=await p.getByLabel('Saved invoice message').inputValue();assert.match(receipt,/PAYMENT RECEIPT/);assert.doesNotMatch(receipt,/0000000000/);await screenshot(p,'billing-mobile');assert.deepEqual(f.errors,[]);assert.equal(f.counts().mutationCalls,0);console.log('owner isolated invoice and receipt workflow passed');
+ }finally{await f.ctx.close();}
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
