@@ -1,0 +1,42 @@
+name: Disposable database migration replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/config.toml'
+      - '.github/workflows/migration-replay.yml'
+      - 'scripts/migration-acceptance.sql'
+  pull_request:
+    paths:
+      - 'supabase/migrations/**'
+      - 'supabase/config.toml'
+      - '.github/workflows/migration-replay.yml'
+      - 'scripts/migration-acceptance.sql'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: '2.79.0'
+      - name: Start disposable local database and apply repository migrations
+        run: |
+          supabase --version
+          supabase db start
+      - name: Check migration history, critical security and database invariants
+        run: |
+          set -eu
+          docker exec -i supabase_db_ruono-farms psql -U postgres -d postgres -v ON_ERROR_STOP=1 < scripts/migration-acceptance.sql
+          expected=$(find supabase/migrations -maxdepth 1 -name '*.sql' | wc -l)
+          actual=$(docker exec supabase_db_ruono-farms psql -U postgres -d postgres -Atc 'select count(*) from supabase_migrations.schema_migrations')
+          test "$expected" -eq "$actual"
+          echo "All $actual repository migrations applied to a fresh local database"
+      - name: Dispose of test database
+        if: always()
+        run: supabase stop --no-backup
