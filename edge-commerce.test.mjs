@@ -319,3 +319,18 @@ test('enabled checkout reserves confirmed inventory for guest pickup and signed-
  const gated=commerceHandler({db:async()=>assert.fail('Closed checkout must not query inventory'),checkoutEnabled:false});
  assert.equal((await gated(new Request(root+'orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}))).status,503);
 });
+
+test('return workspace and recording require admin and validate actor and physical quantity',async()=>{
+ const id=randomUUID(),refundId=randomUUID(),transaction=randomUUID();
+ const handler=role=>commerceHandler({authenticate:async()=>({id:actor}),db:async(path,args)=>{
+ if(path.startsWith('ruono_staff_members?'))return [{role}];
+ assert.equal(args.p_actor,actor);
+ if(path==='rpc/ruono_return_workspace'){assert.equal(args.p_transaction,transaction);return {items:[],returns:[]};}
+ assert.equal(path,'rpc/ruono_record_stock_return');assert.equal(args.p_refund,refundId);assert.equal(args.p_qty,2);return {id};
+ }});
+ const get=h=>h(new Request(root+'management/returns?channel=pos&transaction='+transaction,{headers:{Authorization:'Bearer member'}}));
+ const send=(h,data)=>h(new Request(root+'management/stock-return',{method:'POST',headers:{Authorization:'Bearer member','Content-Type':'application/json'},body:JSON.stringify(data)}));
+ const data={id,refundId,sku:'test-sku',quantity:2,condition:'resellable',evidence:'Inspected return',actor:randomUUID()};
+ assert.equal((await get(handler('operations_staff'))).status,403);assert.equal((await send(handler('operations_staff'),data)).status,403);
+ assert.equal((await get(handler('owner'))).status,200);assert.equal((await send(handler('owner'),{...data,quantity:0})).status,400);assert.equal((await send(handler('owner'),data)).status,201);
+});
