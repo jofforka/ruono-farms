@@ -58,7 +58,7 @@ if (checkout) {
     zone.append(...data.delivery.map(item => new Option(item.name, item.id)));
     enabled = data.checkoutEnabled === true;
     syncSubmit();
-    if (!enabled) status.textContent = 'Online ordering is currently closed.';
+    if (!enabled) {status.textContent = 'Online ordering is currently closed. You can still enquire about products or request a market quotation.';byId('checkout-enquiry').hidden=false;}
   }).catch(error => { status.textContent = error.message; });
 
   checkout.onsubmit = async event => {
