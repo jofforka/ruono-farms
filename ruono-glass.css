@@ -126,3 +126,13 @@ body.management-body #management-content .commerce-panel button{margin:4px 4px 4
 @media(prefers-reduced-transparency:reduce){body[data-destination] .runo-header,body[data-destination] .runo-mobile-nav,body[data-destination] .gift-summary,body.management-body .commerce-page>.commerce-panel{background:#f6f9f2;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){body[data-destination] *,body.management-body *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(forced-colors:active){body[data-destination] .runo-mobile-nav a[aria-current=page],body.management-body .management-nav-group button[aria-current=page]{border:2px solid Highlight}}
+
+/* Final touch refinements: avoid cramped search and basket controls on narrow screens. */
+body[data-destination] .runo-search{padding:0 6px 0 10px;gap:4px;align-items:center}
+body[data-destination] .runo-search input{flex:1;width:100%;padding:8px 6px;border:0;background:transparent;box-shadow:none}
+body[data-destination] .runo-search button{flex:0 0 44px;width:44px;min-height:44px;padding:0;border-radius:50%}
+body[data-destination] .gift-qty{grid-template-columns:44px minmax(18px,1fr) 44px;gap:3px}
+body[data-destination] .gift-qty strong{text-align:center;min-width:0;font-variant-numeric:tabular-nums}
+body[data-destination] .gift-browse .gift-product-card{min-width:0;overflow-wrap:anywhere}
+body[data-destination] .gift-search-controls{gap:10px}
+@media(max-width:760px){body[data-destination] .runo-search{padding-left:8px}body[data-destination] .gift-browse .gift-product-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr))}body[data-destination] .gift-browse .gift-product-card{padding:8px}body[data-destination] .gift-selected-row input{min-width:0}body[data-destination] .gift-selected-row{grid-template-columns:minmax(0,1fr) 52px auto}}

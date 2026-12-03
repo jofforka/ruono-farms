@@ -33,6 +33,8 @@ async function fixture(viewport,role='operations_staff'){
    return json({error:'Access denied'},403);
   }
   if(url.hostname==='wa.me')return route.fulfill({status:200,contentType:'text/html',body:'<p>Isolated WhatsApp fixture</p>'});
+  if(path.endsWith('/management/suppliers')&&req.method()==='GET')return json([{id:'11111111-1111-4111-8111-111111111111',name:'Synthetic supplier',active:true}]);
+  if(path.endsWith('/management/acquisitions'))return json([{created_at:'2026-12-01T10:00:00Z',supplier_id:'11111111-1111-4111-8111-111111111111',sku:'synthetic-variant',quantity:2,unit_cost_kobo:null,reference:'Synthetic unknown cost'}]);
   if(path.endsWith('/management/orders'))return json([]);
   if(path.endsWith('/management/system-status'))return json({catalogueRevision:1,products:catalogue.products.length,variants:269,checkoutEnabled:false,legacyAdminConfigured:true,role});
   if(path.endsWith('/management/audit'))return json([{id:'1',created_at:'2026-01-01T00:00:00Z',actor_name:'Synthetic test user',action:'test_record',entity_type:'order',entity_id:'test-only'}]);
@@ -62,6 +64,12 @@ try{
    await screenshot(p,label+'-shop');
    await visit(p,'farmers-market.html');await nav(p,mobile);await p.locator('#fmList').fill('Synthetic browser test, not submitted');assert.equal(await p.locator('#fmList').inputValue(),'Synthetic browser test, not submitted');await screenshot(p,label+'-market');
    await visit(p,'specials.html');await nav(p,mobile);await p.locator('#builder-heading').waitFor({state:'visible'});await screenshot(p,label+'-specials');
+   await p.locator('#hamper-enquiry .gift-product-card').first().waitFor({state:'visible'});
+   await p.locator('#hamper-enquiry .gift-product-card button[aria-label^="Add one"]').first().click();
+   await p.locator('#gift-review .gift-selected-row').first().waitFor({state:'attached'});
+   assert.ok(await p.locator('#gift-review .gift-subtotal').innerText());
+   if(mobile){await p.locator('.gift-quick-review').waitFor({state:'visible'});await p.locator('.gift-quick-review').click();await p.locator('#gift-review').waitFor({state:'visible'});}
+   await screenshot(p,label+'-hamper');
    await visit(p,'cart.html');await nav(p,mobile);
    await visit(p,'checkout.html');await p.waitForFunction(()=>document.getElementById('order-status')?.textContent.includes('currently closed'));assert.equal(await p.locator('#checkoutForm button[type=submit]').isDisabled(),true);
    await visit(p,'management.html');await p.getByRole('link',{name:/Forgot password/}).click();await p.waitForURL('**/account.html?mode=recover');await p.getByRole('button',{name:'Send recovery email'}).waitFor({state:'visible'});
@@ -72,7 +80,7 @@ try{
   const f=await fixture({width:390,height:844},role),p=f.page;
   try{await visit(p,'management.html');await p.locator('#management-login input[name=email]').fill('synthetic@example.invalid');await p.locator('#management-login input[name=password]').fill('synthetic-test-only-password');await p.locator('#management-login button[type=submit]').click();await p.locator('#management-profile').waitFor({state:'visible'});
    await p.getByRole('button',{name:'Browse workspace'}).click();await p.getByRole('button',{name:'Delivery assignments',exact:true}).waitFor({state:'visible'});
-   if(role==='operations_staff'){assert.equal(await p.getByRole('button',{name:'Investors',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'Billing and invoices',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'Security and audit',exact:true}).count(),0);}
+   if(role==='operations_staff'){assert.equal(await p.getByRole('button',{name:'Investors',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'Billing and invoices',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'Suppliers',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'Security and audit',exact:true}).count(),0);}
    else{await p.getByRole('button',{name:'Backend configuration',exact:true}).click();await p.getByText('Read-only live backend diagnostics.',{exact:false}).waitFor();assert.equal(await p.getByText('Gated',{exact:true}).count(),1);await p.getByRole('button',{name:'Browse workspace'}).click();await p.getByRole('button',{name:'Security and audit',exact:true}).click();await p.getByText('test_record',{exact:true}).waitFor();await screenshot(p,'developer-audit-mobile');}
    assert.equal(f.counts().authCalls,1);assert.equal(f.counts().mutationCalls,0);assert.deepEqual(f.errors,[]);console.log(role+' isolated management access passed');
   }finally{await f.ctx.close();}
@@ -81,6 +89,11 @@ try{
  const f=await fixture({width:390,height:844},'owner'),p=f.page;
  try{
   await visit(p,'management.html');await p.locator('#management-login input[name=email]').fill('synthetic@example.invalid');await p.locator('#management-login input[name=password]').fill('synthetic-test-only-password');await p.locator('#management-login button[type=submit]').click();await p.locator('#management-profile').waitFor({state:'visible'});
+  await p.getByRole('button',{name:'Browse workspace'}).click();await p.getByRole('button',{name:'Suppliers',exact:true}).click();await p.getByText('Synthetic unknown cost',{exact:true}).waitFor();
+  assert.equal(await p.getByText('Unknown',{exact:true}).count(),1);
+  await p.getByRole('button',{name:'Edit Synthetic supplier'}).click();assert.equal(await p.getByLabel('Supplier name').inputValue(),'Synthetic supplier');
+  await p.getByRole('button',{name:'Clear form'}).click();assert.equal(await p.getByLabel('Supplier name').inputValue(),'');
+  await screenshot(p,'supplier-mobile');
   await p.getByRole('button',{name:'Browse workspace'}).click();await p.getByRole('button',{name:'Billing and invoices',exact:true}).click();await p.getByText('Billing ready.',{exact:false}).waitFor();
   await p.getByLabel('Customer name',{exact:true}).fill('Synthetic buyer');await p.getByLabel('Customer WhatsApp number').fill('08012345678');await p.getByLabel('Product / description').fill('Rice 1kg');await p.getByLabel('Quantity / weight').fill('1.5');await p.getByLabel('Unit price (₦)').fill('100.01');await p.getByLabel('Delivery fee (₦)').fill('5');await p.getByLabel('Discount (₦)').fill('1');
   await p.getByRole('button',{name:'Preview invoice'}).click();const draft=await p.getByLabel('Invoice message preview').inputValue();assert.match(draft,/154\.02/);assert.match(draft,/0000000000/);const reference=draft.match(/Reference: RF-([^\n]+)/)[1];
