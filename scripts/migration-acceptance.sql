@@ -15,6 +15,8 @@ begin
  if not exists(select 1 from public.ruono_catalogue where id=1 and jsonb_array_length(data->'products')>0) then raise exception 'Missing catalogue seed';end if;
  select count(*) into missing from public.ruono_catalogue c cross join lateral jsonb_array_elements(c.data->'products') p cross join lateral jsonb_array_elements(p->'variants') v left join public.ruono_inventory_valuation val on val.sku=v->>'id' where val.sku is null;
  if missing<>0 then raise exception 'Missing inventory valuation rows: %',missing;end if;
+ if exists(select 1 from public.ruono_catalogue c cross join lateral jsonb_array_elements(c.data->'products') p cross join lateral jsonb_array_elements(p->'variants') v join public.ruono_inventory_valuation val on val.sku=v->>'id' where c.id=1 and val.quantity is distinct from (v->>'stock')::integer) then raise exception 'Valuation quantity differs from catalogue';end if;
+ if exists(select 1 from public.ruono_inventory_valuation where quantity is null and unit_cost_kobo is not null) then raise exception 'Unknown stock carries a unit cost';end if;
 end $$;
 select 'Fresh schema, RLS, RPC privileges, catalogue and valuation coverage passed' as result;
 rollback;
