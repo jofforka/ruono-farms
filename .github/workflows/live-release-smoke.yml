@@ -28,7 +28,7 @@ jobs:
           set -eu
           api=https://vfdhiovzzuaaqnsaithj.supabase.co/functions/v1/ruono-commerce
           curl --fail --silent --show-error --max-time 30 "$api/catalogue" -o /tmp/catalogue.json
-          node -e 'const c=require("/tmp/catalogue.json"); if(c.checkoutEnabled!==false||!Array.isArray(c.products)||!c.products.length)process.exit(1); console.log("Catalogue products:",c.products.length,"Checkout: gated")'
+          node -e 'const c=require("/tmp/catalogue.json"); console.log("Checkout enabled:",c.checkoutEnabled,"Catalogue products:",c.products?.length,"Confirmed in-stock variants:",c.products?.flatMap(p=>p.variants).filter(v=>Number.isInteger(v.stock)&&v.stock>0).length); if(c.checkoutEnabled!==true||!Array.isArray(c.products)||!c.products.length)process.exit(1)'
           status=$(curl --silent --show-error --max-time 30 -o /dev/null -w '%{http_code}' "$api/management/suppliers")
           test "$status" = 401
           echo 'Unauthenticated supplier request rejected'
