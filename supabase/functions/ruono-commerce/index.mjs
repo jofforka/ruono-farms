@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import {
   fields, need, orderCustomer, publishCatalogue, resolve, takeStock, transitions, validate
 } from '../../../commerce-rules.mjs';
@@ -65,7 +65,13 @@ function restClient(url, secret) {
   };
 }
 
-export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate }) {
+// Checkout release is independent of the optional legacy administrator credential.
+export function checkoutReleaseEnabled(env) {
+  return env.get('RUNO_ORDERS_ENABLED') === 'true'
+    && Boolean(env.get('SUPABASE_URL') && env.get('SUPABASE_ANON_KEY') && env.get('SUPABASE_SERVICE_ROLE_KEY'));
+}
+
+export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate, rateLimitSecret = adminToken ?? '' }) {
   const adminHash = adminToken?.length >= 32 ? digest(`Bearer ${adminToken}`) : null;
   const read = async () => {
     const [row] = await db('ruono_catalogue?id=eq.1&select=revision,data');
@@ -98,7 +104,7 @@ export function commerceHandler({ db, adminToken, checkoutEnabled, authenticate 
         return publicOrder(previous);
       }
       if (attempt === 0) {
-        const clientHash = digest(`${adminToken ?? ''}:${client}`).toString('hex');
+        const clientHash = createHmac('sha256', rateLimitSecret).update('ruono-checkout:'+client).digest('hex');
         need(await rpc('attempt', { client:clientHash }), 'Too many order attempts. Try again later.', 429);
       }
       const customer = orderCustomer(input);
@@ -505,11 +511,12 @@ if (globalThis.Deno) {
   serve(commerceHandler({
     db:restClient(env.get('SUPABASE_URL'), env.get('SUPABASE_SERVICE_ROLE_KEY')),
     adminToken,
+    rateLimitSecret:env.get('SUPABASE_SERVICE_ROLE_KEY'),
     authenticate: async authorization => {
       if (!/^Bearer [^\s]+$/.test(authorization ?? '')) return null;
       const response = await fetch(env.get('SUPABASE_URL') + '/auth/v1/user', {headers:{apikey:env.get('SUPABASE_ANON_KEY'),Authorization:authorization}});
       return response.ok ? await response.json() : null;
     },
-    checkoutEnabled:env.get('RUNO_ORDERS_ENABLED') === 'true' && adminToken?.length >= 32
+    checkoutEnabled:checkoutReleaseEnabled(env)
   }));
 }

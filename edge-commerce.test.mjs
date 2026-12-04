@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
-import { commerceHandler } from './supabase/functions/ruono-commerce/index.mjs';
+import { commerceHandler, checkoutReleaseEnabled } from './supabase/functions/ruono-commerce/index.mjs';
 
 const root = 'https://example.test/ruono-commerce/';
 const actor = randomUUID();
@@ -333,4 +333,24 @@ test('return workspace and recording require admin and validate actor and physic
  const data={id,refundId,sku:'test-sku',quantity:2,condition:'resellable',evidence:'Inspected return',actor:randomUUID()};
  assert.equal((await get(handler('operations_staff'))).status,403);assert.equal((await send(handler('operations_staff'),data)).status,403);
  assert.equal((await get(handler('owner'))).status,200);assert.equal((await send(handler('owner'),{...data,quantity:0})).status,400);assert.equal((await send(handler('owner'),data)).status,201);
+});
+
+test('checkout release requires explicit flag and existing Supabase configuration, not a legacy admin token',()=>{
+ const values=new Map([['RUNO_ORDERS_ENABLED','true'],['SUPABASE_URL','https://example.invalid'],['SUPABASE_ANON_KEY','fixture-public'],['SUPABASE_SERVICE_ROLE_KEY','fixture-private']]);
+ assert.equal(checkoutReleaseEnabled(values),true);
+ for(const key of ['SUPABASE_URL','SUPABASE_ANON_KEY','SUPABASE_SERVICE_ROLE_KEY','RUNO_ORDERS_ENABLED']){
+ const copy=new Map(values);copy.delete(key);assert.equal(checkoutReleaseEnabled(copy),false);
+ }
+ values.set('RUNO_ORDERS_ENABLED','false');assert.equal(checkoutReleaseEnabled(values),false);
+});
+test('legacy admin token is unnecessary for an authenticated administrator and absent token grants no privileges',async()=>{
+ for(const role of ['owner','super_admin','operations_staff',null]){
+ const handler=commerceHandler({checkoutEnabled:true,authenticate:async auth=>auth==='Bearer fixture'?{id:actor}:null,db:async path=>{
+ if(path.startsWith('ruono_staff_members?'))return role?[{role}]:[];
+ assert.equal(role==='owner'||role==='super_admin',true);
+ assert.match(path,/^ruono_orders\?/);return [];
+ }});
+ assert.equal((await handler(new Request(root+'admin/orders'))).status,401);
+ assert.equal((await handler(new Request(root+'admin/orders',{headers:{Authorization:'Bearer fixture'}}))).status,['owner','super_admin'].includes(role)?200:403);
+ }
 });
